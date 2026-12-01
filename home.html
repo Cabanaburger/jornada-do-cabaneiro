@@ -3792,6 +3792,24 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
 .sch .s-gest-menu span{ font-size:12px; color:#5a5a5a; }
 @media (max-width: 899px){ .sch .s-marca{ flex:1; } }
 @media (max-width: 899px){ .sch .s-gest-menu{ position:fixed; top:64px; left:12px; right:12px; width:auto; } }
+/* treinamentos com capa */
+.sch .s-tr-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+.sch .s-tr-head b{ font-size:17px; color:#00630F; }
+.sch .s-vcards{ display:grid; grid-template-columns:1fr; gap:14px; }
+.sch .s-vcard{ background:#fff; border-radius:20px; overflow:hidden; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.05), 0 6px 16px rgba(0,0,0,.06); display:flex; flex-direction:column; transition:transform .15s ease, box-shadow .15s ease; }
+.sch .s-vcard:hover{ transform:translateY(-2px); box-shadow:0 2px 4px rgba(0,0,0,.06), 0 12px 24px rgba(0,0,0,.1); }
+.sch .s-vcapa{ position:relative; aspect-ratio:16/9; background:#00630F center/cover no-repeat; }
+.sch .s-vcapa-vazia{ position:absolute; inset:0; display:grid; place-items:center; }
+.sch .s-vcapa-vazia svg{ width:44px; height:44px; stroke:#B2F771; fill:none; stroke-width:1.8; }
+.sch .s-vcapa > span{ position:absolute; top:12px; left:12px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; padding:5px 10px; }
+.sch .s-vcorpo{ padding:14px 16px 16px; display:flex; flex-direction:column; flex:1; }
+.sch .s-vcorpo b{ font-size:17px; color:#00630F; letter-spacing:-.01em; line-height:1.2; }
+.sch .s-vcorpo .sub{ font-size:13px; color:#5a5a5a; margin-top:4px; }
+.sch .s-vbtn{ margin-top:auto; padding-top:12px; font-size:14px; font-weight:700; color:#00630F; }
+.sch .s-vcard.feito .s-vcapa{ filter:saturate(.85); }
+@media (min-width: 600px){ .sch .s-vcards{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (min-width: 900px){ .sch .s-vcards-grade{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (min-width: 1200px){ .sch .s-vcards-grade{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
 
 </style>
 </head>
@@ -8879,11 +8897,27 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     const pend = cursos.filter(c => !c.concluido);
     if (!cursos.length) return `<div class="s-card s-vazio">Nenhum treinamento liberado para você ainda. Quando chegar, ele aparece aqui.</div>`;
     if (!pend.length) return `<div class="s-card s-obg" style="padding-bottom:14px;"><div class="s-obg-top"><b>Tudo em dia</b><span class="s-chip-v">${cursos.length} de ${cursos.length}</span></div><div class="s-meta" style="margin-top:8px;">Você concluiu todos os seus treinamentos.</div></div>`;
-    const lista = limite ? pend.slice(0, limite) : pend;
-    return `<div class="s-card s-obg">
-      <div class="s-obg-top"><b>Faltam ${pend.length} de ${cursos.length}</b><span class="s-chip-l">${pend.length} pendente${pend.length === 1 ? '' : 's'}</span></div>
-      ${lista.map(c => `<div class="s-it" onclick="window.schAbrirCurso('${c.id}')"><span class="s-ck"></span><div>${schEsc(c.titulo)}<small>${[c.categoria, c.duracao].filter(Boolean).map(schEsc).join(' · ')}</small></div><span class="s-ir">${c.progresso > 0 ? 'Continuar' : 'Fazer'} ›</span></div>`).join('')}
-      ${limite && pend.length > limite ? `<div class="s-it" onclick="window.schIrAba('cursos')"><div style="color:#00630F">Ver os outros ${pend.length - limite}</div><span class="s-ir">›</span></div>` : ''}
+    // em andamento primeiro
+    const ordem = pend.slice().sort((a, b) => (b.progresso > 0 ? 1 : 0) - (a.progresso > 0 ? 1 : 0));
+    const lista = limite ? ordem.slice(0, limite) : ordem;
+    return `<div class="s-tr-head"><b>Faltam ${pend.length} de ${cursos.length}</b><span class="s-chip-l">${pend.length} pendente${pend.length === 1 ? '' : 's'}</span></div>
+      <div class="s-vcards">${lista.map(schCardVisual).join('')}</div>
+      ${limite && pend.length > limite ? `<button type="button" class="s-link" style="margin-top:12px;" onclick="window.schIrAba('cursos')">Ver os outros ${pend.length - limite}</button>` : ''}`;
+  }
+
+  // cartão com capa grande (treinamentos do Resumo e aba Cursos)
+  function schCardVisual(c){
+    const capa = c.capa ? `style="background-image:url('${schEsc(c.capa)}')"` : '';
+    const acao = c.concluido ? 'Rever' : (c.progresso > 0 ? 'Continuar' : 'Começar');
+    return `<div class="s-vcard${c.concluido ? ' feito' : ''}" onclick="window.schAbrirCurso('${c.id}')">
+      <div class="s-vcapa" ${capa}>${c.capa ? '' : `<div class="s-vcapa-vazia">${schSvg('play')}</div>`}
+        ${c.concluido ? '<span class="s-chip-v">Concluído</span>' : `<span class="s-chip-l">+${schNum(c.pontos)} pts</span>`}</div>
+      <div class="s-vcorpo">
+        <b>${schEsc(c.titulo)}</b>
+        <span class="sub">${[c.categoria, c.duracao].filter(Boolean).map(schEsc).join(' · ') || '&nbsp;'}</span>
+        ${!c.concluido && c.progresso > 0 ? `<div class="s-mini"><i style="width:${c.progresso}%"></i></div>` : ''}
+        <span class="s-vbtn">${acao} ›</span>
+      </div>
     </div>`;
   }
 
@@ -8993,7 +9027,6 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
         ${faixa}
         <div class="s-st"><h3>Seus treinamentos</h3>${cursos.length ? `<button type="button" class="s-link" onclick="window.schIrAba('cursos')">Ver todos</button>` : ''}</div>
         ${schTreinamentos(4)}
-        ${andamento ? `<div class="s-st"><h3>Continue de onde parou</h3></div>${schCardCurso(andamento)}` : ''}
         ${schProgramas()}
         <div class="s-st"><h3>Seus pontos e seu nível</h3></div>
         ${schPlacar()}
@@ -9006,8 +9039,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       corpo = `<p class="s-eb">Cabana School</p>
         <h1 class="s-tit">Seus <span class="s-fecho">treinamentos</span></h1>
         ${!cursos.length ? `<div class="s-card s-vazio" style="margin-top:16px;">Nenhum treinamento liberado para você ainda.</div>` : ''}
-        ${pend.length ? `<div class="s-st"><h3>Para fazer · ${pend.length}</h3></div><div class="s-cards">${pend.map(schCardCurso).join('')}</div>` : ''}
-        ${feitos.length ? `<div class="s-st"><h3>Concluídos · ${feitos.length}</h3></div><div class="s-cards">${feitos.map(schCardCurso).join('')}</div>` : ''}`;
+        ${pend.length ? `<div class="s-st"><h3>Para fazer · ${pend.length}</h3></div><div class="s-vcards s-vcards-grade">${pend.map(schCardVisual).join('')}</div>` : ''}
+        ${feitos.length ? `<div class="s-st"><h3>Concluídos · ${feitos.length}</h3></div><div class="s-vcards s-vcards-grade">${feitos.map(schCardVisual).join('')}</div>` : ''}`;
     } else if (aba === 'ranking') {
       const pos = schMinhaPos();
       const resto = SCH.ranking.slice(3, 15);
