@@ -6980,8 +6980,10 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       const totalCursos = cursosDelaAplicaveis.length;
       const titulosPendentes = cursosDelaAplicaveis.filter(cu => !concluidosSet.has(cu.id)).map(cu => cu.Titulo);
       const pendentes = titulosPendentes.length;
-      const concluidos = totalCursos - pendentes;
-      const pct = totalCursos ? Math.round((concluidos / totalCursos) * 100) : 0;
+      // também conta o que ela concluiu fora do público do curso (ex.: fábrica que fez a trilha de loja antes de o público mudar)
+      const extras = cursosPublicados.filter(cu => concluidosSet.has(cu.id) && !cursoAplicavelA(cu, c)).length;
+      const concluidos = totalCursos - pendentes + extras;
+      const pct = totalCursos ? Math.round(((totalCursos - pendentes) / totalCursos) * 100) : (extras ? 100 : 0);
       let diasSemAcessar = null;
       if (c.UltimoAcesso && c.UltimoAcesso.toDate) diasSemAcessar = Math.floor((agora - c.UltimoAcesso.toDate()) / (1000 * 60 * 60 * 24));
       let situacao, corSit;
@@ -7026,7 +7028,9 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     // uma linha por colaborador + curso, pra filtrar no Excel por curso específico e status
     ultimoDetalhadoCache = [];
     ativosFiltrados.forEach(c => {
-      cursosPublicados.filter(cu => cursoAplicavelA(cu, c)).forEach(curso => {
+      // cursos do público dela + qualquer curso em que ela tem progresso registrado (mesmo fora do público)
+      cursosPublicados.filter(cu => cursoAplicavelA(cu, c) || progressoPorChave[`${c.cpf}_${cu.id}`]).forEach(curso => {
+        const foraDoPublico = !cursoAplicavelA(curso, c);
         const p = progressoPorChave[`${c.cpf}_${curso.id}`];
         let status;
         if (!p) {
@@ -7049,7 +7053,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
           loja: c.Loja || '—',
           regional: c.Regional || '—',
           curso: curso.Titulo || '—',
-          obrigatorio: curso.Obrigatorio ? 'Sim' : 'Não',
+          obrigatorio: foraDoPublico ? 'Não (fora do público do curso)' : (curso.Obrigatorio ? 'Sim' : 'Não'),
           status,
           tentativas: p && p.Tentativas ? p.Tentativas : (p ? 1 : 0),
           ultimaNota: p && p.UltimaNota != null ? p.UltimaNota : '',
