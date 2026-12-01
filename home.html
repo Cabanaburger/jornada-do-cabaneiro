@@ -3655,6 +3655,65 @@ window.corMarca = function(c){ return (window.MARCA_ATIVA !== 'school' && c && S
   .sch-pill{ padding:9px; }
   .sch-pill span{ display:none; }
 }
+/* computador: largura cheia, abas no topo, conteúdo em colunas */
+.sch .s-tabs-top{ display:none; }
+.sch .s-cards .s-curso + .s-curso{ margin-top:10px; }
+@media (min-width: 900px){
+  .sch .s-topo-in{ max-width:1180px; padding:14px 32px; }
+  .sch .s-corpo{ max-width:1180px; padding:36px 32px 64px; }
+  .sch .s-abas{ display:none; }
+  .sch .s-marca{ flex:none; min-width:160px; }
+  .sch .s-tabs-top{ display:flex; flex:1; justify-content:center; gap:6px; }
+  .sch .s-tabs-top .s-aba{ flex-direction:row; gap:8px; font-size:15px; color:#FAF4E9; padding:10px 16px; border-radius:100px; }
+  .sch .s-tabs-top .s-aba svg{ width:20px; height:20px; }
+  .sch .s-tabs-top .s-aba.on{ background:#FAF4E9; color:#00630F; }
+  .sch .s-tabs-top .s-aba:not(.on):hover{ background:rgba(250,244,233,.12); }
+  .sch .s-tabs-top .s-breve{ position:static; transform:none; margin-left:2px; }
+  .sch .s-grid{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:40px; align-items:start; }
+  .sch .s-grid-rk, .sch .s-grid-loj{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .sch .s-col-lado{ position:sticky; top:96px; }
+  .sch .s-st-lado{ margin-top:6px; }
+  .sch .s-tit{ font-size:60px; }
+  .sch .s-cards{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; }
+  .sch .s-cards .s-curso{ flex-direction:column; align-items:stretch; padding:12px; margin:0; }
+  .sch .s-cards .s-curso + .s-curso{ margin-top:0; }
+  .sch .s-cards .s-capa{ width:100%; height:160px; }
+  .sch .s-cards .s-curso > div:last-child{ padding:4px 4px 6px; }
+  .sch .s-loj{ min-height:100%; }
+}
+@media (min-width: 1200px){
+  .sch .s-cards{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+}
+/* trilha de níveis do School */
+.sch .s-trilha{ margin-top:14px; padding:16px 18px; }
+.sch .s-tr-top{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
+.sch .s-tr-nome{ display:block; font-size:24px; letter-spacing:-.02em; color:#00630F; margin-top:2px; }
+.sch .s-tr-n{ font-size:13px; font-weight:700; color:#FF5D31; }
+.sch .s-tr-linha{ display:grid; grid-template-columns:repeat(4, 1fr); margin-top:16px; position:relative; }
+.sch .s-tr-linha::before{ content:''; position:absolute; left:12.5%; right:12.5%; top:9px; height:3px; background:#EFE8DA; }
+.sch .s-tr-no{ text-align:center; position:relative; }
+.sch .s-tr-no i{ display:block; width:20px; height:20px; margin:0 auto 8px; border-radius:50%; background:#fff; border:3px solid #EFE8DA; position:relative; z-index:1; box-sizing:border-box; }
+.sch .s-tr-no.ok i{ background:#00630F; border-color:#00630F; }
+.sch .s-tr-no.prox i{ border-color:#FF5D31; }
+.sch .s-tr-no span{ display:block; font-size:12px; font-weight:700; line-height:1.2; color:#00630F; }
+.sch .s-tr-no:not(.ok) span{ color:#5a5a5a; }
+.sch .s-tr-no small{ display:block; font-weight:500; font-size:11px; color:#5a5a5a; margin-top:2px; }
+.sch .s-trilha .s-meta{ margin-top:12px; }
+/* pop-up: integração concluída, agora é o Cabana School */
+.sch-convite{ position:fixed; inset:0; z-index:95; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; font-family:var(--font-sans, 'Geist', system-ui, sans-serif); }
+.sch-convite .cv-caixa{ background:#00630F; color:#FAF4E9; border-radius:28px; width:min(460px, 100%); max-height:calc(100vh - 32px); overflow-y:auto; padding:28px 24px 20px; text-align:center; box-shadow:0 20px 48px rgba(0,0,0,.3); }
+.sch-convite .cv-esq{ width:120px; height:120px; border-radius:50%; background:#FAF4E9; display:grid; place-items:center; margin:0 auto 14px; }
+.sch-convite .cv-esq img{ width:94px; }
+.sch-convite .cv-eb{ margin:0; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.sch-convite .cv-tit{ margin:8px 0 0; font-size:34px; line-height:.98; letter-spacing:-.02em; text-transform:uppercase; font-weight:700; }
+.sch-convite .cv-tit span{ display:block; text-transform:none; font-family:'Fraunces', Georgia, serif; font-variation-settings:"SOFT" 100, "opsz" 144; color:#B2F771; font-size:1.1em; }
+.sch-convite .cv-txt{ margin:14px 0 0; font-size:15px; line-height:1.45; }
+.sch-convite .cv-lista{ margin-top:16px; display:grid; gap:8px; text-align:left; }
+.sch-convite .cv-lista div{ background:#FAF4E9; color:#1E1E1E; border-radius:16px; padding:12px 14px; }
+.sch-convite .cv-lista b{ display:block; font-size:14px; color:#00630F; }
+.sch-convite .cv-lista span{ font-size:13px; color:#3a3a3a; }
+.sch-convite .cv-ok{ display:block; width:100%; margin-top:18px; border:0; cursor:pointer; background:#B2F771; color:#000; font-family:inherit; font-weight:700; font-size:16px; padding:16px; border-radius:100px; }
+.sch-convite .cv-depois{ display:block; width:100%; border:0; cursor:pointer; background:none; color:#FAF4E9; font-family:inherit; font-weight:600; font-size:14px; padding:12px; }
 
 </style>
 </head>
@@ -8469,6 +8528,15 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     SCH.cpf = cpf;
     SCH.nome = (dados && (dados.Apelido || String(dados.Nome || '').split(' ')[0])) || '';
     if (SCH.nome) SCH.nome = SCH.nome.charAt(0).toUpperCase() + SCH.nome.slice(1).toLowerCase();
+    const adm = dados && dados.Admissao && dados.Admissao.toDate ? dados.Admissao.toDate() : null;
+    SCH.dias = adm ? Math.floor((Date.now() - adm.getTime()) / 86400000) : null;
+    SCH.fase = Number(dados && dados.FaseJornada) || 0;
+    SCH.conviteVisto = !!(dados && dados.SchoolConviteEm);
+    SCH.nivelMax = Number.isInteger(dados && dados.NivelSchool) ? dados.NivelSchool : -1;   // maior nível já alcançado (nunca cai)
+    { // liderança continua abrindo na Jornada (é lá que ficam a equipe e as pendências)
+      const cg = String((dados && dados.Cargo) || '').toUpperCase();
+      SCH.lideranca = cg.startsWith('GERENTE') || cg.startsWith('COORDENADOR') || cg.includes('OPERAÇÕES') || cg.includes('OPERACOES') || cg.includes('REGIONAL');
+    }
     onSnapshot(doc(db, 'configuracoes', 'school'), (snap) => {
       SCH.cfg = snap.exists() ? snap.data() : {};
       const liberado = SCH.cfg.Liberado === true;
@@ -8479,7 +8547,95 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       if (!SCH.visivel) fecharSchool();
       schBanner(liberado && SCH.cfg.Banner === true);
       try { if ((window.MINHA_EQUIPE || []).length) atualizarPainelPendenciasGestor(); } catch (e) {}
+      schAbrirDireto();
+      schChecarConvite();
     }, (err) => console.error('Erro ao ler configuracoes/school:', err));
+  }
+
+  // Depois do Virou Cabaneiro (fase 4) ou de 90 dias de casa, o link da Jornada já abre no Cabana School.
+  // Liderança continua abrindo na Jornada. Uma vez por carregamento da página.
+  function schAbrirDireto(){
+    if (SCH.abriuDireto || !SCH.visivel || SCH.lideranca) return;
+    const passou = SCH.fase >= 4 || (SCH.dias !== null && SCH.dias > 90);
+    if (!passou) return;
+    SCH.abriuDireto = true;
+    const tenta = (n) => {
+      const algumModal = Array.from(document.querySelectorAll('[id^=modal]')).some(m => m.style.display === 'flex');
+      if ((!window.cursosCarregados || algumModal) && n < 40) { setTimeout(() => tenta(n + 1), 500); return; }
+      if (!algumModal) window.abrirSchool();
+    };
+    tenta(0);
+  }
+
+  // Pop-up único: terminou as 3 trilhas da Jornada -> integração concluída, agora é o Cabana School.
+  // Só para quem está na Jornada (até 150 dias de casa); quem já é da casa recebe o banner de lançamento.
+  function schChecarConvite(){
+    if (SCH.conviteVisto || SCH.conviteAberto || !SCH.visivel || !window.cursosCarregados) return;
+    if (SCH.dias === null || SCH.dias > 150) return;
+    let ja = false; try { ja = localStorage.getItem('schConvite_' + SCH.cpf) === '1'; } catch (e) {}
+    if (ja) { SCH.conviteVisto = true; return; }
+    const trilhas = (window.CURSOS || []).filter(c => c.obrigatorio);
+    if (!trilhas.length || trilhas.some(c => !c.concluido)) return;
+    const telaCurso = document.getElementById('screen-curso');
+    const algumModal = Array.from(document.querySelectorAll('[id^=modal]')).some(m => m.style.display === 'flex');
+    if ((telaCurso && telaCurso.classList.contains('on')) || algumModal) { setTimeout(schChecarConvite, 1500); return; }
+    SCH.conviteAberto = true;
+    const M = window.MARCA || {};
+    const pend = schCursos().filter(c => !c.concluido).length;
+    const el = document.createElement('div');
+    el.id = 'schConvite'; el.className = 'sch-convite';
+    el.innerHTML = `<div class="cv-caixa" role="dialog" aria-modal="true" aria-labelledby="cvTit">
+        ${M.esquilo ? `<div class="cv-esq"><img src="${M.esquilo}" alt=""></div>` : ''}
+        <p class="cv-eb">Integração concluída</p>
+        <h2 id="cvTit" class="cv-tit">Agora começa <span>o Cabana School</span></h2>
+        <p class="cv-txt">Você concluiu as trilhas da Jornada${SCH.nome ? ', ' + schEsc(SCH.nome) : ''}. A partir de agora, os seus treinamentos ficam no Cabana School: é lá que você acessa tudo o que precisa fazer.</p>
+        <div class="cv-lista">
+          <div><b>Os treinamentos são obrigatórios</b><span>${pend ? `Você já tem ${pend} esperando por você.` : 'Quando um novo for liberado, ele aparece lá.'}</span></div>
+          <div><b>Cada curso vale ponto</b><span>Os pontos colocam você no ranking geral e, em breve, viram prêmio.</span></div>
+        </div>
+        <button type="button" class="cv-ok" onclick="window.schFecharConvite(true)">Ir para o Cabana School</button>
+        <button type="button" class="cv-depois" onclick="window.schFecharConvite(false)">Agora não</button>
+      </div>`;
+    document.body.appendChild(el);
+    try { localStorage.setItem('schConvite_' + SCH.cpf, '1'); } catch (e) {}
+    setDoc(doc(db, 'colaboradores', SCH.cpf), { SchoolConviteEm: serverTimestamp() }, { merge: true }).catch(() => {});
+  }
+  window.schFecharConvite = function(ir){
+    const el = document.getElementById('schConvite'); if (el) el.remove();
+    SCH.conviteVisto = true; SCH.conviteAberto = false;
+    if (ir) window.abrirSchool('resumo');
+  };
+
+  // Trilha do Cabana School (a mesma régua do School antigo, por nº de cursos concluídos, contando as trilhas da Jornada)
+  // Régua editável no admin (configuracoes/school.Niveis = [Novato, Aprendiz, Veterano, Referência]).
+  // O nível nunca cai: se a régua subir, quem já chegou continua no nível (NivelSchool no cadastro).
+  const SCH_NOMES_NIVEL = ['Novato', 'Aprendiz Cabana', 'Veterano', 'Referência Cabana'];
+  const SCH_REGUA_PADRAO = [1, 3, 6, 8];
+  function schRegua(){
+    const r = SCH.cfg && Array.isArray(SCH.cfg.Niveis) ? SCH.cfg.Niveis.map(Number) : null;
+    const ok = r && r.length === 4 && r.every((n, i) => Number.isFinite(n) && n >= 1 && (i === 0 || n > r[i - 1]));
+    return (ok ? r : SCH_REGUA_PADRAO).map((min, i) => ({ nome: SCH_NOMES_NIVEL[i], min }));
+  }
+  function schNivel(){
+    const NIV = schRegua();
+    const feitos = (window.CURSOS_TODOS || []).filter(c => c.concluido).length;
+    let calc = -1; NIV.forEach((n, i) => { if (feitos >= n.min) calc = i; });
+    if (calc > SCH.nivelMax && SCH.cpf) {
+      SCH.nivelMax = calc;
+      setDoc(doc(db, 'colaboradores', SCH.cpf), { NivelSchool: calc }, { merge: true }).catch(() => {});
+    }
+    const idx = Math.max(calc, SCH.nivelMax);
+    return { feitos, idx, niveis: NIV, atual: idx >= 0 ? NIV[idx] : null, prox: NIV[idx + 1] || null };
+  }
+  function schTrilha(){
+    const N = schNivel();
+    const falta = N.prox ? N.prox.min - N.feitos : 0;
+    const frase = N.prox ? `Faltam ${Math.max(1, falta)} curso${falta === 1 ? '' : 's'} para virar <b>${N.prox.nome}</b>` : 'Você chegou ao topo da trilha. Referência Cabana!';
+    return `<div class="s-card s-trilha">
+      <div class="s-tr-top"><div><div class="s-r">Seu nível</div><b class="s-tr-nome">${N.atual ? N.atual.nome : 'Começando'}</b></div><span class="s-tr-n">${N.feitos} curso${N.feitos === 1 ? '' : 's'}</span></div>
+      <div class="s-tr-linha">${N.niveis.map((n, i) => `<div class="s-tr-no${i <= N.idx ? ' ok' : ''}${i === N.idx + 1 ? ' prox' : ''}"><i></i><span>${n.nome}<small>${n.min} curso${n.min === 1 ? '' : 's'}</small></span></div>`).join('')}</div>
+      <div class="s-meta">${frase}</div>
+    </div>`;
   }
 
   function schBanner(mostrar){
@@ -8544,6 +8700,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
 
   // chamado quando cursos/progresso mudam (volta da tela do curso, aba visível de novo, conclusão)
   window.schAtualizar = async function(){
+    try { schChecarConvite(); } catch (e) {}
     const v = document.getElementById('schoolView');
     if (!v || !v.classList.contains('on')) return;
     if (SCH.concluidosAntes === null) SCH.concluidosAntes = new Set();
@@ -8554,16 +8711,19 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     if (!novos.length) return;
     novos.forEach(c => SCH.concluidosAntes.add(c.id));
     const antes = SCH.ganhos, posAntes = schMinhaPos();
+    const idxAntes = SCH.nivelMax;
+    const nivelAgora = schNivel();
+    const subiu = nivelAgora.idx > idxAntes ? nivelAgora.niveis[nivelAgora.idx] : null;
     try { await atualizarPontosStreakERanking(currentCpf, nomeColaboradorAtual, lojaColaboradorAtual, cargoColaboradorAtual, localColaboradorAtual); } catch (e) {}
     await schCarregar();
     const ganho = SCH.ganhos - antes > 0 ? SCH.ganhos - antes : novos.reduce((t, c) => t + (c.pontos || 0), 0);
-    schFesta(novos[0], ganho, posAntes, schMinhaPos());
+    schFesta(novos[0], ganho, posAntes, schMinhaPos(), subiu ? subiu.nome : null);
     schRender();
   };
 
   function schMinhaPos(){ const i = SCH.ranking.findIndex(x => x.uid === currentUid); return i >= 0 ? i + 1 : null; }
 
-  function schFesta(c, ganho, posAntes, posAgora){
+  function schFesta(c, ganho, posAntes, posAgora, nivelNovo){
     const v = document.getElementById('schoolView'); if (!v) return;
     try { closeModal('modalAprovado'); } catch (e) {}
     const M = window.MARCA || {};
@@ -8577,7 +8737,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       <p class="s-eb">${schEsc(c.titulo)} · concluído</p>
       <h2 class="s-tit">Mandou <span class="s-fecho">bem${SCH.nome ? ', ' + schEsc(SCH.nome) : ''}</span></h2>
       <div class="s-ganho"><b>+${schNum(ganho)}</b><span>pontos na conta</span></div>
-      <p>${frase}</p>
+      <p>${nivelNovo ? `Você subiu de nível e virou <b>${schEsc(nivelNovo)}</b>. ` : ''}${frase}</p>
       ${c.certificadoModelo ? `<button type="button" class="s-cert" onclick="window.gerarCertificado && window.gerarCertificado('${c.id}')"><span class="s-ck ok" style="border-color:#00630F"></span><div style="flex:1"><b>Seu certificado está pronto</b><span>Baixar em PDF</span></div><span style="font-size:20px; color:#5a5a5a">›</span></button>` : ''}
       ${M.esquilo ? `<div class="s-esq-bola"><img class="s-esq" src="${M.esquilo}" alt=""></div>` : ''}
       <div class="s-acoes">
@@ -8650,51 +8810,54 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     } else if (aba === 'resumo') {
       const andamento = cursos.find(c => !c.concluido && c.progresso > 0);
       const faixa = SCH.pendTime > 0 ? `<div class="s-card s-faixa" onclick="window.schVerPendencias()"><span class="n">${SCH.pendTime}</span><div style="flex:1"><b>da sua equipe ${SCH.pendTime === 1 ? 'tem' : 'têm'} treinamento pendente</b><span>Detalhe nas suas Pendências</span></div><span class="s-ir">Ver ›</span></div>` : '';
-      corpo = `<p class="s-eb">E aí${SCH.nome ? ', ' + schEsc(SCH.nome) : ''}</p>
+      corpo = `<div class="s-grid"><div class="s-col"><p class="s-eb">E aí${SCH.nome ? ', ' + schEsc(SCH.nome) : ''}</p>
         <h1 class="s-tit">Cada curso <span class="s-fecho">vale ponto</span></h1>
         ${faixa}
         ${schPlacar()}
+        ${schTrilha()}
         <div class="s-st"><h3>Seus treinamentos</h3>${cursos.length ? `<button type="button" class="s-link" onclick="window.schIrAba('cursos')">Ver todos</button>` : ''}</div>
         ${schTreinamentos(4)}
         ${andamento ? `<div class="s-st"><h3>Continue de onde parou</h3></div>${schCardCurso(andamento)}` : ''}
-        <div class="s-st"><h3>Ranking geral</h3><button type="button" class="s-link" onclick="window.schIrAba('ranking')">Ver todos</button></div>
-        ${schPodio()}`;
+        </div><div class="s-col s-col-lado">
+        <div class="s-st s-st-lado"><h3>Ranking geral</h3><button type="button" class="s-link" onclick="window.schIrAba('ranking')">Ver todos</button></div>
+        ${schPodio()}</div></div>`;
     } else if (aba === 'cursos') {
       const pend = cursos.filter(c => !c.concluido), feitos = cursos.filter(c => c.concluido);
       corpo = `<p class="s-eb">Cabana School</p>
         <h1 class="s-tit">Seus <span class="s-fecho">treinamentos</span></h1>
         ${!cursos.length ? `<div class="s-card s-vazio" style="margin-top:16px;">Nenhum treinamento liberado para você ainda.</div>` : ''}
-        ${pend.length ? `<div class="s-st"><h3>Para fazer · ${pend.length}</h3></div>${pend.map(schCardCurso).join('')}` : ''}
-        ${feitos.length ? `<div class="s-st"><h3>Concluídos · ${feitos.length}</h3></div>${feitos.map(schCardCurso).join('')}` : ''}`;
+        ${pend.length ? `<div class="s-st"><h3>Para fazer · ${pend.length}</h3></div><div class="s-cards">${pend.map(schCardCurso).join('')}</div>` : ''}
+        ${feitos.length ? `<div class="s-st"><h3>Concluídos · ${feitos.length}</h3></div><div class="s-cards">${feitos.map(schCardCurso).join('')}</div>` : ''}`;
     } else if (aba === 'ranking') {
       const pos = schMinhaPos();
       const resto = SCH.ranking.slice(3, 20);
       const mostraEu = pos && pos > 20;
       corpo = `<p class="s-eb">Cabana School</p>
         <h1 class="s-tit">Ranking <span class="s-fecho">geral</span></h1>
-        <div class="s-st"><h3>Quem mais pontuou</h3></div>
-        ${schPodio()}
-        ${resto.length || mostraEu ? `<div class="s-card s-lista">
+        <div class="s-grid s-grid-rk"><div class="s-col"><div class="s-st"><h3>Quem mais pontuou</h3></div>
+        ${schPodio()}</div><div class="s-col">
+        ${resto.length || mostraEu ? `<div class="s-st s-st-lado"><h3>Na sequência</h3></div><div class="s-card s-lista">
           ${resto.map((x, i) => `<div class="s-ln${x.uid === currentUid ? ' eu' : ''}"><span class="n">${i + 4}</span><span class="nm">${schEsc(schNomeCurto(x.Nome))}<small>${schEsc(x.Loja || x.Local || '')}</small></span><span class="v">${schNum(x.PontosGanhos)}</span></div>`).join('')}
           ${mostraEu ? `<div class="s-ln eu"><span class="n">${pos}</span><span class="nm">Você</span><span class="v">${schNum(SCH.ganhos)}</span></div>` : ''}
         </div>` : ''}
-        <p class="s-meta" style="margin-top:14px;">Os pontos vêm dos cursos concluídos. Quem passa na prova de primeira ganha um bônus.</p>`;
+        <p class="s-meta" style="margin-top:14px;">Os pontos vêm dos cursos concluídos. Quem passa na prova de primeira ganha um bônus.</p></div></div>`;
     } else {
       const ativa = !!window.__lojaAtiva;
-      corpo = `<div class="s-loj"><p class="s-eb">Lojinha</p>
+      corpo = `<div class="s-grid s-grid-loj"><div class="s-col"><div class="s-loj"><p class="s-eb">Lojinha</p>
           ${ativa ? `<h1 class="s-tit">Ponto que vira <span class="s-fecho">prêmio</span></h1><p>Troque seus pontos por prêmios de verdade.</p>`
                   : `<h1 class="s-tit">Os prêmios <span class="s-fecho">vêm aí</span></h1><p>A lojinha abre em breve. Enquanto isso, cada curso que você faz já conta ponto.</p>`}
         </div>
-        <div class="s-card s-guard"><div class="s-pts">${schNum(SCH.saldo)}</div><span>${ativa ? 'pontos para trocar' : 'pontos guardados para quando a lojinha abrir'}</span></div>
+        </div><div class="s-col"><div class="s-card s-guard" style="margin-top:0"><div class="s-pts">${schNum(SCH.saldo)}</div><span>${ativa ? 'pontos para trocar' : 'pontos guardados para quando a lojinha abrir'}</span></div>
         ${ativa ? `<button type="button" class="s-btn" onclick="window.abrirLojaRecompensas && window.abrirLojaRecompensas()">Ver os prêmios</button>`
                 : `<div class="s-st"><h3>O que vai ter</h3></div>
                    <div class="s-prev"><div class="s-card"><div class="s-q">${schSvg('cadeado')}</div><div><b>Comida</b><small>Em breve</small></div></div><div class="s-card"><div class="s-q">${schSvg('cadeado')}</div><div><b>Roupa e brinde</b><small>Em breve</small></div></div></div>
-                   <div class="s-card s-vazio" style="margin-top:12px;"><b style="color:#00630F">Como juntar mais:</b> termine cursos e acerte as provas de primeira.</div>`}`;
+                   <div class="s-card s-vazio" style="margin-top:12px;"><b style="color:#00630F">Como juntar mais:</b> termine cursos e acerte as provas de primeira.</div>`}</div></div>`;
     }
     const abaBtn = (id, rot) => `<button type="button" class="s-aba${aba === id ? ' on' : ''}" onclick="window.schIrAba('${id}')">${schSvg(id)}${rot}${id === 'lojinha' && !window.__lojaAtiva ? '<span class="s-breve">em breve</span>' : ''}</button>`;
     const festa = document.getElementById('schFesta');
     v.innerHTML = `<div class="s-topo"><div class="s-topo-in">
         <button type="button" class="s-voltar" onclick="window.fecharSchool()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Jornada</button>
+        <nav class="s-tabs-top">${abaBtn('resumo', 'Resumo')}${abaBtn('cursos', 'Cursos')}${abaBtn('ranking', 'Ranking')}${abaBtn('lojinha', 'Lojinha')}</nav>
         <div class="s-marca">Cabana School${SCH.cfg.Liberado === true ? '' : '<small>Só você está vendo</small>'}</div>
       </div></div>
       <div class="s-corpo">${corpo}</div>
