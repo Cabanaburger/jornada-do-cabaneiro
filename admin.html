@@ -1490,6 +1490,7 @@ window.MARCA_ATIVA = 'jornada';
         <label>Descrição (opcional)</label>
         <textarea id="programaDescInput" rows="2" placeholder="Uma frase sobre o programa, que aparece pro colaborador"></textarea>
       </div>
+      <div class="field"><label>Onde aparece</label><select id="programaOndeInput"><option value="school">Cabana School</option><option value="jornada">Jornada</option><option value="ambos">Os dois</option></select><small class="hint">A trilha de integração fica na Jornada. Programas novos vão para o Cabana School.</small></div>
       <div class="field">
         <label>Capa do programa (opcional)</label>
         <input type="text" id="programaCapaInput" placeholder="Cole o link da imagem, se já tiver um em algum lugar">
@@ -1696,6 +1697,7 @@ window.MARCA_ATIVA = 'jornada';
         <div id="bannerVideoUploadStatus" style="margin-top:4px; font-size:12px; font-weight:700;"></div>
       </div>
       <div class="field"><label>Ao clicar, abrir (opcional)</label><input type="text" id="bannerLinkInput" placeholder="https://..."></div>
+      <div class="field"><label>Onde aparece</label><select id="bannerOndeInput"><option value="school">Cabana School</option><option value="jornada">Jornada</option><option value="ambos">Os dois</option></select><small class="hint">Jornada: para quem está chegando. Cabana School: para a base toda (só aparece depois do lançamento do School).</small></div>
       <div class="field-row">
         <div class="field"><label>Início (opcional)</label><input type="date" id="bannerInicioInput"></div>
         <div class="field"><label>Fim (opcional)</label><input type="date" id="bannerFimInput"></div>
@@ -3556,6 +3558,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     document.getElementById('modalProgramaTitulo').textContent = 'Novo programa presencial';
     document.getElementById('programaNomeInput').value = '';
     document.getElementById('programaDescInput').value = '';
+    document.getElementById('programaOndeInput').value = 'school';
     document.getElementById('programaCapaInput').value = '';
     document.getElementById('programaCertFinalInput').value = '';
     window.__programaCamposCertificadoFinal = null;
@@ -3586,6 +3589,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     document.getElementById('modalProgramaTitulo').textContent = 'Editar programa presencial';
     document.getElementById('programaNomeInput').value = p.Nome || '';
     document.getElementById('programaDescInput').value = p.Descricao || '';
+    document.getElementById('programaOndeInput').value = ['school', 'ambos'].includes(p.OndeAparece) ? p.OndeAparece : 'jornada';   // os que já existiam ficam na Jornada
     document.getElementById('programaCapaInput').value = p.Capa || '';
     document.getElementById('programaCertFinalInput').value = p.CertificadoFinalModeloURL || '';
     window.__programaCamposCertificadoFinal = p.CamposCertificadoFinal || null;
@@ -3663,6 +3667,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       const dadosPrograma = {
         Nome: nome,
         Descricao: document.getElementById('programaDescInput').value.trim(),
+        OndeAparece: document.getElementById('programaOndeInput').value || 'school',
         Capa: document.getElementById('programaCapaInput').value.trim(),
         CertificadoFinalModeloURL: document.getElementById('programaCertFinalInput').value.trim(),
         CamposCertificadoFinal: window.__programaCamposCertificadoFinal || null,
@@ -4428,6 +4433,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     document.getElementById('bannerImagemInput').value = '';
     document.getElementById('bannerVideoInput').value = '';
     document.getElementById('bannerLinkInput').value = '';
+    document.getElementById('bannerOndeInput').value = 'school';
     document.getElementById('bannerInicioInput').value = '';
     document.getElementById('bannerFimInput').value = '';
     document.getElementById('bannerOrdemInput').value = '';
@@ -4447,6 +4453,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     document.getElementById('bannerImagemInput').value = b.ImagemURL || '';
     document.getElementById('bannerVideoInput').value = b.VideoURL || '';
     document.getElementById('bannerLinkInput').value = b.LinkDestino || '';
+    document.getElementById('bannerOndeInput').value = ['jornada', 'ambos'].includes(b.OndeAparece) ? b.OndeAparece : 'school';
     document.getElementById('bannerInicioInput').value = b.DataInicio || '';
     document.getElementById('bannerFimInput').value = b.DataFim || '';
     document.getElementById('bannerOrdemInput').value = b.Ordem != null ? b.Ordem : '';
@@ -4472,6 +4479,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       ImagemURL: document.getElementById('bannerImagemInput').value.trim(),
       VideoURL: document.getElementById('bannerVideoInput').value.trim(),
       LinkDestino: document.getElementById('bannerLinkInput').value.trim(),
+      OndeAparece: document.getElementById('bannerOndeInput').value || 'school',
       DataInicio: document.getElementById('bannerInicioInput').value || null,
       DataFim: document.getElementById('bannerFimInput').value || null,
       Ordem: document.getElementById('bannerOrdemInput').value ? Number(document.getElementById('bannerOrdemInput').value) : 0,

@@ -3769,6 +3769,29 @@ window.corMarca = function(c){ return (window.MARCA_ATIVA !== 'school' && c && S
   .sch .s-rk-resumo b{ font-size:26px; }
   .sch .s-rk-resumo small{ white-space:normal; font-size:11px; line-height:1.3; }
 }
+/* modais da Jornada por cima do Cabana School */
+html.sch-aberto [id^="modal"]{ z-index:90 !important; }
+/* banners do Cabana School */
+.sch .s-banners{ margin-top:16px; display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
+.sch .s-banner{ flex:0 0 100%; scroll-snap-align:start; border-radius:22px; overflow:hidden; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.05), 0 6px 16px rgba(0,0,0,.05); }
+.sch .s-banners.varios .s-banner{ flex-basis:88%; }
+.sch .s-banner.link{ cursor:pointer; }
+.sch .s-banner img, .sch .s-banner video{ display:block; width:100%; height:auto; max-height:300px; object-fit:cover; }
+@media (min-width: 900px){ .sch .s-banners.varios .s-banner{ flex-basis:calc(50% - 6px); } }
+/* quadradinhos do painel do gestor dentro do Cabana School */
+.sch .s-gest{ position:relative; flex:none; }
+.sch .s-gest-btn{ width:40px; height:40px; border-radius:50%; border:1.5px solid rgba(250,244,233,.35); background:transparent; color:#FAF4E9; display:grid; place-items:center; cursor:pointer; position:relative; }
+.sch .s-gest-btn:hover{ background:rgba(250,244,233,.12); }
+.sch .s-gest-btn i{ position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:99px; background:#FF5D31; color:#000; font:700 11px/18px var(--font-sans, 'Geist', sans-serif); font-style:normal; }
+.sch .s-gest-menu{ display:none; position:absolute; right:0; top:48px; width:290px; background:#fff; color:#1E1E1E; border-radius:16px; box-shadow:0 12px 32px rgba(0,0,0,.2); padding:6px; z-index:10; }
+.sch .s-gest.on .s-gest-menu{ display:block; }
+.sch .s-gest-menu button{ display:block; width:100%; text-align:left; border:0; background:none; cursor:pointer; padding:10px 12px; border-radius:10px; font-family:inherit; }
+.sch .s-gest-menu button:hover{ background:#FAF4E9; }
+.sch .s-gest-menu b{ display:block; font-size:14px; color:#00630F; }
+.sch .s-gest-menu b em{ font-style:normal; background:#FF5D31; color:#000; font-size:11px; padding:1px 7px; border-radius:99px; margin-left:4px; }
+.sch .s-gest-menu span{ font-size:12px; color:#5a5a5a; }
+@media (max-width: 899px){ .sch .s-marca{ flex:1; } }
+@media (max-width: 899px){ .sch .s-gest-menu{ position:fixed; top:64px; left:12px; right:12px; width:auto; } }
 
 </style>
 </head>
@@ -6386,7 +6409,12 @@ function configurarGateConclusao(c){
   function iniciarBanners(){
     onSnapshot(collection(db, 'banners'), (snap) => {
       const todos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      window.__bannersAtivos = bannersValidosAgora(todos);
+      // OndeAparece: banner sem o campo vai para o Cabana School (nenhum foi criado antes disso)
+      const validos = bannersValidosAgora(todos);
+      const ondeB = b => (b.OndeAparece === 'jornada' || b.OndeAparece === 'ambos') ? b.OndeAparece : 'school';
+      window.__bannersAtivos = validos.filter(b => ondeB(b) !== 'school');
+      window.__bannersSchool = validos.filter(b => ondeB(b) !== 'jornada');
+      if (window.schAtualizar) window.schAtualizar();
       window.__bannerIndiceAtual = 0;
       if (window.renderBanners) window.renderBanners();
     }, (err) => console.error('Erro ao carregar banners:', err));
@@ -6616,12 +6644,17 @@ function configurarGateConclusao(c){
     try {
       const snap = await getDocs(query(collection(db, 'programas'), where('Status', '==', 'publicado')));
       const todos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      window.MEUS_PROGRAMAS = todos.filter(p => programaAplicavelAColaborador(p));
+      // OndeAparece: programa sem o campo (a trilha de integração) fica na Jornada; os novos vão para o Cabana School
+      const ondeP = p => (p.OndeAparece === 'school' || p.OndeAparece === 'ambos') ? p.OndeAparece : 'jornada';
+      const aplicaveis = todos.filter(p => programaAplicavelAColaborador(p));
+      window.MEUS_PROGRAMAS = aplicaveis.filter(p => ondeP(p) !== 'school');
+      window.PROGRAMAS_SCHOOL = aplicaveis.filter(p => ondeP(p) !== 'jornada');
 
       const presencasSnap = await getDocs(query(collection(db, 'presencasPrograma'), where('Cpf', '==', cpf)));
       window.MINHAS_PRESENCAS_PROGRAMA = presencasSnap.docs.map(d => d.data());
 
       if (window.renderMeusProgramas) window.renderMeusProgramas();
+      if (window.schAtualizar) window.schAtualizar();
     } catch (err) {
       console.error('Erro ao verificar programas presenciais:', err);
     }
@@ -6669,7 +6702,7 @@ function configurarGateConclusao(c){
   };
 
   window.abrirProgramaDetalhe = function(programaId){
-    const p = (window.MEUS_PROGRAMAS || []).find(x => x.id === programaId);
+    const p = (window.MEUS_PROGRAMAS || []).concat(window.PROGRAMAS_SCHOOL || []).find(x => x.id === programaId);
     if (!p) return;
     window.__programaAbertoId = programaId;
     document.getElementById('programaDetalheTitulo').textContent = p.Nome || 'Programa';
@@ -6715,7 +6748,7 @@ function configurarGateConclusao(c){
   };
 
   window.abrirEncontroDetalhe = function(programaId, encontroId){
-    const p = (window.MEUS_PROGRAMAS || []).find(x => x.id === programaId);
+    const p = (window.MEUS_PROGRAMAS || []).concat(window.PROGRAMAS_SCHOOL || []).find(x => x.id === programaId);
     if (!p) return;
     const e = (p.Encontros || []).find(x => x.Id === encontroId);
     if (!e) return;
@@ -6778,7 +6811,7 @@ function configurarGateConclusao(c){
 
   window.gerarCertificadoEncontro = async function(programaId, encontroId){
     try {
-      const p = (window.MEUS_PROGRAMAS || []).find(x => x.id === programaId);
+      const p = (window.MEUS_PROGRAMAS || []).concat(window.PROGRAMAS_SCHOOL || []).find(x => x.id === programaId);
       const e = p && (p.Encontros || []).find(x => x.Id === encontroId);
       if (!e || !modeloCert(e.CertificadoModeloURL)) { alert('Esse encontro não tem um modelo de certificado cadastrado.'); return; }
 
@@ -6826,7 +6859,7 @@ function configurarGateConclusao(c){
   window.gerarCertificadoProgramaFinal = async function(){
     try {
       const programaId = window.__programaAbertoId;
-      const p = (window.MEUS_PROGRAMAS || []).find(x => x.id === programaId);
+      const p = (window.MEUS_PROGRAMAS || []).concat(window.PROGRAMAS_SCHOOL || []).find(x => x.id === programaId);
       if (!p || !modeloCert(p.CertificadoFinalModeloURL, 'final')) { alert('Esse programa não tem um modelo de certificado final cadastrado.'); return; }
       const encontros = Array.isArray(p.Encontros) ? p.Encontros : [];
       const totalHoras = encontros.reduce((soma, e) => soma + (Number(e.DuracaoHoras) || 4), 0);
@@ -8745,6 +8778,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     if (aba) SCH.aba = aba;
     if (SCH.concluidosAntes === null) SCH.concluidosAntes = new Set(schCursos().filter(c => c.concluido).map(c => c.id));
     v.classList.add('on'); v.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('sch-aberto');   // modais (biblioteca, programa, loja) passam a abrir por cima
     document.documentElement.style.overflow = 'hidden';
     const av = document.getElementById('avatarMenu'); if (av) av.style.display = 'none';
     schRender();
@@ -8755,6 +8789,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     const v = document.getElementById('schoolView');
     if (!v || !v.classList.contains('on')) return;
     v.classList.remove('on'); v.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('sch-aberto');
     document.documentElement.style.overflow = '';
   }
   window.fecharSchool = fecharSchool;
@@ -8769,7 +8804,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     const m = document.getElementById('modalBiblioteca'); if (m) m.style.zIndex = '90';   // acima do Cabana School
   };
   window.schAbrirCurso = function(id){ if (window.abrirCurso) window.abrirCurso(id); };
-  window.schVerPendencias = function(){ fecharSchool(); if (window.abrirPendenciasGestor) window.abrirPendenciasGestor(); };
+  window.schVerPendencias = function(){ if (window.abrirPendenciasGestor) window.abrirPendenciasGestor(); };
 
   // chamado quando cursos/progresso mudam (volta da tela do curso, aba visível de novo, conclusão)
   window.schAtualizar = async function(){
@@ -8862,6 +8897,61 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     </div>`;
   }
 
+  // banners marcados para o Cabana School (admin > Banners > Onde aparece)
+  function schBanners(){
+    const bs = window.__bannersSchool || [];
+    if (!bs.length) return '';
+    return `<div class="s-banners${bs.length > 1 ? ' varios' : ''}">${bs.map(b => {
+      const midia = b.VideoURL
+        ? `<video src="${schEsc(b.VideoURL)}" autoplay muted loop playsinline></video>`
+        : `<img src="${schEsc(b.ImagemURL || '')}" alt="${schEsc(b.Titulo || '')}">`;
+      const link = b.LinkDestino ? ` role="link" tabindex="0" onclick="window.open('${schEsc(b.LinkDestino).replace(/'/g, '%27')}', '_blank')"` : '';
+      return `<div class="s-banner${b.LinkDestino ? ' link' : ''}"${link}>${midia}</div>`;
+    }).join('')}</div>`;
+  }
+  // programas marcados para o Cabana School (mesmo detalhe/presença da Jornada)
+  function schProgramas(){
+    const ps = (window.PROGRAMAS_SCHOOL || []).filter(p => Array.isArray(p.Encontros) && p.Encontros.length);
+    if (!ps.length) return '';
+    const pres = window.MINHAS_PRESENCAS_PROGRAMA || [];
+    return `<div class="s-st"><h3>Seus programas</h3></div>${ps.map(p => {
+      const ok = new Set(pres.filter(x => x.ProgramaId === p.id).map(x => x.EncontroId));
+      const tot = p.Encontros.length, feitos = p.Encontros.filter(e => ok.has(e.Id)).length, pct = Math.round(100 * feitos / tot);
+      return `<div class="s-card s-curso" onclick="window.abrirProgramaDetalhe && window.abrirProgramaDetalhe('${p.id}')">
+        <div class="s-capa" ${p.Capa ? `style="background-image:url('${schEsc(p.Capa)}')"` : ''}>${p.Capa ? '' : schSvg('cursos')}</div>
+        <div style="flex:1; min-width:0;"><span class="${feitos === tot ? 's-chip-v' : 's-chip-l'}">${feitos === tot ? 'Concluído' : 'Programa'}</span><b>${schEsc(p.Nome || 'Programa')}</b>
+          <span class="sub">${feitos} de ${tot} encontro${tot === 1 ? '' : 's'}</span><div class="s-mini"><i style="width:${pct}%"></i></div></div>
+      </div>`;
+    }).join('')}`;
+  }
+
+  // os quadradinhos do painel do gestor (mesmos atalhos do topo da Jornada), também dentro do Cabana School
+  function schAtalhosGestor(){
+    const wrap = document.getElementById('atalhosIcoWrap');
+    if (!wrap || wrap.style.display === 'none') return '';
+    const vis = id => { const el = document.getElementById(id); return el && el.style.display !== 'none'; };
+    const badge = document.getElementById('atalhosBadge');
+    const n = badge && !badge.hidden ? (parseInt(badge.textContent, 10) || 0) : 0;
+    const itens = [
+      vis('itemAtalhoEquipe') ? `<button type="button" onclick="window.schAtalho('equipe')"><b>Minha equipe</b><span>Quem é do seu time e como está cada um</span></button>` : '',
+      vis('itemAtalhoPendencias') ? `<button type="button" onclick="window.schAtalho('pendencias')"><b>Pendências${n ? ` <em>${n}</em>` : ''}</b><span>Checklist, feedbacks, cursos e Cabana School do time</span></button>` : '',
+      vis('itemAtalhoRegional') ? `<button type="button" onclick="window.schAtalho('regional')"><b>Visão regional</b><span>As lojas da sua regional</span></button>` : ''
+    ].filter(Boolean);
+    if (!itens.length) return '';
+    return `<div class="s-gest"><button type="button" class="s-gest-btn" aria-label="Painel do gestor" onclick="event.stopPropagation(); this.parentNode.classList.toggle('on')">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        ${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button>
+      <div class="s-gest-menu">${itens.join('')}</div></div>`;
+  }
+  window.schAtalho = function(qual){
+    // os painéis da Jornada abrem por cima do Cabana School (html.sch-aberto sobe os modais)
+    document.querySelectorAll('.sch .s-gest.on').forEach(el => el.classList.remove('on'));
+    if (qual === 'equipe' && window.abrirMinhaEquipe) window.abrirMinhaEquipe();
+    else if (qual === 'pendencias' && window.abrirPendenciasGestor) window.abrirPendenciasGestor();
+    else if (qual === 'regional' && window.abrirJornadaRegional) window.abrirJornadaRegional();
+  };
+  document.addEventListener('click', () => document.querySelectorAll('.sch .s-gest.on').forEach(el => el.classList.remove('on')));
+
   function schPodio(){
     const top = SCH.ranking.slice(0, 3);
     if (!top.length) return `<div class="s-card s-vazio">O ranking começa quando alguém concluir o primeiro curso. Pode ser você.</div>`;
@@ -8898,11 +8988,13 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
           </div>
           ${M.simboloBege ? `<img class="s-hero-c" src="${M.simboloBege}" alt="">` : ''}
         </section>
+        ${schBanners()}
         <div class="s-grid"><div class="s-col">
         ${faixa}
         <div class="s-st"><h3>Seus treinamentos</h3>${cursos.length ? `<button type="button" class="s-link" onclick="window.schIrAba('cursos')">Ver todos</button>` : ''}</div>
         ${schTreinamentos(4)}
         ${andamento ? `<div class="s-st"><h3>Continue de onde parou</h3></div>${schCardCurso(andamento)}` : ''}
+        ${schProgramas()}
         <div class="s-st"><h3>Seus pontos e seu nível</h3></div>
         ${schPlacar()}
         ${schTrilha()}
@@ -8975,6 +9067,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     v.innerHTML = `<div class="s-topo"><div class="s-topo-in">
         <button type="button" class="s-voltar" onclick="window.fecharSchool()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Jornada</button>
         <nav class="s-tabs-top">${abaBtn('resumo', 'Resumo')}${abaBtn('cursos', 'Cursos')}${abaBtn('ranking', 'Ranking')}${abaBtn('biblioteca', 'Biblioteca')}${abaBtn('lojinha', 'Lojinha')}</nav>
+        ${schAtalhosGestor()}
         <div class="s-marca">Cabana School${SCH.cfg.Liberado === true ? '' : '<small>Só você está vendo</small>'}</div>
       </div></div>
       <div class="s-corpo">${corpo}</div>
