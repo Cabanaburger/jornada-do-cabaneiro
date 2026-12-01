@@ -3527,6 +3527,136 @@ window.corMarca = function(c){ return (window.MARCA_ATIVA !== 'school' && c && S
   html.cd .eq-quem.voce{ color:#00630F; } html.cd .eq-quem.colab{ color:#1F4E8C; }
   .cd-avise{ border-left:4px solid #3F73B5; } .cd-avise-txt{ margin:0 0 10px; font-size:13.5px; color:#1F4E8C; }
 </style>
+<style id="schoolCss">
+/* ===== Cabana School dentro da Jornada (dez/2026) =====
+   Visual do guia de marca: fundo Bege Maionese, Verde Cabana principal, Laranja Burger nos números e
+   no fecho, Limonada só no fecho sobre verde. Títulos curtos em caixa alta fechando em Fraunces. */
+.sch-pill{ display:inline-flex; align-items:center; gap:6px; border:0; cursor:pointer; background:#00630F; color:#FAF4E9; font:700 13px/1 var(--font-sans, 'Geist', system-ui, sans-serif); padding:9px 12px; border-radius:100px; }
+.sch-pill[style*="none"]{ display:none !important; }
+.sch-pill:hover{ background:#00500C; }
+.sch{ display:none; position:fixed; inset:0; z-index:80; background:#FAF4E9; color:#1E1E1E; overflow-y:auto; -webkit-overflow-scrolling:touch; font-family:var(--font-sans, 'Geist', system-ui, sans-serif); }
+.sch.on{ display:block; }
+.sch *{ box-sizing:border-box; }
+.sch .s-topo{ position:sticky; top:0; z-index:3; background:#00630F; color:#FAF4E9; }
+.sch .s-topo-in{ max-width:720px; margin:0 auto; padding:14px 18px; display:flex; align-items:center; gap:12px; }
+.sch .s-voltar{ border:1.5px solid rgba(250,244,233,.35); background:transparent; color:#FAF4E9; border-radius:100px; padding:8px 14px 8px 10px; font-family:inherit; font-weight:600; font-size:14px; line-height:1; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.sch .s-marca{ flex:1; text-align:right; font-weight:700; font-size:15px; letter-spacing:-.01em; }
+.sch .s-marca small{ display:block; font-weight:500; font-size:11px; opacity:.8; letter-spacing:.08em; text-transform:uppercase; }
+.sch .s-corpo{ max-width:720px; margin:0 auto; padding:20px 18px 120px; }
+.sch .s-eb{ text-transform:uppercase; font-weight:700; font-size:12px; letter-spacing:.12em; margin:0 0 8px; color:#00630F; }
+.sch .s-tit{ text-transform:uppercase; font-weight:700; letter-spacing:-.02em; line-height:.95; margin:0; font-size:34px; color:#00630F; }
+.sch .s-fecho{ display:block; font-family:'Fraunces', Georgia, serif; font-weight:700; font-variation-settings:"SOFT" 100, "opsz" 144; text-transform:none; letter-spacing:-.01em; line-height:.95; color:#FF5D31; font-size:1.15em; }
+.sch .s-card{ background:#fff; border-radius:20px; box-shadow:0 1px 2px rgba(0,0,0,.05), 0 6px 16px rgba(0,0,0,.05); }
+.sch .s-placar{ margin-top:16px; padding:16px 18px; display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:end; }
+.sch .s-r{ font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#00630F; }
+.sch .s-pts{ font-size:46px; font-weight:700; letter-spacing:-.04em; line-height:1; color:#00630F; }
+.sch .s-pts small{ font-size:16px; letter-spacing:0; margin-left:4px; }
+.sch .s-pos{ text-align:right; }
+.sch .s-pos b{ display:block; font-size:46px; line-height:1; letter-spacing:-.04em; color:#FF5D31; }
+.sch .s-meta{ grid-column:1/-1; margin-top:12px; font-size:14px; color:#3a3a3a; }
+.sch .s-barra{ grid-column:1/-1; height:8px; background:#FAF4E9; border-radius:99px; overflow:hidden; margin-top:8px; }
+.sch .s-barra i{ display:block; height:100%; background:#00630F; border-radius:99px; }
+.sch .s-st{ display:flex; align-items:baseline; justify-content:space-between; margin:24px 0 10px; }
+.sch .s-st h3{ margin:0; font-size:14px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#00630F; }
+.sch .s-st a, .sch .s-link{ font-size:14px; font-weight:600; color:#00630F; text-decoration:underline; text-underline-offset:3px; cursor:pointer; background:none; border:0; font-family:inherit; padding:0; }
+.sch .s-faixa{ display:flex; align-items:center; gap:12px; padding:12px 14px; margin-top:14px; border-left:6px solid #FF5D31; cursor:pointer; }
+.sch .s-faixa .n{ font-size:26px; font-weight:700; color:#00630F; letter-spacing:-.03em; }
+.sch .s-faixa b{ display:block; font-size:14px; } .sch .s-faixa span{ font-size:12px; color:#5a5a5a; }
+.sch .s-ir{ font-size:13px; font-weight:700; color:#00630F; white-space:nowrap; }
+.sch .s-obg{ border-left:6px solid #FF5D31; padding:14px 14px 4px; }
+.sch .s-obg-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.sch .s-obg-top b{ font-size:16px; color:#00630F; }
+.sch .s-chip-l{ background:#FF5D31; color:#000; font-weight:700; font-size:12px; padding:4px 10px; border-radius:99px; white-space:nowrap; }
+.sch .s-chip-v{ background:#00630F; color:#FAF4E9; font-weight:700; font-size:12px; padding:4px 10px; border-radius:99px; white-space:nowrap; }
+.sch .s-it{ display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid #EFE8DA; margin-top:10px; cursor:pointer; }
+.sch .s-it + .s-it{ margin-top:0; }
+.sch .s-ck{ width:22px; height:22px; border-radius:50%; border:2px solid #00630F; flex:none; }
+.sch .s-ck.ok{ background:#00630F; position:relative; }
+.sch .s-ck.ok::after{ content:''; position:absolute; left:6px; top:2px; width:5px; height:10px; border:solid #FAF4E9; border-width:0 2px 2px 0; transform:rotate(45deg); }
+.sch .s-it div{ flex:1; font-size:14px; font-weight:600; min-width:0; } .sch .s-it small{ display:block; font-weight:400; color:#5a5a5a; font-size:12px; }
+.sch .s-vazio{ padding:16px; font-size:14px; color:#3a3a3a; line-height:1.45; }
+.sch .s-curso{ display:flex; gap:14px; padding:10px; align-items:center; cursor:pointer; }
+.sch .s-curso + .s-curso{ margin-top:10px; }
+.sch .s-capa{ width:84px; height:84px; border-radius:14px; overflow:hidden; flex:none; background:#00630F; background-size:cover; background-position:center; display:grid; place-items:center; }
+.sch .s-capa svg{ width:32px; height:32px; stroke:#B2F771; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.sch .s-curso b{ display:block; font-size:16px; color:#00630F; letter-spacing:-.01em; }
+.sch .s-curso span.sub{ font-size:13px; color:#3a3a3a; }
+.sch .s-curso .s-chip-l, .sch .s-curso .s-chip-v{ display:inline-block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; padding:4px 8px; margin-bottom:6px; }
+.sch .s-mini{ height:6px; background:#FAF4E9; border-radius:9px; margin-top:8px; overflow:hidden; } .sch .s-mini i{ display:block; height:100%; background:#FF5D31; }
+.sch .s-podio{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; align-items:end; }
+.sch .s-pd{ text-align:center; min-width:0; }
+.sch .s-av{ width:44px; height:44px; border-radius:50%; margin:0 auto 6px; display:grid; place-items:center; font-weight:700; font-size:15px; background:#fff; color:#00630F; box-shadow:0 0 0 2px #00630F; }
+.sch .s-pd .nm{ font-size:13px; font-weight:700; line-height:1.15; color:#00630F; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sch .s-pd .lj{ font-size:11px; color:#5a5a5a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sch .s-pd .bl{ margin-top:8px; border-radius:14px 14px 0 0; padding-top:8px; }
+.sch .s-pd .bl b{ display:block; font-size:22px; letter-spacing:-.03em; } .sch .s-pd .bl span{ font-size:11px; font-weight:600; }
+.sch .p1 .bl{ height:96px; background:#00630F; color:#FAF4E9; }
+.sch .p2 .bl{ height:76px; background:#B2F771; color:#000; }
+.sch .p3 .bl{ height:64px; background:#FF5D31; color:#000; }
+.sch .s-eu{ display:flex; align-items:center; gap:12px; background:#fff; border-radius:0 0 16px 16px; padding:12px 14px; font-size:14px; box-shadow:0 6px 16px rgba(0,0,0,.05); }
+.sch .s-eu b{ font-size:20px; min-width:30px; color:#00630F; letter-spacing:-.02em; } .sch .s-eu span{ flex:1; font-weight:600; } .sch .s-eu em{ font-style:normal; font-weight:700; color:#00630F; }
+.sch .s-lista{ padding:4px 14px; margin-top:12px; }
+.sch .s-ln{ display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid #EFE8DA; font-size:14px; }
+.sch .s-ln:last-child{ border:0; }
+.sch .s-ln .n{ width:30px; font-weight:700; font-size:16px; color:#FF5D31; }
+.sch .s-ln .nm{ flex:1; min-width:0; } .sch .s-ln .nm small{ color:#5a5a5a; font-size:12px; margin-left:6px; }
+.sch .s-ln .v{ font-weight:700; color:#00630F; }
+.sch .s-ln.eu{ background:#00630F; color:#FAF4E9; margin:0 -14px; padding:10px 14px; border-radius:12px; }
+.sch .s-ln.eu .n, .sch .s-ln.eu .v, .sch .s-ln.eu small{ color:#FAF4E9; }
+.sch .s-loj{ background:#FF5D31; color:#000; border-radius:22px; padding:22px 20px 24px; }
+.sch .s-loj .s-eb, .sch .s-loj .s-tit{ color:#000; }
+.sch .s-loj .s-fecho{ color:#FAF4E9; }
+.sch .s-loj p{ margin:12px 0 0; font-size:15px; font-weight:500; max-width:34ch; }
+.sch .s-guard{ margin-top:14px; padding:16px 18px; display:flex; align-items:center; gap:14px; }
+.sch .s-guard .s-pts{ font-size:40px; }
+.sch .s-guard span{ font-size:14px; color:#3a3a3a; }
+.sch .s-prev{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.sch .s-prev .s-card{ min-height:130px; display:flex; flex-direction:column; justify-content:space-between; padding:14px; }
+.sch .s-q{ width:44px; height:44px; border-radius:12px; background:#FAF4E9; display:grid; place-items:center; }
+.sch .s-q svg{ width:22px; height:22px; stroke:#00630F; fill:none; stroke-width:2; stroke-linecap:round; }
+.sch .s-prev b{ font-size:15px; color:#00630F; display:block; } .sch .s-prev small{ font-size:12px; color:#5a5a5a; }
+.sch .s-btn{ display:block; width:100%; border:0; cursor:pointer; background:#00630F; color:#FAF4E9; font-family:inherit; font-weight:700; font-size:16px; line-height:1; padding:16px; border-radius:100px; margin-top:16px; }
+.sch .s-abas{ position:fixed; left:0; right:0; bottom:0; z-index:3; background:#fff; border-top:1px solid #EFE8DA; padding:8px 0 calc(10px + env(safe-area-inset-bottom)); }
+.sch .s-abas-in{ max-width:720px; margin:0 auto; display:flex; justify-content:space-around; }
+.sch .s-aba{ border:0; background:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; font-family:inherit; font-weight:600; font-size:11px; line-height:1; color:#5a5a5a; position:relative; padding:6px 10px; }
+.sch .s-aba svg{ width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.sch .s-aba.on{ color:#00630F; }
+.sch .s-breve{ position:absolute; top:-8px; left:50%; transform:translateX(-50%); white-space:nowrap; background:#FAF4E9; color:#00630F; font-size:9px; font-weight:700; padding:2px 5px; border-radius:99px; }
+/* festa ao concluir */
+.sch .s-festa{ position:fixed; inset:0; z-index:5; background:#00630F; color:#FAF4E9; display:flex; flex-direction:column; align-items:center; text-align:center; padding:24px 24px calc(24px + env(safe-area-inset-bottom)); overflow-y:auto; }
+.sch .s-festa .x{ align-self:flex-end; width:40px; height:40px; border-radius:50%; border:1.5px solid rgba(250,244,233,.35); background:transparent; color:#FAF4E9; font-size:16px; cursor:pointer; }
+.sch .s-festa .s-eb{ color:#FAF4E9; margin-top:8px; }
+.sch .s-festa .s-tit{ color:#FAF4E9; font-size:48px; }
+.sch .s-festa .s-fecho{ color:#B2F771; }
+.sch .s-ganho{ margin-top:20px; background:#FAF4E9; border-radius:22px; padding:14px 28px; }
+.sch .s-ganho b{ font-size:52px; letter-spacing:-.04em; font-weight:700; line-height:1; display:block; color:#00630F; }
+.sch .s-ganho span{ font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#00630F; }
+.sch .s-festa p{ margin:16px 0 0; font-size:16px; line-height:1.45; max-width:34ch; }
+.sch .s-festa .s-esq-bola{ width:180px; height:180px; border-radius:50%; background:#FAF4E9; display:grid; place-items:center; margin:18px 0 0; flex:none; }
+.sch .s-festa .s-esq{ width:140px; }
+.sch .s-festa .s-acoes{ width:100%; max-width:420px; margin-top:auto; padding-top:16px; }
+.sch .s-festa .b1{ display:block; width:100%; border:0; cursor:pointer; background:#FAF4E9; color:#00630F; font-family:inherit; font-weight:700; font-size:16px; line-height:1; padding:16px; border-radius:100px; }
+.sch .s-festa .b2{ display:block; width:100%; border:0; cursor:pointer; background:none; color:#FAF4E9; font-family:inherit; font-weight:600; font-size:15px; line-height:1; padding:14px; }
+.sch .s-cert{ background:#fff; color:#1E1E1E; border-radius:18px; padding:12px 14px; display:flex; align-items:center; gap:12px; text-align:left; margin-top:16px; width:100%; max-width:420px; border:0; cursor:pointer; font-family:inherit; }
+.sch .s-cert b{ display:block; font-size:14px; color:#00630F; } .sch .s-cert span{ font-size:12px; color:#5a5a5a; }
+/* banner de lançamento na Jornada */
+.sch-banner{ position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:70; width:min(560px, calc(100vw - 32px)); background:#00630F; color:#FAF4E9; border-radius:22px; padding:18px 18px 18px 20px; display:flex; align-items:center; gap:14px; box-shadow:0 12px 32px rgba(0,0,0,.25); font-family:var(--font-sans, 'Geist', system-ui, sans-serif); }
+.sch-banner .t{ flex:1; }
+.sch-banner .t small{ display:block; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
+.sch-banner .t b{ display:block; font-size:20px; letter-spacing:-.02em; text-transform:uppercase; line-height:1.05; margin-top:4px; }
+.sch-banner .t b i{ font-style:normal; font-family:'Fraunces', Georgia, serif; font-variation-settings:"SOFT" 100; text-transform:none; color:#B2F771; }
+.sch-banner .ok{ border:0; cursor:pointer; background:#FAF4E9; color:#00630F; font-family:inherit; font-weight:700; font-size:14px; line-height:1; padding:12px 16px; border-radius:100px; white-space:nowrap; }
+.sch-banner .fe{ border:0; background:none; color:#FAF4E9; font-size:18px; cursor:pointer; padding:4px; }
+@media (min-width: 760px){
+  .sch .s-tit{ font-size:44px; }
+  .sch .s-festa .s-tit{ font-size:60px; }
+}
+@media (max-width: 520px){
+  .sch-pill{ padding:9px; }
+  .sch-pill span{ display:none; }
+}
+
+</style>
 </head>
 <body>
 
@@ -3578,6 +3708,7 @@ window.corMarca = function(c){ return (window.MARCA_ATIVA !== 'school' && c && S
     <a href="#cursos" data-i18n="nav_cursos">Todos os cursos</a>
     <a href="#" onclick="openBiblioteca('Todos'); return false;" data-i18n="nav_biblioteca">Biblioteca</a>
     <a href="#sobre" data-i18n="nav_sobre">Sobre</a>
+    <a id="navSchool" href="#" style="display:none;" onclick="window.abrirSchool && window.abrirSchool(); return false;">Cabana School</a>
     <a id="navTrilhaAdmissao" class="so-lideranca" href="https://cabana-rh.bi-253.workers.dev/" target="_blank" rel="noopener" style="display:none;">Trilha de admissão<svg class="ico-externo" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr-only"> (abre em outra aba)</span></a>
   </nav>
   <div class="topbar-right">
@@ -3594,6 +3725,7 @@ window.corMarca = function(c){ return (window.MARCA_ATIVA !== 'school' && c && S
          antigos cards grandes no corpo e os itens duplicados que existiam no menu do avatar (ver
          atualizarVisibilidadeAtalhos(), chamada por iniciarPainelGestor()/iniciarLojaVisibilidade()).
          Escondido por padrão: só aparece se pelo menos um item dele fizer sentido pra pessoa. -->
+    <button type="button" id="pillSchool" class="sch-pill" style="display:none;" onclick="window.abrirSchool && window.abrirSchool()" aria-label="Abrir o Cabana School"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg><span>School</span></button>
     <div class="grid-ico" id="atalhosIcoWrap" style="display:none;" onclick="document.getElementById('miniDropdownAtalhos').classList.toggle('on')">
       <span class="badge-dot" id="atalhosBadge" hidden>0</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -3632,6 +3764,7 @@ window.corMarca = function(c){ return (window.MARCA_ATIVA !== 'school' && c && S
         <div id="menuAdminBtn" onclick="location.href='admin.html'" style="display:none; padding:10px 12px; font-size:13.5px; font-weight:700; border-radius:8px; cursor:pointer;" data-i18n="menu_admin">🛠️ Painel Admin</div>
         <div id="menuTrilhaAdmissao" class="so-lideranca" onclick="window.open('https://cabana-rh.bi-253.workers.dev/', '_blank', 'noopener')" style="display:none; padding:10px 12px; font-size:13.5px; font-weight:600; border-radius:8px; cursor:pointer;">Trilha de admissão</div>
         <div onclick="abrirMeusCertificados()" style="padding:10px 12px; font-size:13.5px; font-weight:600; border-radius:8px; cursor:pointer;" data-i18n="menu_certificados">🏆 Meus certificados</div>
+        <div id="menuSchool" onclick="window.abrirSchool && window.abrirSchool()" style="display:none; padding:10px 12px; font-size:13.5px; font-weight:700; border-radius:8px; cursor:pointer;">🎓 Cabana School</div>
         <div onclick="abrirRanking()" style="padding:10px 12px; font-size:13.5px; font-weight:600; border-radius:8px; cursor:pointer;" data-i18n="menu_ranking">🏅 Ranking Cabana</div>
         <div onclick="fazerLogout()" style="padding:10px 12px; font-size:13.5px; font-weight:600; color:var(--ink-soft); border-radius:8px; cursor:pointer;" data-i18n="menu_sair">🚪 Sair</div>
       </div>
@@ -4047,6 +4180,10 @@ window.corMarca = function(c){ return (window.MARCA_ATIVA !== 'school' && c && S
       <div class="jornada-bloco" style="margin-bottom:0;">
         <div class="jornada-section-label">📚 Pendências de curso do time <span class="contagem" id="pendCursosContagem" style="display:none;">0</span></div>
         <div id="pendCursosLista"><p class="jornada-vazio">Carregando…</p></div>
+      </div>
+      <div class="jornada-bloco" id="pendSchoolBloco" style="display:none; margin:22px 0 0;">
+        <div class="jornada-section-label">🎓 Cabana School · treinamentos do time <span class="contagem" id="pendSchoolContagem" style="display:none;">0</span></div>
+        <div id="pendSchoolLista"><p class="jornada-vazio">Carregando…</p></div>
       </div>
     </div>
   </div>
@@ -5289,6 +5426,7 @@ function showScreen(name){
   } else {
     overlay.classList.remove('on');
     document.body.style.overflow = '';
+    if (window.schAtualizar) setTimeout(window.schAtualizar, 0);   // voltou para o Cabana School: atualiza e comemora se concluiu
     window.__cursoAbertoId = null; // saiu da tela do curso, não precisa mais reabrir ele ao voltar da aba
   }
 }
@@ -5374,14 +5512,14 @@ window.addEventListener('resize', () => aplicarAlturaBanner(window.__bannerIndic
 // "Seu progresso" não abre nenhuma tela de prova por aqui, só reabre o conteúdo — quem grava o
 // resultado é o próprio arquivo, via cabana-quiz-tracker.js, do mesmo jeito de sempre.
 function reabrirConteudoProva(cursoId){
-  const c = CURSOS.find(x=>x.id===cursoId);
+  const c = (window.CURSOS_TODOS || CURSOS).find(x=>x.id===cursoId);
   if(!c || !c.link) return;
   const separador = c.link.includes('?') ? '&' : '?';
   const url = `${c.link}${separador}cpf=${encodeURIComponent(window.currentCpf || '')}&cursoId=${encodeURIComponent(c.id)}`;
   window.abrirCursoTela(url, c.titulo);
 }
 function abrirCurso(cursoId){
-  const c = CURSOS.find(x=>x.id===cursoId);
+  const c = (window.CURSOS_TODOS || CURSOS).find(x=>x.id===cursoId);
   if(!c) return;
   const cursoScreen = document.getElementById('screen-curso');
   if(!cursoScreen) return;
@@ -5443,7 +5581,7 @@ function abrirCurso(cursoId){
         </div>
       </div>
     </div>`;
-  const relacionados = CURSOS.filter(x=>x.categoria===c.categoria);
+  const relacionados = (c.onde === 'school' ? (window.CURSOS_TODOS || []).filter(x => x.onde !== 'jornada') : CURSOS).filter(x=>x.categoria===c.categoria);
   document.getElementById('trilhaSidebarList').innerHTML = relacionados.map(r=>`
     <li style="padding:8px 0; border-bottom:1px solid var(--line); cursor:pointer; font-size:13.5px;" onclick="abrirCurso('${r.id}')">
       ${r.concluido ? marcadorLista('ok') : (r.titulo===c.titulo ? marcadorLista('atual') : marcadorLista('pend'))} ${r.titulo}${r.titulo===c.titulo ? ` <small style="color:var(--ink-soft);">${t('voce_esta_aqui')}</small>` : ''}
@@ -5523,6 +5661,8 @@ function configurarGateConclusao(c){
 </div>
 
 <div id="screen-curso" class="curso-overlay"></div>
+<div id="schoolView" class="sch" aria-hidden="true"></div>
+<div id="schBannerLanc" class="sch-banner" style="display:none;"></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -5634,7 +5774,12 @@ function configurarGateConclusao(c){
 
       // ---- ranking público: só os campos não-sensíveis, guardado pelo uid do Auth (nunca pelo CPF) ----
       // Loja fica vazia pra quem não trabalha numa loja (Cozinha Central/Casa Cabana) — Local é o fallback na hora de exibir.
-      if (!(window.MARCA && window.MARCA.semRanking)) await setDoc(doc(db, 'rankingPublico', currentUid), {
+      // dez/2026: grava sempre (antes, a Jornada pulava). Versao 2 = quem já entrou depois do Cabana School
+      // voltar; o ranking do School só lista esses, então cadastro antigo/abandonado não aparece.
+      await setDoc(doc(db, 'rankingPublico', currentUid), {
+        Versao: 2,
+        AtualizadoEm: serverTimestamp(),
+        PontosGanhos: pontosGanhos,
         Nome: nome || '—',
         Loja: loja || '',
         Local: local || 'Loja',
@@ -5720,8 +5865,15 @@ function configurarGateConclusao(c){
       objetivo2: data.Objetivo2 || '',
       real: true,
       progresso: 0,
-      concluido: false
+      concluido: false,
+      onde: ondeDoCurso(data),
+      pontos: (typeof data.Pontos === 'number' && data.Pontos >= 0) ? data.Pontos : 100
     };
+  }
+  // Cabana School dentro da Jornada (dez/2026): campo OndeAparece do admin. Sem o campo = 'jornada' (como sempre foi).
+  function ondeDoCurso(data){
+    const o = String((data && data.OndeAparece) || '').toLowerCase();
+    return (o === 'school' || o === 'ambos') ? o : 'jornada';
   }
 
   // um curso/material aparece pro colaborador se passar nas duas checagens (cargo E local), cada uma
@@ -6146,7 +6298,9 @@ function configurarGateConclusao(c){
     onSnapshot(
       query(collection(db, 'cursos'), where('Status', '==', 'publicado')),
       (snap) => {
-        window.CURSOS = snap.docs.map(mapCursoDoc).filter(colaboradorPodeVer);
+        // CURSOS_TODOS = tudo que a pessoa pode ver; CURSOS (Jornada) deixa de fora o que é só do Cabana School
+        window.CURSOS_TODOS = snap.docs.map(mapCursoDoc).filter(colaboradorPodeVer);
+        window.CURSOS = window.CURSOS_TODOS.filter(c => c.onde !== 'school');
         ordenarCursos();
         aplicarProgressoEmCursos(cpf).then(() => {
           ordenarCursos(); // reordena de novo agora que c.concluido reflete o progresso de verdade
@@ -6155,11 +6309,13 @@ function configurarGateConclusao(c){
           if (window.renderJornada) window.renderJornada();
           verificarTrilhas(cpf, cargoColaboradorAtual, localColaboradorAtual, macrocargoColaboradorAtual);
           verificarProgramas(cpf);
+          if (window.schAtualizar) window.schAtualizar();
         });
       },
       (err) => {
         console.error('Erro ao carregar cursos (verifique a regra do Firestore pra "cursos" e se há índice pendente):', err);
         window.CURSOS = [];
+        window.CURSOS_TODOS = [];
         window.cursosCarregados = true;
         if (window.renderCards) window.renderCards();
         if (window.renderJornada) window.renderJornada();
@@ -6173,7 +6329,7 @@ function configurarGateConclusao(c){
       const progSnap = await getDocs(query(collection(db, 'progresso'), where('Cpf', '==', cpf)));
       const progressoPorCurso = {};
       progSnap.forEach(d => { progressoPorCurso[d.data().CursoId] = d.data(); });
-      window.CURSOS.forEach(c => {
+      (window.CURSOS_TODOS || window.CURSOS).forEach(c => {
         const prog = progressoPorCurso[c.id];
         const status = prog && prog.Status;
         const concluidoDeVerdade = status === 'concluido';
@@ -6199,19 +6355,20 @@ function configurarGateConclusao(c){
   // atualiza a tela — incluindo a tela do curso, se for a que estava aberta — sem precisar de reload.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || !currentCpf) return;
-    const cursoAbertoAntes = window.__cursoAbertoId ? window.CURSOS.find(x => x.id === window.__cursoAbertoId) : null;
+    const cursoAbertoAntes = window.__cursoAbertoId ? (window.CURSOS_TODOS || window.CURSOS).find(x => x.id === window.__cursoAbertoId) : null;
     const jaEstavaConcluidoAntes = cursoAbertoAntes ? !!cursoAbertoAntes.concluido : null;
     aplicarProgressoEmCursos(currentCpf).then(() => {
       ordenarCursos(); // um curso que acabou de ser concluído desce na lista "Em destaque" sozinho
       if (window.renderCards) window.renderCards();
       if (window.renderJornada) window.renderJornada();
+      if (window.schAtualizar) window.schAtualizar();
       const telaCurso = document.getElementById('screen-curso');
       if (window.__cursoAbertoId && telaCurso && telaCurso.classList.contains('on') && window.abrirCurso) {
         window.abrirCurso(window.__cursoAbertoId);
         // se o curso que estava aberto acabou de virar "aprovado" (não estava concluído antes deste
         // refresh), comemora igual já acontece pra prova da própria plataforma — com o botão de
         // certificado direto no popup, se o curso tiver um modelo cadastrado.
-        const cursoAgora = window.CURSOS.find(x => x.id === window.__cursoAbertoId);
+        const cursoAgora = (window.CURSOS_TODOS || window.CURSOS).find(x => x.id === window.__cursoAbertoId);
         if (cursoAgora && cursoAgora.concluido && jaEstavaConcluidoAntes === false && window.mostrarModalAprovado) {
           window.mostrarModalAprovado(cursoAgora.ultimaNota, cursoAgora.id, !!cursoAgora.certificadoModelo);
         }
@@ -6710,8 +6867,16 @@ function configurarGateConclusao(c){
 
     const agora = new Date();
     return lista.map(c => {
-      const aplicaveis = cursosPublicados.filter(cu => cursoAplicavelAColaborador(cu, c));
+      const aplicaveisTodos = cursosPublicados.filter(cu => cursoAplicavelAColaborador(cu, c));
+      // o que é só do Cabana School não entra nas pendências da Jornada; vai para schoolPendentes
+      const aplicaveis = aplicaveisTodos.filter(cu => ondeDoCurso(cu) !== 'school');
       const progDaPessoa = progressoPorPessoa[c.cpf] || {};
+      const schoolPendentes = [];
+      aplicaveisTodos.filter(cu => ondeDoCurso(cu) !== 'jornada').forEach(cu => {
+        const p = progDaPessoa[cu.id];
+        const ok = p && p.Status === 'concluido' && !(cu.ValidadeMeses && p.ConcluidoEm && p.ConcluidoEm.toDate && mesesEntre(p.ConcluidoEm.toDate(), agora) >= cu.ValidadeMeses);
+        if (!ok) schoolPendentes.push(cu.Titulo || '(sem título)');
+      });
       let concluidos = 0;
       const cursosVencidos = [], cursosReprovados = [], cursosPendentes = [];
       aplicaveis.forEach(cu => {
@@ -6743,7 +6908,7 @@ function configurarGateConclusao(c){
       else if (diasSemAcessar > 30) { situacao = t('situacao_critico'); cor = '#B4462B'; }
       else if (diasSemAcessar > 15) { situacao = t('situacao_atencao'); cor = '#D89840'; }
       else { situacao = t('situacao_emandamento'); cor = MARCA.corEscura; }
-      return { cpf: c.cpf, nome: c.Nome || '—', cargo: c.Cargo || '—', loja: c.Loja || '—', regional: c.Regional || '—', concluidos, total, pct, cursosVencidos, cursosReprovados, cursosPendentes, situacao, cor };
+      return { cpf: c.cpf, nome: c.Nome || '—', cargo: c.Cargo || '—', loja: c.Loja || '—', regional: c.Regional || '—', concluidos, total, pct, cursosVencidos, cursosReprovados, cursosPendentes, situacao, cor, schoolPendentes };
     }).sort((a, b) => a.pct - b.pct);
   }
 
@@ -6994,7 +7159,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   async function obterCursosObrigatoriosPublicados(){
     if (__cursosObrigatoriosCache) return __cursosObrigatoriosCache;
     const snap = await getDocs(query(collection(db, 'cursos'), where('Status', '==', 'publicado')));
-    __cursosObrigatoriosCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.Obrigatorio === true);
+    __cursosObrigatoriosCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.Obrigatorio === true && ondeDoCurso(c) !== 'school');
     return __cursosObrigatoriosCache;
   }
 
@@ -7018,7 +7183,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     renderFasesTime(equipe);
     try { renderAviseColab(); } catch (e) {}
     const qtdCursos = renderPendCursosGeral(window.__equipeDetalhada || []);
-    const total = (qtdNovatos || 0) + (qtdCheckin || 0) + (qtdPesquisa || 0) + (qtdCursos || 0) + (qtdChecklist || 0);
+    const qtdSchool = renderPendSchool(window.__equipeDetalhada || []);
+    const total = (qtdNovatos || 0) + (qtdCheckin || 0) + (qtdPesquisa || 0) + (qtdCursos || 0) + (qtdChecklist || 0) + (qtdSchool || 0);
     const status = document.getElementById('atalhoPendenciasStatus');
     if (status) status.textContent = total > 0 ? `${total} pendência${total === 1 ? '' : 's'}` : 'Tudo em dia';
     try { atualizarBadgeAtalhoEquipe(window.__equipeDetalhada || []); } catch (e) {}
@@ -8162,7 +8328,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   let provaCursoAtual = null;
 
   window.iniciarProva = function(cursoId){
-    const c = window.CURSOS && window.CURSOS.find(x => x.id === cursoId);
+    const c = (window.CURSOS_TODOS || window.CURSOS || []).find(x => x.id === cursoId);
     if (!c || !c.perguntas || !c.perguntas.length) { alert(t('sem_perguntas')); return; }
     provaCursoAtual = c;
     document.getElementById('provaModalTitulo').textContent = `${t('prova_titulo')} — ${c.titulo}`;
@@ -8252,7 +8418,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       }, { merge: true });
 
       try { localStorage.removeItem(`cabanaGateConteudo_${currentCpf}_${cursoId}`); } catch(e) {}
-      const c = window.CURSOS && window.CURSOS.find(x => x.id === cursoId);
+      const c = (window.CURSOS_TODOS || window.CURSOS || []).find(x => x.id === cursoId);
       if (c){ c.concluido = true; c.progresso = 100; c.vencido = false; }
       ordenarCursos(); // curso concluído desce na lista "Em destaque" sozinho
       if (window.renderCards) window.renderCards();
@@ -8266,6 +8432,299 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       alert(t('erro_salvar_conclusao'));
     }
   };
+
+  // ================================================================================
+  // Cabana School dentro da Jornada (dez/2026)
+  // - Escondido até o lançamento: configuracoes/school { Liberado, Testadores: [cpf], Banner }.
+  //   Só quem está em Testadores vê enquanto Liberado for false.
+  // - Cursos do School = os que têm OndeAparece 'school' ou 'ambos' (admin, Editar curso).
+  //   Todo curso liberado para a pessoa conta como treinamento dela. Não tem prazo.
+  // - Pontos: PontosGanhos do cadastro (mesma conta de sempre). Ranking geral: rankingPublico (Versao 2).
+  // - Lojinha: a mesma Loja de recompensas (configuracoes/loja). Desativada = "em breve".
+  // ================================================================================
+  const SCH = { cpf: null, nome: '', cfg: {}, visivel: false, aba: 'resumo', ganhos: 0, saldo: 0, ranking: [], carregado: false, concluidosAntes: null, pendTime: 0, festaAberta: false };
+  function schEsc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+  function schNum(n){ return Number(n || 0).toLocaleString('pt-BR'); }
+  function schCursos(){ return (window.CURSOS_TODOS || []).filter(c => c.onde !== 'jornada'); }
+  function schNomeCurto(nome){
+    const p = String(nome || '').trim().split(/\s+/).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase());
+    if (!p.length) return '—';
+    return p.length > 1 ? `${p[0]} ${p[p.length - 1].charAt(0)}.` : p[0];
+  }
+  function schIniciais(nome){
+    const p = String(nome || '').trim().split(/\s+/).filter(Boolean);
+    return ((p[0] || '?').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase();
+  }
+  const SCH_ICO = {
+    resumo: '<path d="M3 11l9-7 9 7v9H3z"/>',
+    cursos: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/>',
+    ranking: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    lojinha: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+    cadeado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>'
+  };
+  function schSvg(n){ return `<svg viewBox="0 0 24 24" aria-hidden="true">${SCH_ICO[n] || ''}</svg>`; }
+
+  function iniciarSchool(cpf, dados){
+    SCH.cpf = cpf;
+    SCH.nome = (dados && (dados.Apelido || String(dados.Nome || '').split(' ')[0])) || '';
+    if (SCH.nome) SCH.nome = SCH.nome.charAt(0).toUpperCase() + SCH.nome.slice(1).toLowerCase();
+    onSnapshot(doc(db, 'configuracoes', 'school'), (snap) => {
+      SCH.cfg = snap.exists() ? snap.data() : {};
+      const liberado = SCH.cfg.Liberado === true;
+      const testador = Array.isArray(SCH.cfg.Testadores) && SCH.cfg.Testadores.includes(cpf);
+      SCH.visivel = liberado || testador;
+      window.__schoolVisivel = SCH.visivel;
+      ['navSchool', 'pillSchool', 'menuSchool'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = SCH.visivel ? '' : 'none'; });
+      if (!SCH.visivel) fecharSchool();
+      schBanner(liberado && SCH.cfg.Banner === true);
+      try { if ((window.MINHA_EQUIPE || []).length) atualizarPainelPendenciasGestor(); } catch (e) {}
+    }, (err) => console.error('Erro ao ler configuracoes/school:', err));
+  }
+
+  function schBanner(mostrar){
+    const el = document.getElementById('schBannerLanc');
+    if (!el) return;
+    let fechado = false;
+    try { fechado = localStorage.getItem('schBannerFechado') === '1'; } catch (e) {}
+    if (!mostrar || fechado) { el.style.display = 'none'; return; }
+    el.innerHTML = `<div class="t"><small>Novidade na Jornada</small><b>Chegou o Cabana School: <i>cada curso vale ponto</i></b></div>
+      <button type="button" class="ok" onclick="window.schFecharBanner(); window.abrirSchool();">Conhecer</button>
+      <button type="button" class="fe" aria-label="Fechar" onclick="window.schFecharBanner()">✕</button>`;
+    el.style.display = 'flex';
+  }
+  window.schFecharBanner = function(){
+    try { localStorage.setItem('schBannerFechado', '1'); } catch (e) {}
+    const el = document.getElementById('schBannerLanc'); if (el) el.style.display = 'none';
+  };
+
+  async function schCarregar(){
+    try {
+      const s = await getDoc(doc(db, 'colaboradores', SCH.cpf));
+      const d = s.exists() ? s.data() : {};
+      SCH.ganhos = d.PontosGanhos || 0;
+      SCH.saldo = (d.PontosGanhos || 0) - (d.PontosGastos || 0);
+    } catch (e) { console.warn('School: pontos', e); }
+    try {
+      const r = await getDocs(collection(db, 'rankingPublico'));
+      SCH.ranking = r.docs.map(d => ({ uid: d.id, ...d.data() }))
+        .filter(x => x.Versao === 2 && (x.PontosGanhos || 0) > 0)
+        .sort((a, b) => ((b.PontosGanhos || 0) - (a.PontosGanhos || 0)) || ((b.CursosConcluidos || 0) - (a.CursosConcluidos || 0)));
+    } catch (e) { console.warn('School: ranking', e); SCH.ranking = []; }
+    SCH.carregado = true;
+  }
+
+  window.abrirSchool = async function(aba){
+    if (!SCH.visivel) return;
+    const v = document.getElementById('schoolView');
+    if (!v) return;
+    if (aba) SCH.aba = aba;
+    if (SCH.concluidosAntes === null) SCH.concluidosAntes = new Set(schCursos().filter(c => c.concluido).map(c => c.id));
+    v.classList.add('on'); v.setAttribute('aria-hidden', 'false');
+    document.documentElement.style.overflow = 'hidden';
+    const av = document.getElementById('avatarMenu'); if (av) av.style.display = 'none';
+    schRender();
+    await schCarregar();
+    schRender();
+  };
+  function fecharSchool(){
+    const v = document.getElementById('schoolView');
+    if (!v || !v.classList.contains('on')) return;
+    v.classList.remove('on'); v.setAttribute('aria-hidden', 'true');
+    document.documentElement.style.overflow = '';
+  }
+  window.fecharSchool = fecharSchool;
+  window.schIrAba = function(aba){
+    if (aba === 'lojinha' && window.__lojaAtiva && window.abrirLojaRecompensas) { window.abrirLojaRecompensas(); }
+    SCH.aba = aba; schRender();
+    const v = document.getElementById('schoolView'); if (v) v.scrollTop = 0;
+  };
+  window.schAbrirCurso = function(id){ if (window.abrirCurso) window.abrirCurso(id); };
+  window.schVerPendencias = function(){ fecharSchool(); if (window.abrirPendenciasGestor) window.abrirPendenciasGestor(); };
+
+  // chamado quando cursos/progresso mudam (volta da tela do curso, aba visível de novo, conclusão)
+  window.schAtualizar = async function(){
+    const v = document.getElementById('schoolView');
+    if (!v || !v.classList.contains('on')) return;
+    if (SCH.concluidosAntes === null) SCH.concluidosAntes = new Set();
+    const telaCurso = document.getElementById('screen-curso');
+    if (telaCurso && telaCurso.classList.contains('on')) return;   // ainda dentro do curso: comemora quando voltar
+    const novos = schCursos().filter(c => c.concluido && !SCH.concluidosAntes.has(c.id));
+    schRender();
+    if (!novos.length) return;
+    novos.forEach(c => SCH.concluidosAntes.add(c.id));
+    const antes = SCH.ganhos, posAntes = schMinhaPos();
+    try { await atualizarPontosStreakERanking(currentCpf, nomeColaboradorAtual, lojaColaboradorAtual, cargoColaboradorAtual, localColaboradorAtual); } catch (e) {}
+    await schCarregar();
+    const ganho = SCH.ganhos - antes > 0 ? SCH.ganhos - antes : novos.reduce((t, c) => t + (c.pontos || 0), 0);
+    schFesta(novos[0], ganho, posAntes, schMinhaPos());
+    schRender();
+  };
+
+  function schMinhaPos(){ const i = SCH.ranking.findIndex(x => x.uid === currentUid); return i >= 0 ? i + 1 : null; }
+
+  function schFesta(c, ganho, posAntes, posAgora){
+    const v = document.getElementById('schoolView'); if (!v) return;
+    try { closeModal('modalAprovado'); } catch (e) {}
+    const M = window.MARCA || {};
+    let frase = 'Seus pontos já estão na conta.';
+    if (posAgora && posAntes && posAgora < posAntes) frase = `Você subiu para o ${posAgora}º lugar no ranking geral.`;
+    else if (posAgora) frase = `Você está em ${posAgora}º lugar no ranking geral.`;
+    const pendentes = schCursos().filter(x => !x.concluido);
+    const f = document.createElement('div');
+    f.className = 's-festa'; f.id = 'schFesta';
+    f.innerHTML = `<button type="button" class="x" aria-label="Fechar" onclick="document.getElementById('schFesta').remove()">✕</button>
+      <p class="s-eb">${schEsc(c.titulo)} · concluído</p>
+      <h2 class="s-tit">Mandou <span class="s-fecho">bem${SCH.nome ? ', ' + schEsc(SCH.nome) : ''}</span></h2>
+      <div class="s-ganho"><b>+${schNum(ganho)}</b><span>pontos na conta</span></div>
+      <p>${frase}</p>
+      ${c.certificadoModelo ? `<button type="button" class="s-cert" onclick="window.gerarCertificado && window.gerarCertificado('${c.id}')"><span class="s-ck ok" style="border-color:#00630F"></span><div style="flex:1"><b>Seu certificado está pronto</b><span>Baixar em PDF</span></div><span style="font-size:20px; color:#5a5a5a">›</span></button>` : ''}
+      ${M.esquilo ? `<div class="s-esq-bola"><img class="s-esq" src="${M.esquilo}" alt=""></div>` : ''}
+      <div class="s-acoes">
+        ${pendentes.length ? `<button type="button" class="b1" onclick="document.getElementById('schFesta').remove(); window.schAbrirCurso('${pendentes[0].id}')">Próximo curso</button>` : `<button type="button" class="b1" onclick="document.getElementById('schFesta').remove(); window.schIrAba('ranking')">Ver ranking</button>`}
+        <button type="button" class="b2" onclick="document.getElementById('schFesta').remove(); window.schIrAba('${pendentes.length ? 'ranking' : 'resumo'}')">${pendentes.length ? 'Ver ranking' : 'Voltar'}</button>
+      </div>`;
+    const velha = document.getElementById('schFesta'); if (velha) velha.remove();
+    v.appendChild(f);
+  }
+
+  function schPlacar(){
+    const pos = schMinhaPos();
+    let meta = 'Conclua um curso para entrar no ranking geral.', pct = 0;
+    if (pos === 1) { meta = 'Você está em 1º lugar no ranking geral. Segura essa!'; pct = 100; }
+    else if (pos) {
+      const acima = SCH.ranking[pos - 2];
+      const falta = Math.max(1, (acima.PontosGanhos || 0) - SCH.ganhos + 1);
+      meta = `Faltam ${schNum(falta)} pts para passar ${schEsc(schNomeCurto(acima.Nome).split(' ')[0])} e ficar em ${pos - 1}º`;
+      pct = Math.min(96, Math.round(100 * SCH.ganhos / Math.max(1, acima.PontosGanhos || 1)));
+    }
+    return `<div class="s-card s-placar">
+      <div><div class="s-r">Seus pontos</div><div class="s-pts">${schNum(SCH.ganhos)}<small>pts</small></div></div>
+      <div class="s-pos"><div class="s-r">Ranking</div><b>${pos ? pos + 'º' : '–'}</b></div>
+      <div class="s-meta">${meta}</div>
+      <div class="s-barra"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }
+
+  function schTreinamentos(limite){
+    const cursos = schCursos();
+    const pend = cursos.filter(c => !c.concluido);
+    if (!cursos.length) return `<div class="s-card s-vazio">Nenhum treinamento liberado para você ainda. Quando chegar, ele aparece aqui.</div>`;
+    if (!pend.length) return `<div class="s-card s-obg" style="padding-bottom:14px;"><div class="s-obg-top"><b>Tudo em dia</b><span class="s-chip-v">${cursos.length} de ${cursos.length}</span></div><div class="s-meta" style="margin-top:8px;">Você concluiu todos os seus treinamentos.</div></div>`;
+    const lista = limite ? pend.slice(0, limite) : pend;
+    return `<div class="s-card s-obg">
+      <div class="s-obg-top"><b>Faltam ${pend.length} de ${cursos.length}</b><span class="s-chip-l">${pend.length} pendente${pend.length === 1 ? '' : 's'}</span></div>
+      ${lista.map(c => `<div class="s-it" onclick="window.schAbrirCurso('${c.id}')"><span class="s-ck"></span><div>${schEsc(c.titulo)}<small>${[c.categoria, c.duracao].filter(Boolean).map(schEsc).join(' · ')}</small></div><span class="s-ir">${c.progresso > 0 ? 'Continuar' : 'Fazer'} ›</span></div>`).join('')}
+      ${limite && pend.length > limite ? `<div class="s-it" onclick="window.schIrAba('cursos')"><div style="color:#00630F">Ver os outros ${pend.length - limite}</div><span class="s-ir">›</span></div>` : ''}
+    </div>`;
+  }
+
+  function schCardCurso(c){
+    const capa = c.capa ? `style="background-image:url('${schEsc(c.capa)}')"` : '';
+    const chip = c.concluido ? `<span class="s-chip-v">Concluído</span>` : `<span class="s-chip-l">+${schNum(c.pontos)} pts</span>`;
+    return `<div class="s-card s-curso" onclick="window.schAbrirCurso('${c.id}')">
+      <div class="s-capa" ${capa}>${c.capa ? '' : schSvg('play')}</div>
+      <div style="flex:1; min-width:0;">${chip}<b>${schEsc(c.titulo)}</b><span class="sub">${[c.categoria, c.duracao].filter(Boolean).map(schEsc).join(' · ') || '&nbsp;'}</span>
+        ${!c.concluido && c.progresso > 0 ? `<div class="s-mini"><i style="width:${c.progresso}%"></i></div>` : ''}</div>
+    </div>`;
+  }
+
+  function schPodio(){
+    const top = SCH.ranking.slice(0, 3);
+    if (!top.length) return `<div class="s-card s-vazio">O ranking começa quando alguém concluir o primeiro curso. Pode ser você.</div>`;
+    const col = (x, i) => x ? `<div class="s-pd p${i + 1}"><div class="s-av">${schEsc(schIniciais(x.Nome))}</div><div class="nm">${schEsc(schNomeCurto(x.Nome))}</div><div class="lj">${schEsc(x.Loja || x.Local || '')}</div><div class="bl"><b>${i + 1}º</b><span>${schNum(x.PontosGanhos)} pts</span></div></div>` : '<div></div>';
+    const pos = schMinhaPos();
+    const eu = pos ? `<div class="s-eu"><b>${pos}º</b><span>Você${SCH.ranking[pos - 1].Loja ? ' · ' + schEsc(SCH.ranking[pos - 1].Loja) : ''}</span><em>${schNum(SCH.ganhos)}</em></div>`
+      : `<div class="s-eu"><b>–</b><span>Você ainda não pontuou</span><em>0</em></div>`;
+    return `<div class="s-podio">${col(top[1], 1)}${col(top[0], 0)}${col(top[2], 2)}</div>${eu}`;
+  }
+
+  function schRender(){
+    const v = document.getElementById('schoolView');
+    if (!v || !v.classList.contains('on')) return;
+    const aba = SCH.aba;
+    const cursos = schCursos();
+    let corpo = '';
+    if (!SCH.carregado) {
+      corpo = `<p class="s-eb" style="margin-top:20px;">Carregando…</p>`;
+    } else if (aba === 'resumo') {
+      const andamento = cursos.find(c => !c.concluido && c.progresso > 0);
+      const faixa = SCH.pendTime > 0 ? `<div class="s-card s-faixa" onclick="window.schVerPendencias()"><span class="n">${SCH.pendTime}</span><div style="flex:1"><b>da sua equipe ${SCH.pendTime === 1 ? 'tem' : 'têm'} treinamento pendente</b><span>Detalhe nas suas Pendências</span></div><span class="s-ir">Ver ›</span></div>` : '';
+      corpo = `<p class="s-eb">E aí${SCH.nome ? ', ' + schEsc(SCH.nome) : ''}</p>
+        <h1 class="s-tit">Cada curso <span class="s-fecho">vale ponto</span></h1>
+        ${faixa}
+        ${schPlacar()}
+        <div class="s-st"><h3>Seus treinamentos</h3>${cursos.length ? `<button type="button" class="s-link" onclick="window.schIrAba('cursos')">Ver todos</button>` : ''}</div>
+        ${schTreinamentos(4)}
+        ${andamento ? `<div class="s-st"><h3>Continue de onde parou</h3></div>${schCardCurso(andamento)}` : ''}
+        <div class="s-st"><h3>Ranking geral</h3><button type="button" class="s-link" onclick="window.schIrAba('ranking')">Ver todos</button></div>
+        ${schPodio()}`;
+    } else if (aba === 'cursos') {
+      const pend = cursos.filter(c => !c.concluido), feitos = cursos.filter(c => c.concluido);
+      corpo = `<p class="s-eb">Cabana School</p>
+        <h1 class="s-tit">Seus <span class="s-fecho">treinamentos</span></h1>
+        ${!cursos.length ? `<div class="s-card s-vazio" style="margin-top:16px;">Nenhum treinamento liberado para você ainda.</div>` : ''}
+        ${pend.length ? `<div class="s-st"><h3>Para fazer · ${pend.length}</h3></div>${pend.map(schCardCurso).join('')}` : ''}
+        ${feitos.length ? `<div class="s-st"><h3>Concluídos · ${feitos.length}</h3></div>${feitos.map(schCardCurso).join('')}` : ''}`;
+    } else if (aba === 'ranking') {
+      const pos = schMinhaPos();
+      const resto = SCH.ranking.slice(3, 20);
+      const mostraEu = pos && pos > 20;
+      corpo = `<p class="s-eb">Cabana School</p>
+        <h1 class="s-tit">Ranking <span class="s-fecho">geral</span></h1>
+        <div class="s-st"><h3>Quem mais pontuou</h3></div>
+        ${schPodio()}
+        ${resto.length || mostraEu ? `<div class="s-card s-lista">
+          ${resto.map((x, i) => `<div class="s-ln${x.uid === currentUid ? ' eu' : ''}"><span class="n">${i + 4}</span><span class="nm">${schEsc(schNomeCurto(x.Nome))}<small>${schEsc(x.Loja || x.Local || '')}</small></span><span class="v">${schNum(x.PontosGanhos)}</span></div>`).join('')}
+          ${mostraEu ? `<div class="s-ln eu"><span class="n">${pos}</span><span class="nm">Você</span><span class="v">${schNum(SCH.ganhos)}</span></div>` : ''}
+        </div>` : ''}
+        <p class="s-meta" style="margin-top:14px;">Os pontos vêm dos cursos concluídos. Quem passa na prova de primeira ganha um bônus.</p>`;
+    } else {
+      const ativa = !!window.__lojaAtiva;
+      corpo = `<div class="s-loj"><p class="s-eb">Lojinha</p>
+          ${ativa ? `<h1 class="s-tit">Ponto que vira <span class="s-fecho">prêmio</span></h1><p>Troque seus pontos por prêmios de verdade.</p>`
+                  : `<h1 class="s-tit">Os prêmios <span class="s-fecho">vêm aí</span></h1><p>A lojinha abre em breve. Enquanto isso, cada curso que você faz já conta ponto.</p>`}
+        </div>
+        <div class="s-card s-guard"><div class="s-pts">${schNum(SCH.saldo)}</div><span>${ativa ? 'pontos para trocar' : 'pontos guardados para quando a lojinha abrir'}</span></div>
+        ${ativa ? `<button type="button" class="s-btn" onclick="window.abrirLojaRecompensas && window.abrirLojaRecompensas()">Ver os prêmios</button>`
+                : `<div class="s-st"><h3>O que vai ter</h3></div>
+                   <div class="s-prev"><div class="s-card"><div class="s-q">${schSvg('cadeado')}</div><div><b>Comida</b><small>Em breve</small></div></div><div class="s-card"><div class="s-q">${schSvg('cadeado')}</div><div><b>Roupa e brinde</b><small>Em breve</small></div></div></div>
+                   <div class="s-card s-vazio" style="margin-top:12px;"><b style="color:#00630F">Como juntar mais:</b> termine cursos e acerte as provas de primeira.</div>`}`;
+    }
+    const abaBtn = (id, rot) => `<button type="button" class="s-aba${aba === id ? ' on' : ''}" onclick="window.schIrAba('${id}')">${schSvg(id)}${rot}${id === 'lojinha' && !window.__lojaAtiva ? '<span class="s-breve">em breve</span>' : ''}</button>`;
+    const festa = document.getElementById('schFesta');
+    v.innerHTML = `<div class="s-topo"><div class="s-topo-in">
+        <button type="button" class="s-voltar" onclick="window.fecharSchool()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Jornada</button>
+        <div class="s-marca">Cabana School${SCH.cfg.Liberado === true ? '' : '<small>Só você está vendo</small>'}</div>
+      </div></div>
+      <div class="s-corpo">${corpo}</div>
+      <div class="s-abas"><div class="s-abas-in">${abaBtn('resumo', 'Resumo')}${abaBtn('cursos', 'Cursos')}${abaBtn('ranking', 'Ranking')}${abaBtn('lojinha', 'Lojinha')}</div></div>`;
+    if (festa) v.appendChild(festa);
+  }
+
+  // bloco "Cabana School · treinamentos do time" nas Pendências do gerente (só quando o School está visível para ele)
+  function renderPendSchool(linhas){
+    const bloco = document.getElementById('pendSchoolBloco');
+    const lista = document.getElementById('pendSchoolLista');
+    const contagem = document.getElementById('pendSchoolContagem');
+    if (!bloco || !lista) return 0;
+    if (!window.__schoolVisivel) { bloco.style.display = 'none'; SCH.pendTime = 0; return 0; }
+    const com = (linhas || []).filter(l => (l.schoolPendentes || []).length);
+    bloco.style.display = 'block';
+    if (contagem) { contagem.style.display = com.length ? 'inline-flex' : 'none'; contagem.textContent = com.length; }
+    lista.innerHTML = com.length ? com.map(l => {
+      const n = l.schoolPendentes.length;
+      const nomes = l.schoolPendentes.slice(0, 3).join(', ') + (n > 3 ? ` e mais ${n - 3}` : '');
+      return `<div class="pendencia-card">
+        <div class="pendencia-info"><b>${schEsc(l.nome)}</b><span>${schEsc(l.cargo)} · Falta${n === 1 ? '' : 'm'}: ${schEsc(nomes)}</span></div>
+        <div class="jornada-pill pendente">${n} pendente${n === 1 ? '' : 's'}</div>
+      </div>`;
+    }).join('') : `<p class="jornada-vazio">Time inteiro em dia com o Cabana School.</p>`;
+    SCH.pendTime = com.length;
+    schRender();
+    return com.length;
+  }
+
 
   // ===== Meus certificados =====
   function mesesEntre(dataInicio, dataFim){
@@ -8744,6 +9203,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     carregarEstadoFases(cpf, dados);
     iniciarCarta(dados);
     iniciarPainelGestor(cpf);
+    iniciarSchool(cpf, dados);
 
     // menu do avatar com nome, cargo e loja reais
     const info = document.getElementById('avatarMenuInfo');
