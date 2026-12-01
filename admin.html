@@ -6417,7 +6417,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const cel = v => `<span class="farol-cel"><i class="fdot" style="background:${A_COR[v] || '#CFC8B8'}"></i>${PM_ROT[v] || '—'}</span>`;
     const ger = (g, r) => (r && r.Local && r.Local !== 'Loja') ? '<span class="muted">não se aplica (fora de loja)</span>' : g ? `<span class="farol-cel"><i class="fdot" style="background:${A_COR[g.Integracao] || '#CFC8B8'}"></i><i class="fdot" style="background:${A_COR[g.Treinamento] || '#CFC8B8'}"></i><i class="fdot" style="background:${A_COR[g.Comportamento] || '#CFC8B8'}"></i> ${aEsc(A_POT_ROT[g.Potencial] || '')}</span>` : '<span class="muted">ainda não registrou</span>';
     corpo.innerHTML = lista.length ? lista.map(r => `<tr${r._div ? ' style="background:#FBEDE8;"' : ''}>
-        <td><b>${aEsc(r.Nome)}</b> <span class="cnt-pill">${r._marco} dias</span>${r._div ? '<br><small style="color:#B4462B; font-weight:700;">gerente e pessoa discordam</small>' : ''}${r.Comentario ? `<br><small class="muted" title="${aEsc(r.Comentario)}">“${aEsc(String(r.Comentario).slice(0, 90))}${String(r.Comentario).length > 90 ? '…' : ''}”</small>` : ''}</td>
+        <td><b>${aEsc(r.Nome)}</b> <span class="cnt-pill">${r._marco} dias</span>${r._div ? '<br><small style="color:#B4462B; font-weight:700;">gerente e pessoa discordam</small>' : ''}${r.Comentario ? `<div class="muted" style="margin-top:6px; font-size:13px; line-height:1.45; white-space:pre-wrap; word-break:break-word; max-width:420px;">“${aEsc(String(r.Comentario))}”</div>` : ''}</td>
         <td>${aEsc([r.Loja, r.Local].filter((v, i, a) => v && a.indexOf(v) === i).join(' · '))}</td><td>${r._em ? r._em.toLocaleDateString('pt-BR') : '—'}</td>
         <td>${cel(r.Chegada)}</td><td>${cel(r.Seguranca)}</td><td>${cel(r.Tratamento)}</td>
         <td><span class="farol-cel"><i class="fdot" style="background:${PM_FUT_COR[r.Futuro] || '#CFC8B8'}"></i>${PM_FUT[r.Futuro] || '—'}</span></td>
@@ -6804,8 +6804,10 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     });
 
     // top 5 colaboradores
+    // ranking por conclusões (a tabela da aba Colaboradores fica em ordem alfabética, por isso ordena uma cópia aqui)
+    const rankColab = linhasColab.filter(l => l.concluidos > 0).slice().sort((a, b) => b.concluidos - a.concluidos || a.pendentes - b.pendentes || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
     document.getElementById('relTopColaboradores').innerHTML = renderListaCard(
-      linhasColab.slice(0, 5).map((l, i) => linhaSimples(`${i + 1}º ${l.nome}`, `${l.concluidos} curso(s) concluído(s)`)),
+      rankColab.slice(0, 5).map((l, i) => linhaSimples(`${i + 1}º ${l.nome}`, `${l.concluidos} curso(s) concluído(s)`)),
       'Sem dados ainda.', 5
     );
 
@@ -6870,9 +6872,9 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     // top 3 lojas / regionais (por % de adesão, só quem tem gente de verdade)
     function topGrupo(grupos, min){
       return Object.keys(grupos)
-        .filter(k => grupos[k].total >= (min || 1) && k.indexOf('(sem') !== 0)
+        .filter(k => grupos[k].total >= (min || 5) && k.indexOf('(sem') !== 0 && grupos[k].comConclusao > 0)   // grupos muito pequenos distorcem o %
         .map(k => ({ nome: k, pct: Math.round((grupos[k].comConclusao / grupos[k].total) * 100), total: grupos[k].total }))
-        .sort((a, b) => b.pct - a.pct)
+        .sort((a, b) => b.pct - a.pct || b.total - a.total)
         .slice(0, 3);
     }
     document.getElementById('relTopLojas').innerHTML = renderListaCard(
