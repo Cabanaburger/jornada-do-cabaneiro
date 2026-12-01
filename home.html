@@ -3714,6 +3714,30 @@ window.corMarca = function(c){ return (window.MARCA_ATIVA !== 'school' && c && S
 .sch-convite .cv-lista span{ font-size:13px; color:#3a3a3a; }
 .sch-convite .cv-ok{ display:block; width:100%; margin-top:18px; border:0; cursor:pointer; background:#B2F771; color:#000; font-family:inherit; font-weight:700; font-size:16px; padding:16px; border-radius:100px; }
 .sch-convite .cv-depois{ display:block; width:100%; border:0; cursor:pointer; background:none; color:#FAF4E9; font-family:inherit; font-weight:600; font-size:14px; padding:12px; }
+/* abertura do Cabana School: identidade antes de tudo */
+.sch .s-hero{ background:#00630F; color:#FAF4E9; border-radius:28px; padding:26px 22px 24px; display:flex; gap:20px; align-items:flex-start; position:relative; overflow:hidden; }
+.sch .s-hero-tx{ flex:1; min-width:0; }
+.sch .s-hero .s-eb{ color:#FAF4E9; }
+.sch .s-hero .s-tit{ color:#FAF4E9; font-size:44px; }
+.sch .s-hero .s-fecho{ color:#B2F771; }
+.sch .s-hero-p{ margin:14px 0 0; font-size:15px; line-height:1.45; max-width:46ch; }
+.sch .s-hero-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.sch .s-hero-chips span{ background:#FAF4E9; color:#00630F; font-weight:700; font-size:13px; padding:7px 12px; border-radius:100px; }
+.sch .s-hero-chips span.l{ background:#FF5D31; color:#000; }
+.sch .s-hero-c{ width:72px; height:auto; flex:none; margin:4px 2px 0 0; }
+.sch .s-hero + .s-grid > .s-col:first-child > .s-card:first-child{ margin-top:16px; }
+.sch .s-placar{ margin-top:0; }
+@media (min-width: 900px){
+  .sch .s-hero{ padding:40px 44px; align-items:center; margin-bottom:8px; }
+  .sch .s-hero .s-tit{ font-size:72px; }
+  .sch .s-hero-p{ font-size:17px; }
+  .sch .s-hero-c{ width:150px; margin:0 12px 0 0; }
+}
+@media (max-width: 899px){
+  .sch .s-hero{ display:block; }
+  .sch .s-hero-c{ position:absolute; top:22px; right:20px; width:64px; margin:0; }
+  .sch .s-hero .s-eb{ padding-right:80px; }
+}
 
 </style>
 </head>
@@ -8810,16 +8834,31 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     } else if (aba === 'resumo') {
       const andamento = cursos.find(c => !c.concluido && c.progresso > 0);
       const faixa = SCH.pendTime > 0 ? `<div class="s-card s-faixa" onclick="window.schVerPendencias()"><span class="n">${SCH.pendTime}</span><div style="flex:1"><b>da sua equipe ${SCH.pendTime === 1 ? 'tem' : 'têm'} treinamento pendente</b><span>Detalhe nas suas Pendências</span></div><span class="s-ir">Ver ›</span></div>` : '';
-      corpo = `<div class="s-grid"><div class="s-col"><p class="s-eb">E aí${SCH.nome ? ', ' + schEsc(SCH.nome) : ''}</p>
-        <h1 class="s-tit">Cada curso <span class="s-fecho">vale ponto</span></h1>
+      const M = window.MARCA || {};
+      const pendN = cursos.filter(c => !c.concluido).length, N = schNivel();
+      corpo = `<section class="s-hero">
+          <div class="s-hero-tx">
+            <p class="s-eb">${SCH.nome ? 'E aí, ' + schEsc(SCH.nome) : 'Bem-vindo'}</p>
+            <h1 class="s-tit">Cabana <span class="s-fecho">School</span></h1>
+            <p class="s-hero-p">Aqui ficam os seus treinamentos do Cabana. Eles são obrigatórios: faça cada um até o fim. Cada curso concluído vale ponto e faz você subir de nível.</p>
+            <div class="s-hero-chips">
+              ${cursos.length ? (pendN ? `<span class="l">${pendN} treinamento${pendN === 1 ? '' : 's'} para fazer</span>` : `<span>Treinamentos em dia</span>`) : ''}
+              <span>${schNum(SCH.ganhos)} pontos</span>
+              ${N.atual ? `<span>${schEsc(N.atual.nome)}</span>` : ''}
+            </div>
+          </div>
+          ${M.simboloBege ? `<img class="s-hero-c" src="${M.simboloBege}" alt="">` : ''}
+        </section>
+        <div class="s-grid"><div class="s-col">
         ${faixa}
-        ${schPlacar()}
-        ${schTrilha()}
         <div class="s-st"><h3>Seus treinamentos</h3>${cursos.length ? `<button type="button" class="s-link" onclick="window.schIrAba('cursos')">Ver todos</button>` : ''}</div>
         ${schTreinamentos(4)}
         ${andamento ? `<div class="s-st"><h3>Continue de onde parou</h3></div>${schCardCurso(andamento)}` : ''}
+        <div class="s-st"><h3>Seus pontos e seu nível</h3></div>
+        ${schPlacar()}
+        ${schTrilha()}
         </div><div class="s-col s-col-lado">
-        <div class="s-st s-st-lado"><h3>Ranking geral</h3><button type="button" class="s-link" onclick="window.schIrAba('ranking')">Ver todos</button></div>
+        <div class="s-st"><h3>Ranking geral</h3><button type="button" class="s-link" onclick="window.schIrAba('ranking')">Ver todos</button></div>
         ${schPodio()}</div></div>`;
     } else if (aba === 'cursos') {
       const pend = cursos.filter(c => !c.concluido), feitos = cursos.filter(c => c.concluido);
@@ -8849,9 +8888,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
         </div>
         </div><div class="s-col"><div class="s-card s-guard" style="margin-top:0"><div class="s-pts">${schNum(SCH.saldo)}</div><span>${ativa ? 'pontos para trocar' : 'pontos guardados para quando a lojinha abrir'}</span></div>
         ${ativa ? `<button type="button" class="s-btn" onclick="window.abrirLojaRecompensas && window.abrirLojaRecompensas()">Ver os prêmios</button>`
-                : `<div class="s-st"><h3>O que vai ter</h3></div>
-                   <div class="s-prev"><div class="s-card"><div class="s-q">${schSvg('cadeado')}</div><div><b>Comida</b><small>Em breve</small></div></div><div class="s-card"><div class="s-q">${schSvg('cadeado')}</div><div><b>Roupa e brinde</b><small>Em breve</small></div></div></div>
-                   <div class="s-card s-vazio" style="margin-top:12px;"><b style="color:#00630F">Como juntar mais:</b> termine cursos e acerte as provas de primeira.</div>`}</div></div>`;
+                : `<div class="s-card s-vazio" style="margin-top:12px;"><b style="color:#00630F">Como juntar mais:</b> termine cursos e acerte as provas de primeira. Os pontos ficam guardados e você troca quando a lojinha abrir.</div>`}</div></div>`;
     }
     const abaBtn = (id, rot) => `<button type="button" class="s-aba${aba === id ? ' on' : ''}" onclick="window.schIrAba('${id}')">${schSvg(id)}${rot}${id === 'lojinha' && !window.__lojaAtiva ? '<span class="s-breve">em breve</span>' : ''}</button>`;
     const festa = document.getElementById('schFesta');
