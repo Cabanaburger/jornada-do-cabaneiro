@@ -1128,6 +1128,10 @@ window.MARCA_ATIVA = 'jornada';
             <button class="on" onclick="schAlternarBanner(false)">Desligado</button>
           </div>
         </div>
+        <div class="sch-lin">
+          <div><b>Ranking geral</b><span>Recalcula os pontos de toda a base ativa a partir dos cursos concluídos e monta o ranking, sem esperar cada pessoa entrar. Quem saiu da empresa sai do ranking. Use depois de publicar curso novo ou mudar pontos.</span><div id="schRankStatus" style="font-size:12.5px; font-weight:700; margin-top:6px;"></div></div>
+          <button class="btn-primary" id="schRankBtn" onclick="schAtualizarRanking()">Atualizar ranking agora</button>
+        </div>
         <div class="sch-lin" style="display:block;">
           <div><b>Trilha de níveis</b><span>Quantos cursos concluídos a pessoa precisa para chegar a cada nível. As trilhas da Jornada contam. Pode subir os números conforme lançar treinamentos: quem já chegou a um nível nunca cai.</span></div>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; align-items:flex-end;">
@@ -4579,6 +4583,62 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       await setDoc(doc(db, 'configuracoes', 'school'), { Testadores: lista }, { merge: true });
       inp.value = ''; st.style.color = 'var(--green-dark)'; st.textContent = `${schNomes[cpf]} já vê o Cabana School.`;
     } catch (e) { console.error(e); st.style.color = '#B4462B'; st.textContent = 'Não foi possível salvar agora. Tenta de novo.'; }
+  };
+  // mesma chave pública que a home usa (SHA-256 do CPF com prefixo fixo)
+  async function schRankIdAdmin(cpf){
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cabana-ranking:' + String(cpf || '').replace(/\D/g, '')));
+    return 'r' + Array.from(new Uint8Array(h)).slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  window.schAtualizarRanking = async function(){
+    const st = document.getElementById('schRankStatus'), btn = document.getElementById('schRankBtn');
+    if (!confirm('Recalcular os pontos de toda a base e montar o ranking agora? Pode levar alguns segundos.')) return;
+    btn.disabled = true; st.style.color = 'var(--ink-soft)'; st.textContent = 'Lendo cursos e conclusões…';
+    try {
+      const [colSnap, curSnap, progSnap] = await Promise.all([
+        getDocs(collection(db, 'colaboradores')),
+        getDocs(collection(db, 'cursos')),
+        getDocs(query(collection(db, 'progresso'), where('Status', '==', 'concluido')))
+      ]);
+      const cursos = {}; curSnap.docs.forEach(d => { cursos[d.id] = d.data(); });
+      const agora = new Date();
+      const meses = (a, b) => (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+      const porCpf = {};
+      progSnap.docs.forEach(d => {
+        const p = d.data(); if (!p.Cpf || !p.CursoId) return;
+        const cu = cursos[p.CursoId] || {};
+        const base = (typeof cu.Pontos === 'number' && cu.Pontos >= 0) ? cu.Pontos : 100;
+        const fim = p.ConcluidoEm && p.ConcluidoEm.toDate ? p.ConcluidoEm.toDate() : null;
+        if (cu.ValidadeMeses && fim && meses(fim, agora) >= cu.ValidadeMeses) return;   // vencido não conta (mesma regra da home)
+        const r = porCpf[p.Cpf] || (porCpf[p.Cpf] = { pts: 0, n: 0 });
+        r.n++; r.pts += base + ((p.Tentativas || 1) <= 1 ? Math.round(base * 0.5) : 0);
+      });
+      st.textContent = 'Gravando o ranking…';
+      const escritas = [];
+      let ativos = 0, comPontos = 0;
+      for (const d of colSnap.docs) {
+        const c = d.data(), cpf = d.id;
+        if (!/^\d{11}$/.test(cpf)) continue;
+        const id = await schRankIdAdmin(cpf);
+        if (c.Status === 'inativo') { escritas.push([id, { Versao: 0 }]); continue; }
+        ativos++;
+        const r = porCpf[cpf] || { pts: 0, n: 0 };
+        if (r.pts > 0) comPontos++;
+        escritas.push([id, { Versao: 2, Nome: c.Nome || '—', Loja: c.Loja || '', Local: c.Local || 'Loja', Cargo: c.Cargo || '—',
+          PontosGanhos: r.pts, Pontos: r.pts - (c.PontosGastos || 0), CursosConcluidos: r.n, AtualizadoEm: serverTimestamp() }]);
+      }
+      for (let i = 0; i < escritas.length; i += 400) {
+        const lote = writeBatch(db);
+        escritas.slice(i, i + 400).forEach(([id, dados]) => lote.set(doc(db, 'rankingPublico', id), dados, { merge: true }));
+        await lote.commit();
+        st.textContent = `Gravando o ranking… ${Math.min(i + 400, escritas.length)} de ${escritas.length}`;
+      }
+      st.style.color = 'var(--green-dark)';
+      st.textContent = `Pronto: ${comPontos} de ${ativos} pessoas ativas já têm pontos no ranking.`;
+    } catch (e) {
+      console.error('Erro ao atualizar ranking:', e);
+      st.style.color = '#B4462B'; st.textContent = 'Não foi possível atualizar agora. Tenta de novo.';
+    }
+    btn.disabled = false;
   };
   window.schSalvarNiveis = async function(){
     const st = document.getElementById('schNiveisStatus');

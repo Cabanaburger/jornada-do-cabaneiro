@@ -3738,6 +3738,37 @@ window.corMarca = function(c){ return (window.MARCA_ATIVA !== 'school' && c && S
   .sch .s-hero-c{ position:absolute; top:22px; right:20px; width:64px; margin:0; }
   .sch .s-hero .s-eb{ padding-right:80px; }
 }
+/* ranking mais completo */
+.sch .s-rk-resumo{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin-top:18px; }
+.sch .s-rk-resumo .s-card{ padding:14px; }
+.sch .s-rk-resumo b{ display:block; font-size:30px; letter-spacing:-.03em; color:#00630F; line-height:1.1; margin-top:4px; }
+.sch .s-rk-resumo .s-card:first-child b{ color:#FF5D31; }
+.sch .s-rk-resumo small{ display:block; font-size:12px; color:#5a5a5a; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sch .s-lista{ margin-top:14px; }
+.sch .s-lojas{ padding:14px 16px; }
+.sch .s-lj + .s-lj{ margin-top:12px; }
+.sch .s-lj-top{ display:flex; justify-content:space-between; gap:10px; font-size:14px; }
+.sch .s-lj-top span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sch .s-lj-top b{ color:#FF5D31; margin-right:4px; }
+.sch .s-lj-top em{ font-style:normal; font-size:12px; color:#5a5a5a; white-space:nowrap; }
+.sch .s-lj-barra{ height:8px; background:#FAF4E9; border-radius:99px; overflow:hidden; margin-top:6px; }
+.sch .s-lj-barra i{ display:block; height:100%; background:#00630F; border-radius:99px; }
+.sch .s-lj.minha .s-lj-top span{ font-weight:700; color:#00630F; }
+.sch .s-lj.minha .s-lj-barra i{ background:#FF5D31; }
+.sch .s-regras{ padding:4px 16px; }
+.sch .s-regras div{ padding:12px 0; border-bottom:1px solid #EFE8DA; }
+.sch .s-regras div:last-child{ border:0; }
+.sch .s-regras b{ display:block; font-size:14px; color:#00630F; }
+.sch .s-regras span{ font-size:13px; color:#3a3a3a; }
+.sch .s-aba{ padding:6px 6px; }
+@media (min-width: 900px){ .sch .s-rk-resumo b{ font-size:40px; } .sch .s-rk-resumo .s-card{ padding:18px 20px; } }
+@media (max-width: 520px){
+  .sch .s-rk-resumo{ gap:8px; }
+  .sch .s-rk-resumo .s-card{ padding:12px 10px; }
+  .sch .s-rk-resumo .s-r{ font-size:10px; letter-spacing:.06em; white-space:nowrap; }
+  .sch .s-rk-resumo b{ font-size:26px; }
+  .sch .s-rk-resumo small{ white-space:normal; font-size:11px; line-height:1.3; }
+}
 
 </style>
 </head>
@@ -5859,7 +5890,11 @@ function configurarGateConclusao(c){
       // Loja fica vazia pra quem não trabalha numa loja (Cozinha Central/Casa Cabana) — Local é o fallback na hora de exibir.
       // dez/2026: grava sempre (antes, a Jornada pulava). Versao 2 = quem já entrou depois do Cabana School
       // voltar; o ranking do School só lista esses, então cadastro antigo/abandonado não aparece.
-      await setDoc(doc(db, 'rankingPublico', currentUid), {
+      // chave = hash do CPF (não dá para ler o CPF de volta). Assim o painel admin consegue montar o
+      // ranking de toda a base, sem esperar cada pessoa entrar. O documento antigo (pelo uid) sai do ranking.
+      const rankId = await window.schRankId(cpf);
+      setDoc(doc(db, 'rankingPublico', currentUid), { Versao: 0 }, { merge: true }).catch(() => {});
+      await setDoc(doc(db, 'rankingPublico', rankId), {
         Versao: 2,
         AtualizadoEm: serverTimestamp(),
         PontosGanhos: pontosGanhos,
@@ -8544,12 +8579,20 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     ranking: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
     lojinha: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
     cadeado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>'
+    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+    biblioteca: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'
   };
   function schSvg(n){ return `<svg viewBox="0 0 24 24" aria-hidden="true">${SCH_ICO[n] || ''}</svg>`; }
 
+  // id público do ranking: SHA-256 do CPF com prefixo fixo (o admin usa a mesma conta para montar o ranking da base toda)
+  window.schRankId = async function(cpf){
+    const dados = new TextEncoder().encode('cabana-ranking:' + String(cpf || '').replace(/\D/g, ''));
+    const h = await crypto.subtle.digest('SHA-256', dados);
+    return 'r' + Array.from(new Uint8Array(h)).slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  };
   function iniciarSchool(cpf, dados){
     SCH.cpf = cpf;
+    window.schRankId(cpf).then(id => { SCH.rankId = id; schRender(); });
     SCH.nome = (dados && (dados.Apelido || String(dados.Nome || '').split(' ')[0])) || '';
     if (SCH.nome) SCH.nome = SCH.nome.charAt(0).toUpperCase() + SCH.nome.slice(1).toLowerCase();
     const adm = dados && dados.Admissao && dados.Admissao.toDate ? dados.Admissao.toDate() : null;
@@ -8654,7 +8697,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   function schTrilha(){
     const N = schNivel();
     const falta = N.prox ? N.prox.min - N.feitos : 0;
-    const frase = N.prox ? `Faltam ${Math.max(1, falta)} curso${falta === 1 ? '' : 's'} para virar <b>${N.prox.nome}</b>` : 'Você chegou ao topo da trilha. Referência Cabana!';
+    const fx = Math.max(1, falta);
+    const frase = N.prox ? `${fx === 1 ? 'Falta' : 'Faltam'} ${fx} curso${fx === 1 ? '' : 's'} para virar <b>${N.prox.nome}</b>` : 'Você chegou ao topo da trilha. Referência Cabana!';
     return `<div class="s-card s-trilha">
       <div class="s-tr-top"><div><div class="s-r">Seu nível</div><b class="s-tr-nome">${N.atual ? N.atual.nome : 'Começando'}</b></div><span class="s-tr-n">${N.feitos} curso${N.feitos === 1 ? '' : 's'}</span></div>
       <div class="s-tr-linha">${N.niveis.map((n, i) => `<div class="s-tr-no${i <= N.idx ? ' ok' : ''}${i === N.idx + 1 ? ' prox' : ''}"><i></i><span>${n.nome}<small>${n.min} curso${n.min === 1 ? '' : 's'}</small></span></div>`).join('')}</div>
@@ -8687,8 +8731,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     } catch (e) { console.warn('School: pontos', e); }
     try {
       const r = await getDocs(collection(db, 'rankingPublico'));
-      SCH.ranking = r.docs.map(d => ({ uid: d.id, ...d.data() }))
-        .filter(x => x.Versao === 2 && (x.PontosGanhos || 0) > 0)
+      SCH.rankTodos = r.docs.map(d => ({ uid: d.id, ...d.data() })).filter(x => x.Versao === 2);
+      SCH.ranking = SCH.rankTodos.filter(x => (x.PontosGanhos || 0) > 0)
         .sort((a, b) => ((b.PontosGanhos || 0) - (a.PontosGanhos || 0)) || ((b.CursosConcluidos || 0) - (a.CursosConcluidos || 0)));
     } catch (e) { console.warn('School: ranking', e); SCH.ranking = []; }
     SCH.carregado = true;
@@ -8719,6 +8763,11 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     SCH.aba = aba; schRender();
     const v = document.getElementById('schoolView'); if (v) v.scrollTop = 0;
   };
+  window.schAbrirBiblioteca = function(){
+    if (typeof openBiblioteca !== 'function') return;
+    openBiblioteca('Todos');
+    const m = document.getElementById('modalBiblioteca'); if (m) m.style.zIndex = '90';   // acima do Cabana School
+  };
   window.schAbrirCurso = function(id){ if (window.abrirCurso) window.abrirCurso(id); };
   window.schVerPendencias = function(){ fecharSchool(); if (window.abrirPendenciasGestor) window.abrirPendenciasGestor(); };
 
@@ -8745,7 +8794,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     schRender();
   };
 
-  function schMinhaPos(){ const i = SCH.ranking.findIndex(x => x.uid === currentUid); return i >= 0 ? i + 1 : null; }
+  function schMinhaPos(){ const i = SCH.ranking.findIndex(x => x.uid === SCH.rankId); return i >= 0 ? i + 1 : null; }
 
   function schFesta(c, ganho, posAntes, posAgora, nivelNovo){
     const v = document.getElementById('schoolView'); if (!v) return;
@@ -8869,17 +8918,48 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
         ${feitos.length ? `<div class="s-st"><h3>Concluídos · ${feitos.length}</h3></div><div class="s-cards">${feitos.map(schCardCurso).join('')}</div>` : ''}`;
     } else if (aba === 'ranking') {
       const pos = schMinhaPos();
-      const resto = SCH.ranking.slice(3, 20);
-      const mostraEu = pos && pos > 20;
+      const resto = SCH.ranking.slice(3, 15);
+      const mostraEu = pos && pos > 15;
+      const eu = (SCH.rankTodos || []).find(x => x.uid === SCH.rankId) || {};
+      const minhaLoja = eu.Loja || '';
+      // na sua loja
+      const daLoja = minhaLoja ? SCH.ranking.filter(x => x.Loja === minhaLoja) : [];
+      const posLoja = daLoja.findIndex(x => x.uid === SCH.rankId);
+      // lojas: média de pontos por pessoa (todo mundo da loja conta, até quem ainda tem 0)
+      const porLoja = {};
+      (SCH.rankTodos || []).forEach(x => { if (!x.Loja || (x.Local && x.Local !== 'Loja')) return; const l = porLoja[x.Loja] || (porLoja[x.Loja] = { n: 0, pts: 0 }); l.n++; l.pts += x.PontosGanhos || 0; });
+      const lojas = Object.entries(porLoja).filter(([, v]) => v.n >= 3).map(([nome, v]) => ({ nome, media: Math.round(v.pts / v.n), n: v.n })).sort((a, b) => b.media - a.media);
+      const topLojas = lojas.slice(0, 5), maxMedia = Math.max(1, ...topLojas.map(l => l.media));
+      const posMinhaLoja = lojas.findIndex(l => l.nome === minhaLoja);
+      const prox = pos && pos > 1 ? SCH.ranking[pos - 2] : null;
       corpo = `<p class="s-eb">Cabana School</p>
         <h1 class="s-tit">Ranking <span class="s-fecho">geral</span></h1>
-        <div class="s-grid s-grid-rk"><div class="s-col"><div class="s-st"><h3>Quem mais pontuou</h3></div>
-        ${schPodio()}</div><div class="s-col">
-        ${resto.length || mostraEu ? `<div class="s-st s-st-lado"><h3>Na sequência</h3></div><div class="s-card s-lista">
-          ${resto.map((x, i) => `<div class="s-ln${x.uid === currentUid ? ' eu' : ''}"><span class="n">${i + 4}</span><span class="nm">${schEsc(schNomeCurto(x.Nome))}<small>${schEsc(x.Loja || x.Local || '')}</small></span><span class="v">${schNum(x.PontosGanhos)}</span></div>`).join('')}
-          ${mostraEu ? `<div class="s-ln eu"><span class="n">${pos}</span><span class="nm">Você</span><span class="v">${schNum(SCH.ganhos)}</span></div>` : ''}
-        </div>` : ''}
-        <p class="s-meta" style="margin-top:14px;">Os pontos vêm dos cursos concluídos. Quem passa na prova de primeira ganha um bônus.</p></div></div>`;
+        <div class="s-rk-resumo">
+          <div class="s-card"><span class="s-r">Sua posição</span><b>${pos ? pos + 'º' : '–'}</b><small>${pos ? `de ${SCH.ranking.length} no Cabana` : 'conclua um curso para entrar'}</small></div>
+          <div class="s-card"><span class="s-r">Seus pontos</span><b>${schNum(SCH.ganhos)}</b><small>${prox ? `faltam ${schNum(Math.max(1, (prox.PontosGanhos || 0) - SCH.ganhos + 1))} para subir` : (pos === 1 ? 'você está na frente' : 'cada curso vale ponto')}</small></div>
+          <div class="s-card"><span class="s-r">Na sua loja</span><b>${posLoja >= 0 ? (posLoja + 1) + 'º' : '–'}</b><small>${minhaLoja ? schEsc(minhaLoja) : 'sem loja no cadastro'}</small></div>
+        </div>
+        <div class="s-grid s-grid-rk"><div class="s-col">
+          <div class="s-st"><h3>Quem mais pontuou</h3></div>
+          ${schPodio()}
+          ${resto.length || mostraEu ? `<div class="s-card s-lista">
+            ${resto.map((x, i) => `<div class="s-ln${x.uid === SCH.rankId ? ' eu' : ''}"><span class="n">${i + 4}</span><span class="nm">${schEsc(schNomeCurto(x.Nome))}<small>${schEsc(x.Loja || x.Local || '')}</small></span><span class="v">${schNum(x.PontosGanhos)}</span></div>`).join('')}
+            ${mostraEu ? `<div class="s-ln eu"><span class="n">${pos}</span><span class="nm">Você</span><span class="v">${schNum(SCH.ganhos)}</span></div>` : ''}
+          </div>` : ''}
+        </div><div class="s-col">
+          ${daLoja.length ? `<div class="s-st"><h3>Na sua loja</h3></div>
+          <div class="s-card s-lista">${daLoja.slice(0, 5).map((x, i) => `<div class="s-ln${x.uid === SCH.rankId ? ' eu' : ''}"><span class="n">${i + 1}</span><span class="nm">${x.uid === SCH.rankId ? 'Você' : schEsc(schNomeCurto(x.Nome))}</span><span class="v">${schNum(x.PontosGanhos)}</span></div>`).join('')}
+            ${posLoja >= 5 ? `<div class="s-ln eu"><span class="n">${posLoja + 1}</span><span class="nm">Você</span><span class="v">${schNum(SCH.ganhos)}</span></div>` : ''}</div>` : ''}
+          ${topLojas.length ? `<div class="s-st"><h3>Lojas que mais pontuam</h3></div>
+          <div class="s-card s-lojas">${topLojas.map((l, i) => `<div class="s-lj${l.nome === minhaLoja ? ' minha' : ''}"><div class="s-lj-top"><span><b>${i + 1}º</b> ${schEsc(l.nome)}</span><em>${schNum(l.media)} pts por pessoa</em></div><div class="s-lj-barra"><i style="width:${Math.max(4, Math.round(100 * l.media / maxMedia))}%"></i></div></div>`).join('')}
+            ${posMinhaLoja >= 5 ? `<div class="s-meta" style="margin-top:10px;">A sua loja está em ${posMinhaLoja + 1}º.</div>` : ''}</div>` : ''}
+          <div class="s-st"><h3>Como ganhar pontos</h3></div>
+          <div class="s-card s-regras">
+            <div><b>Concluiu um curso</b><span>Ganha os pontos do curso, que aparecem no cartão dele.</span></div>
+            <div><b>Passou na prova de primeira</b><span>Ganha metade a mais de bônus.</span></div>
+            <div><b>Certificado venceu</b><span>Os pontos daquele curso voltam quando você refaz.</span></div>
+          </div>
+        </div></div>`;
     } else {
       const ativa = !!window.__lojaAtiva;
       corpo = `<div class="s-grid s-grid-loj"><div class="s-col"><div class="s-loj"><p class="s-eb">Lojinha</p>
@@ -8890,15 +8970,15 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
         ${ativa ? `<button type="button" class="s-btn" onclick="window.abrirLojaRecompensas && window.abrirLojaRecompensas()">Ver os prêmios</button>`
                 : `<div class="s-card s-vazio" style="margin-top:12px;"><b style="color:#00630F">Como juntar mais:</b> termine cursos e acerte as provas de primeira. Os pontos ficam guardados e você troca quando a lojinha abrir.</div>`}</div></div>`;
     }
-    const abaBtn = (id, rot) => `<button type="button" class="s-aba${aba === id ? ' on' : ''}" onclick="window.schIrAba('${id}')">${schSvg(id)}${rot}${id === 'lojinha' && !window.__lojaAtiva ? '<span class="s-breve">em breve</span>' : ''}</button>`;
+    const abaBtn = (id, rot) => `<button type="button" class="s-aba${aba === id ? ' on' : ''}" onclick="${id === 'biblioteca' ? 'window.schAbrirBiblioteca()' : `window.schIrAba('${id}')`}">${schSvg(id)}${rot}${id === 'lojinha' && !window.__lojaAtiva ? '<span class="s-breve">em breve</span>' : ''}</button>`;
     const festa = document.getElementById('schFesta');
     v.innerHTML = `<div class="s-topo"><div class="s-topo-in">
         <button type="button" class="s-voltar" onclick="window.fecharSchool()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Jornada</button>
-        <nav class="s-tabs-top">${abaBtn('resumo', 'Resumo')}${abaBtn('cursos', 'Cursos')}${abaBtn('ranking', 'Ranking')}${abaBtn('lojinha', 'Lojinha')}</nav>
+        <nav class="s-tabs-top">${abaBtn('resumo', 'Resumo')}${abaBtn('cursos', 'Cursos')}${abaBtn('ranking', 'Ranking')}${abaBtn('biblioteca', 'Biblioteca')}${abaBtn('lojinha', 'Lojinha')}</nav>
         <div class="s-marca">Cabana School${SCH.cfg.Liberado === true ? '' : '<small>Só você está vendo</small>'}</div>
       </div></div>
       <div class="s-corpo">${corpo}</div>
-      <div class="s-abas"><div class="s-abas-in">${abaBtn('resumo', 'Resumo')}${abaBtn('cursos', 'Cursos')}${abaBtn('ranking', 'Ranking')}${abaBtn('lojinha', 'Lojinha')}</div></div>`;
+      <div class="s-abas"><div class="s-abas-in">${abaBtn('resumo', 'Resumo')}${abaBtn('cursos', 'Cursos')}${abaBtn('ranking', 'Ranking')}${abaBtn('biblioteca', 'Biblioteca')}${abaBtn('lojinha', 'Lojinha')}</div></div>`;
     if (festa) v.appendChild(festa);
   }
 
