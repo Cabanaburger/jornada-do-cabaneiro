@@ -3810,6 +3810,21 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
 @media (min-width: 600px){ .sch .s-vcards{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
 @media (min-width: 900px){ .sch .s-vcards-grade{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
 @media (min-width: 1200px){ .sch .s-vcards-grade{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
+/* pontos e nível logo abaixo do verde, lado a lado; tela mais larga no computador */
+.sch .s-stats{ display:grid; grid-template-columns:1fr; gap:14px; margin-top:16px; }
+.sch .s-stats .s-placar, .sch .s-stats .s-trilha{ margin-top:0; }
+@media (min-width: 900px){
+  .sch .s-topo-in{ max-width:1760px; padding:14px 40px; }
+  .sch .s-corpo{ max-width:1760px; padding:28px 40px 64px; }
+  .sch .s-hero{ padding:30px 44px; }
+  .sch .s-hero .s-tit{ font-size:60px; }
+  .sch .s-hero-c{ width:120px; }
+  .sch .s-stats{ grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:18px; margin-top:18px; }
+  .sch .s-stats .s-placar, .sch .s-stats .s-trilha{ height:100%; }
+  .sch .s-grid{ grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); }
+  .sch .s-col-lado{ top:84px; }
+}
+@media (min-width: 1300px){ .sch .s-vcards{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
 
 </style>
 </head>
@@ -9022,15 +9037,13 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
           </div>
           ${M.simboloBege ? `<img class="s-hero-c" src="${M.simboloBege}" alt="">` : ''}
         </section>
+        <div class="s-stats">${schPlacar()}${schTrilha()}</div>
         ${schBanners()}
         <div class="s-grid"><div class="s-col">
         ${faixa}
         <div class="s-st"><h3>Seus treinamentos</h3>${cursos.length ? `<button type="button" class="s-link" onclick="window.schIrAba('cursos')">Ver todos</button>` : ''}</div>
         ${schTreinamentos(4)}
         ${schProgramas()}
-        <div class="s-st"><h3>Seus pontos e seu nível</h3></div>
-        ${schPlacar()}
-        ${schTrilha()}
         </div><div class="s-col s-col-lado">
         <div class="s-st"><h3>Ranking geral</h3><button type="button" class="s-link" onclick="window.schIrAba('ranking')">Ver todos</button></div>
         ${schPodio()}</div></div>`;
@@ -9598,6 +9611,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     }
     lojaColaboradorAtual = loja;
     regionalColaboradorAtual = dados.Regional || '';
+    localColaboradorAtual = dados.Local || 'Loja';
+    contratacaoColaboradorAtual = dados.TipoContratacao === 'PJ' ? 'PJ' : 'CLT';
     carregarCategorias();
     carregarCursosEProgresso(cpf);
     carregarCategoriasBiblioteca();
