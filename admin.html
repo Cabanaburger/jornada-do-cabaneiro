@@ -3958,7 +3958,11 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
 
     tbody.innerHTML = lista.map(c => {
       const capaStyle = c.CapaURL ? `background-image:url('${c.CapaURL}'); background-size:cover; background-position:center;` : `background:#B9AFA0`;
-      const visib = c.CargosEspecificos ? 'Cargos específicos' : 'Todos';
+      // mostra o público inteiro na lista, para bater o olho e ver para quem cada curso vale
+      const pubTipo = c.TipoLocalEspecifico === true && Array.isArray(c.TiposLocal) && c.TiposLocal.length ? c.TiposLocal.join(' + ') : 'todos os locais';
+      const pubLoja = c.LocalEspecifico === true && ((c.LojasPermitidas || []).length || (c.RegionaisPermitidas || []).length) ? ' · lojas específicas' : '';
+      const pubContr = c.TipoContratacaoEspecifico === true && (c.TiposContratacao || []).length ? ' · ' + c.TiposContratacao.join('/') : '';
+      const visib = (c.CargosEspecificos ? 'Cargos específicos' : 'Todos os cargos') + ' · ' + pubTipo + pubLoja + pubContr;
       const subtitulo = c.Status === 'rascunho' ? 'rascunho · ' + (c.Link ? 'link salvo' : 'sem link ainda') : (c.Link || 'sem link');
       const acaoExtra = c.Status === 'rascunho'
         ? `<button class="danger" onclick="excluirCurso('${c.id}')">Excluir</button>`
@@ -7011,11 +7015,52 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
             const pendentesTexto = l.pendentes
               ? `<span title="${l.titulosPendentes.join(', ').replace(/"/g, '&quot;')}" style="cursor:help; border-bottom:1px dotted var(--ink-soft);">${l.pendentes}</span>`
               : '0';
-            return `<tr><td>${l.nome}</td><td>${l.loja}</td><td>${l.cargo}</td><td>${l.concluidos}</td><td>${pendentesTexto}</td><td>${l.pct}%</td><td>${formatarData(l.ultimoAcesso)}</td><td>${l.diasSemAcessar === null ? '—' : l.diasSemAcessar}</td><td><span style="color:${l.corSit}; font-weight:700;">${l.situacao}</span></td></tr>`;
+            return `<tr><td><a href="#" onclick="window.explicarElegibilidade('${l.cpf}'); return false;" title="Ver quais cursos valem para essa pessoa e por quê" style="color:inherit; border-bottom:1px dotted var(--ink-soft); text-decoration:none;">${l.nome}</a></td><td>${l.loja}</td><td>${l.cargo}</td><td>${l.concluidos}</td><td>${pendentesTexto}</td><td>${l.pct}%</td><td>${formatarData(l.ultimoAcesso)}</td><td>${l.diasSemAcessar === null ? '—' : l.diasSemAcessar}</td><td><span style="color:${l.corSit}; font-weight:700;">${l.situacao}</span></td></tr>`;
           }).join('')
         : `<tr><td colspan="9" style="text-align:center; color:var(--ink-soft); padding:24px;">${vazioRel}</td></tr>`;
     }
     ultimoRankingCache = linhasColab.map(l => ({ nome: l.nome, loja: l.loja, qtd: l.concluidos, pct: l.pct, ultimoAcesso: l.ultimoAcesso, pendentes: l.titulosPendentes.join('; ') }));
+
+    // diagnóstico: clicar no nome mostra cada curso publicado, se vale para a pessoa e, se não vale, por quê
+    window.explicarElegibilidade = function(cpf){
+      const c = ativosFiltrados.find(x => x.cpf === cpf) || colaboradoresCache.find(x => x.cpf === cpf);
+      if (!c) return;
+      const feitos = concluidosPorCpf[cpf] || new Set();
+      const motivos = cu => {
+        const m = [];
+        if (cu.CargosEspecificos === true && Array.isArray(cu.Cargos) && cu.Cargos.length && !cu.Cargos.includes(c.Cargo) && !(c.Macrocargo && cu.Cargos.includes(c.Macrocargo)))
+          m.push(`cargo: o curso é para ${cu.Cargos.slice(0, 4).join(', ')}${cu.Cargos.length > 4 ? '…' : ''}; ela é ${c.Cargo || '(sem cargo)'}${c.Macrocargo ? ' / ' + c.Macrocargo : ''}`);
+        const temLoc = cu.LocalEspecifico === true && ((Array.isArray(cu.LojasPermitidas) && cu.LojasPermitidas.length) || (Array.isArray(cu.RegionaisPermitidas) && cu.RegionaisPermitidas.length));
+        if (temLoc && !((cu.LojasPermitidas || []).includes(c.Loja) || (cu.RegionaisPermitidas || []).includes(c.Regional)))
+          m.push(`loja/regional: o curso é só para ${[...(cu.LojasPermitidas || []), ...(cu.RegionaisPermitidas || [])].slice(0, 4).join(', ')}`);
+        if (cu.TipoLocalEspecifico === true && Array.isArray(cu.TiposLocal) && cu.TiposLocal.length && !cu.TiposLocal.includes(c.Local || 'Loja'))
+          m.push(`tipo de local: o curso é para ${cu.TiposLocal.join(', ')}; no cadastro ela está como ${c.Local || 'Loja (campo vazio)'}`);
+        if (cu.TipoContratacaoEspecifico === true && Array.isArray(cu.TiposContratacao) && cu.TiposContratacao.length && !cu.TiposContratacao.includes(c.TipoContratacao === 'PJ' ? 'PJ' : 'CLT'))
+          m.push(`contratação: o curso é para ${cu.TiposContratacao.join(', ')}; ela é ${c.TipoContratacao || 'CLT'}`);
+        return m;
+      };
+      const linhas = cursosPublicados.map(cu => {
+        const m = c.Nivel === 'Admin' ? [] : motivos(cu);
+        const vale = !m.length, fez = feitos.has(cu.id);
+        return `<tr><td style="padding:8px 10px; border-bottom:1px solid var(--line);"><b>${cu.Titulo || '—'}</b></td>
+          <td style="padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; font-weight:700; color:${vale ? (fez ? '#386F2D' : '#B4462B') : 'var(--ink-soft)'};">${vale ? (fez ? 'Vale · concluído' : 'Vale · pendente') : (fez ? 'Não vale · mas concluiu' : 'Não vale')}</td>
+          <td style="padding:8px 10px; border-bottom:1px solid var(--line); font-size:12.5px; color:var(--ink-soft);">${m.join('<br>') || '—'}</td></tr>`;
+      }).join('');
+      const velho = document.getElementById('elegOverlay'); if (velho) velho.remove();
+      const ov = document.createElement('div');
+      ov.id = 'elegOverlay';
+      ov.style.cssText = 'position:fixed; inset:0; z-index:200; background:rgba(30,26,20,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
+      ov.onclick = e => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `<div style="background:var(--paper, #fff); border-radius:18px; width:min(960px, 100%); max-height:88vh; overflow:auto; padding:22px 24px; box-shadow:0 20px 48px rgba(0,0,0,.25);">
+        <div style="display:flex; justify-content:space-between; gap:12px; align-items:flex-start;">
+          <div><h3 style="margin:0; font-family:var(--display); font-weight:400;">${c.Nome || cpf}</h3>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--ink-soft);">${[c.Cargo, c.Macrocargo, c.Loja, c.Regional, 'Local: ' + (c.Local || 'Loja (campo vazio)'), c.TipoContratacao || 'CLT'].filter(Boolean).join(' · ')}</p></div>
+          <button onclick="document.getElementById('elegOverlay').remove()" style="border:0; background:none; font-size:20px; cursor:pointer;">✕</button></div>
+        <p style="font-size:13px; margin:14px 0 8px;">Cada curso publicado e se ele vale para essa pessoa. Quando não vale, a última coluna diz qual regra do público do curso barrou. Para corrigir, ajuste o público do curso (em Cursos) ou o cadastro da pessoa.</p>
+        <table style="width:100%; border-collapse:collapse; font-size:13.5px;"><thead><tr style="text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);"><th style="padding:6px 10px;">Curso</th><th style="padding:6px 10px;">Situação</th><th style="padding:6px 10px;">Por que não vale</th></tr></thead><tbody>${linhas}</tbody></table>
+      </div>`;
+      document.body.appendChild(ov);
+    };
 
     // progresso real por pessoa+curso (pra mostrar Aprovado/Reprovado/Em andamento/tentativas no relatório detalhado,
     // e não só o binário Concluído/Pendente que só diz se ela já passou alguma vez)
