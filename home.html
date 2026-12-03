@@ -7997,6 +7997,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   // situação de um ponto: '' (não se aplica), 'antes', 'pendente' (liberado e sem registro) ou 'feito'
   function statusPontoM(c, m){
     const d = diasDeCasa(c);
+    if (cachePonto(m)[c.cpf]) return 'feito';   // o que foi registrado aparece sempre, mesmo fora da régua de cobrança
     if (d === null || d < -15 || d > FIM_PONTO[m] || diasAntesInicio(c) > LIB_PONTO[m]) return '';
     if (d < LIB_PONTO[m]) return 'antes';
     const reg = cachePonto(m)[c.cpf];
@@ -8056,7 +8057,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     const lista = falta.length
       ? `<h5>Trilhas que faltam</h5><ul class="eq-falta">${falta.map(f => `<li><span>${nomeTrilhaCurto(f.n)}</span><span class="eq-tag ${f.k}">${f.t}</span></li>`).join('')}</ul>`
       : (l.total ? `<h5>Trilhas</h5><p class="jornada-vazio" style="text-align:left; padding:6px 0 0;">Todas concluídas.</p>` : '');
-    const contou = x.c && x.c.Checkin30ColabEm ? `<p class="eq-contou">${LL('Já contou como está sendo a chegada. Veja em Ver feedbacks.', 'Ya contó cómo van sus primeros 15 días (las respuestas quedan con DHO).')}</p>` : '';
+    const respondeu = x.c ? [15, 45, 90].filter(m => x.c[{ 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }[m]]) : [];
+    const contou = respondeu.length ? `<p class="eq-contou">${LL('Já respondeu o feedback de ' + respondeu.join(', ').replace(/, (\d+)$/, ' e $1') + ' dias. Veja o que a pessoa disse em Ver feedbacks.', 'Ya respondió el feedback de ' + respondeu.join(', ') + ' días. Véalo en Ver feedbacks.')}</p>` : '';
     const linhaPonto = m => {
       const st = statusPontoM(x.c, m); if (!st) return '';
       const reg = cachePonto(m)[l.cpf], at = atrasoPonto(x.c, m);
@@ -8070,7 +8072,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       <summary><div class="ck-avatar">${iniciaisDe(l.nome)}</div>
         <div class="nm"><b>${l.nome}</b><span>${[l.cargo, x.dias !== null ? textoDias(x.dias) : ''].filter(Boolean).join(' · ')}</span></div>
         <div class="eq-chips">${chips.join('')}</div><i class="eq-seta"></i></summary>
-      <div class="eq-det">${barras}${lista}${ponto}
+      <div class="eq-det">${barras}${lista}${ponto}${contou ? contou.replace('<p class="eq-contou">', '<p class="eq-contou" style="margin:10px 0 0; font-size:13px;">').replace('Ver feedbacks.', '<a href="#" onclick="event.preventDefault(); window.abrirFeedbacksEquipe()">Ver feedbacks</a>.') : ''}
         <div class="eq-acoes">${tagFase}<span class="espaco"></span>${x.novo && r ? `<button class="btn-secondary" style="padding:8px 14px; font-size:12.5px;" onclick="window.abrirChecklist('${l.cpf}')">${r.feitos === r.total ? 'Ver checklist' : 'Abrir checklist'} →</button>` : ''}</div>
       </div></details>`;
   }

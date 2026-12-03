@@ -6335,19 +6335,25 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     return 'Encerrado sem fazer (aberto até o dia ' + fim + ')';
   }
   function sitFeedback(c, quem, m){
-    if (!ijLancado(c)) return sitNaoLancado(c);
     const [lib, vence, fim] = SIT_FB[quem][m], dias = ijDias(c);
     let feito = null;
     if (quem === 'g') { const reg = (m === 90 ? checkins90Cache : m === 45 ? checkins45Cache : checkins30Cache).find(x => x.cpf === c.cpf); if (reg) feito = sitData(reg.RegistradoEm) || ''; }
-    else { const v = c[{ 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }[m]]; if (v) feito = sitData(v) || ''; }
+    else {
+      const v = c[{ 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }[m]];
+      const r = (typeof primeiroMesCache !== 'undefined' ? primeiroMesCache : []).find(x => x.cpf === c.cpf && x._marco === m);
+      if (v || r) feito = sitData(v || (r && r.RespondidoEm)) || '';
+    }
+    // o que foi feito aparece sempre, mesmo se o local ainda não tiver data de início ou a data mudar
+    if (feito !== null) return 'Feito' + (feito ? ' em ' + feito : '');
+    if (!ijLancado(c)) return sitNaoLancado(c);
     return sitPrazo(dias, lib, vence, fim, feito, ijAntesInicio(c));
   }
   function sitPesquisa(c, m){
-    if (!ijLancado(c)) return sitNaoLancado(c);
     const [lib, fim] = SIT_PESQ[m], dias = ijDias(c), resp = c['Pesquisa' + m + 'Respondida'];
     if (resp) return 'Respondida' + (sitData(resp) ? ' em ' + sitData(resp) : '');
     const ent = (ijPesqEntregue[c.cpf] || {})[String(m)];
     if (ent) return 'Entregue pelo gestor em ' + (ent.em ? new Date(ent.em).toLocaleDateString('pt-BR') : '') + (ent.por ? ' (' + ent.por + ')' : '');
+    if (!ijLancado(c)) return sitNaoLancado(c);
     if (dias === null) return 'Sem data de admissão';
     if (dias < lib) return 'Ainda não disponível (libera no dia ' + lib + ', faltam ' + (lib - dias) + ' dias)';
     if (dias <= fim) return 'Pendente (aberta até o dia ' + fim + ')';
@@ -6355,11 +6361,11 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   }
   // trilhas obrigatórias da Jornada: prazo de 7 dias contados da admissão ou do início da Jornada no local
   function sitTrilhas(c){
-    if (!ijLancado(c)) return sitNaoLancado(c);
     const obrig = cursosCache.filter(cu => cu.Obrigatorio === true && (cu.Status || 'publicado') === 'publicado' && cu.OndeAparece !== 'school' && ijPodeVer(cu, c));
     if (!obrig.length) return 'Não se aplica (nenhuma trilha para o público dela)';
     const feitos = obrig.filter(cu => progressoCache.some(p => p.Cpf === c.cpf && p.CursoId === cu.id && p.Status === 'concluido')).length;
     if (feitos >= obrig.length) return 'Feito (' + feitos + ' de ' + obrig.length + ')';
+    if (!ijLancado(c)) return sitNaoLancado(c) + ' · ' + feitos + ' de ' + obrig.length + ' concluídas';
     const dias = ijDias(c), dp = ijDiasPrazo(c), base = ijBase(c), parte = ' (' + feitos + ' de ' + obrig.length + ' concluídas)';
     if (dias === null) return 'Sem data de admissão';
     if (dias < 0) return 'Ainda não disponível (começa na admissão)';
