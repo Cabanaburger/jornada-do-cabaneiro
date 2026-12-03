@@ -6052,6 +6052,24 @@ function configurarGateConclusao(c){
 
   // um curso/material aparece pro colaborador se passar nas duas checagens (cargo E local), cada uma
   // só valendo se tiver sido marcada como restrita — Admin sempre vê tudo, pra poder revisar/gerenciar
+
+  // Local padronizado: aceita "COZINHA CENTRAL", "Fábrica", "escritório", vazio etc. Vazio ou estranho: deduz pela loja e pela regional.
+  function normLocal(valor, loja){
+    const t = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const v = t(valor), l = t(loja);
+    if (/cozinha|fabrica|industria|producao/.test(v)) return 'Cozinha Central';
+    if (/casa cabana|escritorio|sede|matriz|administrativo/.test(v)) return 'Casa Cabana';
+    if (v === 'loja' || /^loja/.test(v)) {
+      if (/cozinha|fabrica/.test(l)) return 'Cozinha Central';
+      if (/casa cabana|matriz/.test(l)) return 'Casa Cabana';
+      return 'Loja';
+    }
+    if (/cozinha|fabrica/.test(l)) return 'Cozinha Central';
+    if (/casa cabana|matriz|escritorio/.test(l)) return 'Casa Cabana';
+    return 'Loja';
+  }
+  window.normLocal = normLocal;
+
   function colaboradorPodeVer(item){
     if (nivelColaboradorAtual === 'Admin') return true;
     // cargosPermitidos pode ter cargo específico ("Analista de Marketing Pleno") e/ou macrocargo
@@ -6952,7 +6970,7 @@ function configurarGateConclusao(c){
       (Array.isArray(curso.LojasPermitidas) && curso.LojasPermitidas.includes(colab.Loja)) ||
       (Array.isArray(curso.RegionaisPermitidas) && curso.RegionaisPermitidas.includes(colab.Regional));
     const tipoLocalRestrito = curso.TipoLocalEspecifico === true && Array.isArray(curso.TiposLocal) && curso.TiposLocal.length > 0;
-    const passaTipoLocal = !tipoLocalRestrito || curso.TiposLocal.includes(colab.Local || 'Loja');
+    const passaTipoLocal = !tipoLocalRestrito || curso.TiposLocal.includes(normLocal(colab.Local, [colab.Loja, colab.Regional].join(' ')));
     const contratacaoRestritaC = curso.TipoContratacaoEspecifico === true && Array.isArray(curso.TiposContratacao) && curso.TiposContratacao.length > 0;
     const passaContratacao = !contratacaoRestritaC || curso.TiposContratacao.includes(colab.TipoContratacao === 'PJ' ? 'PJ' : 'CLT');
     return passaCargo && passaLocal && passaTipoLocal && passaContratacao;
@@ -7812,7 +7830,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   // gerente de loja, coordenador e gerente de operações: o gestor deles só preenche o feedback de 30 dias (não há checklist de integração)
   function ehLideranca(c){ const k = String((c && c.Cargo) || '').trim(); return /^COORDENADOR/i.test(k) || /^GERENTE\b/i.test(k); }
   // checklist de integração só para loja (fábrica e escritório não têm) e não para liderança
-  function semChecklist(c){ return ehLideranca(c) || ((c && c.Local) || 'Loja') !== 'Loja'; }
+  function semChecklist(c){ return ehLideranca(c) || normLocal(c && c.Local, c ? [c.Loja, c.Regional].join(' ') : '') !== 'Loja'; }
   window.semChecklist = semChecklist;
   window.ehLideranca = ehLideranca;
   function precisaAtencaoPessoa(c, l){
@@ -7977,7 +7995,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   function montarCartaCD(){
     const d = window.__cartaDados || {}, M = window.MARCA || {};
     const nome = (d.Apelido && String(d.Apelido).trim()) || cartaNome(d.Nome) || '';
-    const local = d.Local || 'Loja';
+    const local = normLocal(d.Local, [d.Loja, d.Regional].join(' '));
     const ondeTime = local === 'Loja' ? (d.Loja ? 'da ' + cartaLoja(d.Loja) : 'da sua loja') : (local === 'Casa Cabana' ? 'da Casa Cabana' : 'da Cozinha Central');
     const gestor = cartaNome(d.Gestor);
     const adm = d.Admissao && d.Admissao.toDate ? d.Admissao.toDate() : null;
@@ -9580,7 +9598,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     const loja = dados.Loja || '';
     const nivel = dados.Nivel || '';
     const cargo = dados.Cargo || '';
-    const local = dados.Local || 'Loja';
+    const local = normLocal(dados.Local, [dados.Loja, dados.Regional].join(' '));
     let apelido = dados.Apelido || null;
 
     // precisa estar definido antes de carregar cursos, pra filtrar certo por "cargos específicos"
@@ -9591,7 +9609,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     {
       // quem vê "Trilha de admissão": Admin, diretoria de RH, gerente e coordenador de loja, coordenador e gerente de operações
       const cg = String(cargo || '').toUpperCase(), dir = String(dados.Diretoria || '').toLowerCase();
-      const lojaLideranca = (dados.Local || 'Loja') === 'Loja' && (cg.startsWith('GERENTE') || cg.startsWith('COORDENADOR'));
+      const lojaLideranca = normLocal(dados.Local, [dados.Loja, dados.Regional].join(' ')) === 'Loja' && (cg.startsWith('GERENTE') || cg.startsWith('COORDENADOR'));
       const operacoes = cg.includes('DE OPERAÇÕES') || cg.includes('DE OPERACOES') || cg.includes('REGIONAL');
       const rh = dir.includes('recursos humanos');
       const ve = nivel === 'Admin' || rh || lojaLideranca || operacoes;
@@ -9611,7 +9629,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     }
     lojaColaboradorAtual = loja;
     regionalColaboradorAtual = dados.Regional || '';
-    localColaboradorAtual = dados.Local || 'Loja';
+    localColaboradorAtual = normLocal(dados.Local, [dados.Loja, dados.Regional].join(' '));
     contratacaoColaboradorAtual = dados.TipoContratacao === 'PJ' ? 'PJ' : 'CLT';
     carregarCategorias();
     carregarCursosEProgresso(cpf);

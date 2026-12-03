@@ -582,6 +582,7 @@ window.MARCA_ATIVA = 'jornada';
 
     <!-- ===================== COLABORADORES ===================== -->
     <section class="tabpage" id="tab-colaboradores">
+      <div id="avisoLocal" style="display:none; background:#FFF1E6; border:1px solid #F3C9A8; border-radius:14px; padding:14px 18px; margin-bottom:16px;"></div>
       <div class="topline">
         <div>
           <div class="crumb">Admin / Acesso</div>
@@ -4369,14 +4370,63 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   };
 
   /* ===================== COLABORADORES ===================== */
+
+  // Local padronizado: aceita "COZINHA CENTRAL", "Fábrica", "escritório", vazio etc. Vazio ou estranho: deduz pela loja e pela regional.
+  function normLocal(valor, loja){
+    const t = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const v = t(valor), l = t(loja);
+    if (/cozinha|fabrica|industria|producao/.test(v)) return 'Cozinha Central';
+    if (/casa cabana|escritorio|sede|matriz|administrativo/.test(v)) return 'Casa Cabana';
+    if (v === 'loja' || /^loja/.test(v)) {
+      if (/cozinha|fabrica/.test(l)) return 'Cozinha Central';
+      if (/casa cabana|matriz/.test(l)) return 'Casa Cabana';
+      return 'Loja';
+    }
+    if (/cozinha|fabrica/.test(l)) return 'Cozinha Central';
+    if (/casa cabana|matriz|escritorio/.test(l)) return 'Casa Cabana';
+    return 'Loja';
+  }
+  window.normLocal = normLocal;
+
   let colaboradoresCache = [];
   let filtroColabAtual = 'todos';
   let colabEditandoCpf = null;
 
+  // pessoas cujo Local gravado está vazio ou escrito diferente do padrão (ex.: fábrica com Local em branco)
+  function renderAvisoLocal(){
+    const el = document.getElementById('avisoLocal'); if (!el) return;
+    const errados = colaboradoresCache.filter(c => c.LocalGravado !== c.Local);
+    if (!errados.length) { el.style.display = 'none'; return; }
+    const por = {}; errados.forEach(c => { por[c.Local] = (por[c.Local] || 0) + 1; });
+    el.style.display = 'block';
+    el.innerHTML = `<b>${errados.length} pessoa${errados.length === 1 ? '' : 's'} com o Local vazio ou escrito fora do padrão.</b>
+      <span style="font-size:13px;"> Pela loja e pela regional de cada uma, o certo é: ${Object.entries(por).map(([k, n]) => `${n} em ${k}`).join(', ')}.</span>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="corrigirLocais()">Corrigir todos agora</button>
+        <button class="ghost-btn" onclick="document.getElementById('avisoLocalLista').style.display = document.getElementById('avisoLocalLista').style.display === 'none' ? 'block' : 'none'">Ver a lista</button>
+      </div>
+      <div id="avisoLocalLista" style="display:none; margin-top:10px; font-size:12.5px; max-height:220px; overflow:auto;">${errados.map(c => `${c.Nome || c.cpf} · ${c.Loja || 'sem loja'} · <span style="color:var(--ink-soft);">${c.LocalGravado ? '"' + c.LocalGravado + '"' : 'vazio'}</span> → <b>${c.Local}</b>`).join('<br>')}</div>`;
+  }
+  window.corrigirLocais = async function(){
+    const errados = colaboradoresCache.filter(c => c.LocalGravado !== c.Local);
+    if (!errados.length) return;
+    if (!confirm(`Gravar o Local certo em ${errados.length} cadastro${errados.length === 1 ? '' : 's'}? Você pode conferir antes em "Ver a lista".`)) return;
+    try {
+      for (let i = 0; i < errados.length; i += 400) {
+        const lote = writeBatch(db);
+        errados.slice(i, i + 400).forEach(c => lote.set(doc(db, 'colaboradores', c.cpf), { Local: c.Local }, { merge: true }));
+        await lote.commit();
+      }
+      alert('Pronto. Peça para quem estiver com a Jornada aberta recarregar a página.');
+    } catch (e) { console.error(e); alert('Não foi possível salvar agora. Tenta de novo.'); }
+  };
+
   function iniciarColaboradores(){
     onSnapshot(collection(db, 'colaboradores'), (snapshot) => {
-      colaboradoresCache = snapshot.docs.map(d => ({ cpf: d.id, ...d.data() }));
+      // LocalGravado = o que está no banco; Local = já padronizado (é o que todo o painel usa)
+      colaboradoresCache = snapshot.docs.map(d => { const x = d.data(); return { cpf: d.id, ...x, LocalGravado: x.Local, Local: normLocal(x.Local, [x.Loja, x.Regional].join(' ')) }; });
       renderColaboradores();
+      renderAvisoLocal();
       if (window.renderRelatorios) window.renderRelatorios();
       renderCursosStats();
       if (window.renderAdmins) window.renderAdmins();
@@ -5703,7 +5753,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
           cargo: pegar(linha, ['cargo']),
           admissao: pegarData(linha, ['data de admissão', 'data de admissao', 'admissão', 'admissao']),
           nivel: pegar(linha, ['nivel', 'nível', 'nivel de acesso']) === 'Admin' ? 'Admin' : 'Colaborador',
-          local: pegar(linha, ['local', 'tipo de local', 'tipo']) || 'Loja',
+          local: normLocal(pegar(linha, ['local', 'tipo de local', 'tipo']), [pegar(linha, ['loja', 'loja / unidade', 'unidade']), pegar(linha, ['regional'])].join(' ')),
           contratacao: (function(){ const v = pegar(linha, ['tipo de contratação', 'tipo de contratacao', 'contratação', 'contratacao', 'pj']).toLowerCase(); return !v ? '' : (/(^|[^a-z])pj([^a-z]|$)|^sim$|^s$|^x$|^1$|jur/.test(v) ? 'PJ' : 'CLT'); })(),
           regional: pegar(linha, ['regional']),
           diretoria: pegar(linha, ['diretoria']),
@@ -6195,7 +6245,8 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const agora = Date.now(), inicio = agora - P * IJ_DIA;
     const base = colaboradoresCache.filter(c => c.Nivel !== 'Admin' && (!fR || ijChave(c.Regional) === ijChave(fR)) && (!fL || (c.Local || 'Loja') === fL) && (!fJ || ijChave(c.Loja) === ijChave(fJ)));
     const LJ = c => ijNomeLoja(c.Loja);   // nome de loja padronizado para agrupar e mostrar
-    const obrig = cursosCache.filter(cu => cu.Obrigatorio === true && (cu.Status || 'publicado') === 'publicado');
+    // trilhas da Jornada: obrigatórios publicados que não são só do Cabana School
+    const obrig = cursosCache.filter(cu => cu.Obrigatorio === true && (cu.Status || 'publicado') === 'publicado' && cu.OndeAparece !== 'school');
     const prog = {}; progressoCache.forEach(p => { if (p && p.Cpf && p.CursoId) (prog[p.Cpf] = prog[p.Cpf] || {})[p.CursoId] = p; });
     const c30 = {}; checkins30Cache.forEach(x => { c30[x.cpf] = x; });   // feedback de 15 dias
     const c45 = {}; (typeof checkins45Cache !== 'undefined' ? checkins45Cache : []).forEach(x => { c45[x.cpf] = x; });   // feedback de 45 dias
@@ -6861,7 +6912,8 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     if (!statRow) return; // aba ainda não está no DOM
 
     const ativos = colaboradoresCache.filter(c => c.Status === 'ativo');
-    const cursosPublicados = cursosCache.filter(c => c.Status === 'publicado');
+    // Relatórios & adesão olham a Jornada: curso só do Cabana School fica fora daqui
+    const cursosPublicados = cursosCache.filter(c => c.Status === 'publicado' && c.OndeAparece !== 'school');
     const agora = new Date();
 
     // ---- agregações base a partir do progresso ----
@@ -6983,6 +7035,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       const cursosDelaAplicaveis = cursosPublicados.filter(cu => cursoAplicavelA(cu, c));
       const totalCursos = cursosDelaAplicaveis.length;
       const titulosPendentes = cursosDelaAplicaveis.filter(cu => !concluidosSet.has(cu.id)).map(cu => cu.Titulo);
+      const pendSchool = cursosDelaAplicaveis.filter(cu => !concluidosSet.has(cu.id) && cu.OndeAparece === 'school').length;
       const pendentes = titulosPendentes.length;
       // também conta o que ela concluiu fora do público do curso (ex.: fábrica que fez a trilha de loja antes de o público mudar)
       const extras = cursosPublicados.filter(cu => concluidosSet.has(cu.id) && !cursoAplicavelA(cu, c)).length;
@@ -6995,7 +7048,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       else if (diasSemAcessar <= 15) { situacao = 'Em dia'; corSit = '#386F2D'; }
       else if (diasSemAcessar <= 30) { situacao = 'Atenção'; corSit = '#D89840'; }
       else { situacao = 'Crítico'; corSit = '#B4462B'; }
-      return { nome: c.Nome || '—', loja: c.Loja || '—', cargo: c.Cargo || '—', concluidos, pendentes, titulosPendentes, pct, ultimoAcesso: c.UltimoAcesso, diasSemAcessar, situacao, corSit, cpf: c.cpf };
+      return { nome: c.Nome || '—', loja: c.Loja || '—', cargo: c.Cargo || '—', concluidos, pendentes, pendSchool, titulosPendentes, pct, ultimoAcesso: c.UltimoAcesso, diasSemAcessar, situacao, corSit, cpf: c.cpf };
     }).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
 
     // busca e filtros da tabela (a exportação continua com todos)
@@ -7012,6 +7065,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     if (colabBody) {
       colabBody.innerHTML = linhasVisiveis.length
         ? linhasVisiveis.map(l => {
+            // separa o que é da Jornada e o que é só do Cabana School
             const pendentesTexto = l.pendentes
               ? `<span title="${l.titulosPendentes.join(', ').replace(/"/g, '&quot;')}" style="cursor:help; border-bottom:1px dotted var(--ink-soft);">${l.pendentes}</span>`
               : '0';
