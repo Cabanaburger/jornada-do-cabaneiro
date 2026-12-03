@@ -6295,6 +6295,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   const IJ_COR = { ink: '#121A14', mut: '#575F56', sub: '#6B7269', bd: '#E9E6DF', br: '#00630F', brs: '#E8F2E5', ac: '#FF5D31', aci: '#C23A12', pos: '#17762A', neg: '#C2321A', amb: '#D89840', s3: '#3F73B5', prev: '#A3A8A0', trk: '#EFEDE7' };
   const IJ_MOTIVOS_INICIATIVA = { colaborador: 'Colaborador', empresa: 'Empresa', fim_contrato: 'Fim de contrato', outro: 'Outro' };
   let ijChecklist = {};      // cpf -> Itens
+  let ijPesqEntregue = {};   // cpf -> { '45': {em, por}, '90': {em, por} }: gestor mostrou o QR da pesquisa
   let ijPagina = 0, ijIniciado = false, ijUltimo = null;
 
   function ijData(v){ if (!v) return null; if (v.toDate) return v.toDate(); const d = new Date(v); return isNaN(d) ? null : d; }
@@ -6345,6 +6346,8 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     if (!ijLancado(c)) return sitNaoLancado(c);
     const [lib, fim] = SIT_PESQ[m], dias = ijDias(c), resp = c['Pesquisa' + m + 'Respondida'];
     if (resp) return 'Respondida' + (sitData(resp) ? ' em ' + sitData(resp) : '');
+    const ent = (ijPesqEntregue[c.cpf] || {})[String(m)];
+    if (ent) return 'Entregue pelo gestor em ' + (ent.em ? new Date(ent.em).toLocaleDateString('pt-BR') : '') + (ent.por ? ' (' + ent.por + ')' : '');
     if (dias === null) return 'Sem data de admissão';
     if (dias < lib) return 'Ainda não disponível (libera no dia ' + lib + ', faltam ' + (lib - dias) + ' dias)';
     if (dias <= fim) return 'Pendente (aberta até o dia ' + fim + ')';
@@ -6420,7 +6423,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const FASES = ['', 'Gente Boa chegou', 'Gente Boa na rotina', 'Já faz parte', 'Virou Cabaneiro'];
     // quem saiu: o que estava em aberto fica "não feito até a saída", sem contar atraso depois disso
     const naSaida = t => !saiu ? t : /^Ainda não disponível/.test(t) ? 'Não chegou a liberar (saiu com ' + tempo + ' dias)' : /^(Pendente|Atrasad|Encerrad)/.test(t) ? 'Não feito até a saída (saiu com ' + tempo + ' dias)' : t;
-    const tag = (txt) => { const t = naSaida(String(txt || '')); const cls = /^Não (feito até|chegou)/.test(t) ? 'saida' : /^(Feito|Respondida|Em dia|Aprovado)/.test(t) ? 'ok' : /^(Atrasad|Encerrad|Reprovad|Vencid)/.test(t) ? 'ruim' : /^Pendente/.test(t) ? 'meio' : 'neutro'; return `<span class="ds-tag ${cls}">${E(t)}</span>`; };
+    const tag = (txt) => { const t = naSaida(String(txt || '')); const cls = /^Não (feito até|chegou)/.test(t) ? 'saida' : /^(Feito|Respondida|Entregue|Em dia|Aprovado)/.test(t) ? 'ok' : /^(Atrasad|Encerrad|Reprovad|Vencid)/.test(t) ? 'ruim' : /^Pendente/.test(t) ? 'meio' : 'neutro'; return `<span class="ds-tag ${cls}">${E(t)}</span>`; };
     const sec = (titulo, corpo) => `<section class="ds-sec"><h4>${titulo}</h4>${corpo}</section>`;
     const kv = (pares) => `<div class="ds-kv">${pares.filter(p => p[1] !== '' && p[1] !== null && p[1] !== undefined).map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
 
@@ -6565,7 +6568,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     onSnapshot(doc(db, 'configuracoes', 'jornada'), snap => { if (snap.exists() && snap.data().Inicio) ijInicio = snap.data().Inicio; ijInicioLocais = (snap.exists() && snap.data().InicioPorLocal) || {}; const inp = document.getElementById('inicioJornadaInput'); if (inp && document.activeElement !== inp) inp.value = ijInicio;
       [['inicioJornadaCasaInput', 'Casa Cabana'], ['inicioJornadaCozinhaInput', 'Cozinha Central']].forEach(([id, k]) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = ijInicioLocais[k] || ''; }); renderIndicadores(); if (window.renderCheckin30Relatorio) window.renderCheckin30Relatorio(); }, () => {});
     onSnapshot(collection(db, 'checklistIntegracao'), snap => {
-      ijChecklist = {}; snap.docs.forEach(d => { const x = d.data(); ijChecklist[x.Cpf || d.id] = x.Itens || {}; });
+      ijChecklist = {}; ijPesqEntregue = {}; snap.docs.forEach(d => { const x = d.data(); ijChecklist[x.Cpf || d.id] = x.Itens || {}; if (x.PesquisasEntregues) ijPesqEntregue[x.Cpf || d.id] = x.PesquisasEntregues; });
       renderIndicadores();
     }, err => console.error('Indicadores: checklist', err));
     ['ijFPeriodo', 'ijFRegional', 'ijFLocal', 'ijFLoja'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', renderIndicadores); });
@@ -6784,7 +6787,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const l20 = new Set((typeof lojasPesquisa20 !== 'undefined' ? lojasPesquisa20 : []).map(ijChave));
     const JANP = { 20: [20, 44], 45: [45, 89], 90: [90, 134] };
     [20, 45, 90].forEach(m => tipos.push(linhaTipo(`Pesquisa de ${m} dias${m === 20 ? ' (lojas novas)' : ''}`, 'Colaborador', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= JANP[m][0] && d <= JANP[m][1] + 15 && (m !== 20 || l20.has(ijChave(c.Loja))); })
-      .map(c => { const d = ijDias(c), f = !!c['Pesquisa' + m + 'Respondida']; return { c, st: f ? 'feito' : d > JANP[m][1] ? 'atrasado' : 'prazo', obs: f ? '' : d > JANP[m][1] ? 'janela encerrada sem confirmar' : `aberta até o dia ${JANP[m][1]}` }; }), 'Não responderam')));
+      .map(c => { const d = ijDias(c), f = !!c['Pesquisa' + m + 'Respondida'] || !!(ijPesqEntregue[c.cpf] || {})[String(m)]; return { c, st: f ? 'feito' : d > JANP[m][1] ? 'atrasado' : 'prazo', obs: f ? '' : d > JANP[m][1] ? 'janela encerrada sem confirmar' : `aberta até o dia ${JANP[m][1]}` }; }), 'Não responderam')));
     tipos.push(linhaTipo('Parecer de desligamento (loja)', 'Gerente', desligParecer.map(c => { const p = desl[c.cpf], f = !!(p && !p.Descartado && p.Motivo); return { c, st: f ? 'feito' : 'atrasado', obs: f ? '' : 'saiu sem parecer' }; }), 'Pendentes'));
 
     return { P, integ, linhas, tipos, conclLojas, detalheLojas, comTrilha, concl, ckBase, ckNoPrazo, p30Base, p30Feitos, t7Base, t7Ok, listaLojas, lojasConf, itensMedia, listaGes, parecerPend,
@@ -6851,7 +6854,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
         ${ijKpi('Respostas de "Seus primeiros 15 dias"', R.respPm.length, `de ${R.elegPm.length} elegíveis (${ijFmtPct(ijPct(R.respPm.length, R.elegPm.length))})`)}
         ${ijKpi('Casos com divergência', divs.length, 'requerem análise do DHO', divs.length ? C.aci : '')}
         ${ijKpi('Colaboradores com alerta', R.comAlerta.length, 'farol vermelho, dúvida sobre o potencial ou intenção "não"', R.comAlerta.length ? C.aci : '', R.comAlerta.length ? "ijLista('alerta')" : '')}
-        ${ijKpi('Pesquisa de 45 dias confirmada', ijFmtPct(ijPct(R.eleg45.filter(c => c.Pesquisa45Respondida).length, R.eleg45.length)), `${R.eleg45.filter(c => c.Pesquisa45Respondida).length} de ${R.eleg45.length} elegíveis`)}
+        ${ijKpi('Pesquisa de 45 dias confirmada', ijFmtPct(ijPct(R.eleg45.filter(c => c.Pesquisa45Respondida || (ijPesqEntregue[c.cpf] || {})['45']).length, R.eleg45.length)), `${R.eleg45.filter(c => c.Pesquisa45Respondida || (ijPesqEntregue[c.cpf] || {})['45']).length} de ${R.eleg45.length} elegíveis`)}
       </div>`;
     // ===== página 3 =====
     const tot90 = R.deslig90.length, coresI = { Colaborador: C.br, Empresa: C.ac, 'Fim de contrato': C.s3, Outro: C.prev, 'Sem parecer': '#CFC8B8', 'Parecer não exigido': '#E5E1D6' };
@@ -8000,6 +8003,31 @@ window.removerMaterial = async function(id){
 
 window.filtrarBiblioteca = filtrarBiblioteca;
 
+</script>
+<!-- aviso de versão nova: quem deixa a aba aberta o dia todo continuaria com a versão antiga -->
+<div id="avisoVersaoNova" style="display:none; position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:2000; background:#00630F; color:#FAF4E9; border-radius:999px; padding:12px 14px 12px 20px; box-shadow:0 10px 30px rgba(0,0,0,.25); font:600 14px/1.3 inherit; font-family:inherit; align-items:center; gap:12px; max-width:calc(100vw - 32px);">
+  <span>Saiu uma versão nova. Atualize para ver tudo certinho.</span>
+  <button onclick="location.reload()" style="border:0; border-radius:999px; background:#B2F771; color:#000; font-weight:700; padding:8px 14px; cursor:pointer; font-family:inherit; font-size:13px;">Atualizar</button>
+</div>
+<script>
+(function(){
+  var marca = null;
+  function ler(){
+    return fetch(location.pathname + '?v=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+      .then(function(r){ return r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : ''; })
+      .catch(function(){ return ''; });
+  }
+  function checar(){
+    ler().then(function(v){
+      if (!v) return;
+      if (marca === null) { marca = v; return; }
+      if (v !== marca) { var a = document.getElementById('avisoVersaoNova'); if (a) a.style.display = 'flex'; }
+    });
+  }
+  setTimeout(checar, 5000);
+  setInterval(checar, 10 * 60 * 1000);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') checar(); });
+})();
 </script>
 </body>
 </html>
