@@ -310,6 +310,71 @@ window.MARCA_ATIVA = 'jornada';
   .pm-det-c{ background:#FFF0E9; border-color:#FFD9C9; } .pm-det-g{ background:#EEF5EA; border-color:#CFE3C7; }
   .pm-det-c h5, .pm-det-g h5{ margin:0 0 6px; font-size:13px; } .pm-det-c p, .pm-det-g p{ margin:6px 0 0; white-space:pre-wrap; word-break:break-word; }
   .pm-det-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 16px; } .pm-det-grid p{ font-size:12.5px; } .pm-det-grid br, .pm-det-info br{ display:none; } .pm-det-grid small, .pm-det-info small{ display:block; margin-bottom:2px; }
+
+  /* tudo que é clicável mostra a mãozinha */
+  [onclick], .ptab, .ij-tab, .navitem, label[for], select, summary{ cursor:pointer; }
+  .ptab, .ij-tab{ user-select:none; }
+
+  .rep-card > summary{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .rep-card > summary:focus{ outline:none; }
+  .rep-card > summary{ list-style:none; }
+  .rep-card > summary::-webkit-details-marker{ display:none; }
+  .rep-card > summary::before{ content:'▸'; display:inline-block; transition:transform .15s; font-size:13px; }
+  .rep-card[open] > summary::before{ transform:rotate(90deg); }
+  .rep-card > summary:focus-visible{ outline:2px solid #00630F; outline-offset:4px; border-radius:6px; }
+  .rep-baixar{ margin-left:auto; border:1px solid var(--line, #E5DED1); background:#fff; border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; color:inherit; }
+  .rep-baixar:hover{ background:#F3EEE4; }
+
+  .dossie-link{ color:inherit; text-decoration:none; border-bottom:1px dotted currentColor; cursor:pointer; }
+  .dossie-link:hover{ color:#00630F; border-bottom-style:solid; }
+  #dossieOverlay{ position:fixed; inset:0; z-index:1100; background:rgba(30,26,20,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .ds-caixa{ background:#FFFDF9; border-radius:20px; width:min(1040px,100%); max-height:90vh; overflow:auto; padding:24px 26px 28px; box-shadow:0 24px 60px rgba(0,0,0,.28); color:#1D1D1F; }
+  .ds-cab{ display:flex; justify-content:space-between; gap:14px; align-items:flex-start; margin-bottom:14px; }
+  .ds-kick{ font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#00630F; }
+  .ds-cab h3{ margin:2px 0 2px; font-size:24px; }
+  .ds-cab small{ color:#6E6E73; }
+  .ds-acoes{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  .ds-btn{ border:1px solid #E5DED1; background:#fff; border-radius:999px; padding:7px 14px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .ds-btn:hover{ background:#F3EEE4; }
+  .ds-x{ border:0; background:none; font-size:20px; cursor:pointer; color:#6E6E73; }
+  .ds-kv{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px 18px; }
+  .ds-kv small{ display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#6E6E73; }
+  .ds-kv b{ font-size:14px; font-weight:600; }
+  .ds-sec{ border-top:1px solid #EFEAE0; margin-top:18px; padding-top:14px; }
+  .ds-sec h4{ margin:0 0 10px; font-size:15px; color:#00630F; }
+  .ds-linha{ margin:4px 0 10px; font-size:13.5px; }
+  .ds-tag{ display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; background:#F0EEEA; color:#3A3A3C; vertical-align:middle; }
+  .ds-tag.ok{ background:#E3F1DE; color:#17572A; } .ds-tag.saida{ background:#ECE7F3; color:#4A3B6B; } .ds-tag.ruim{ background:#FBE3DB; color:#A3341A; } .ds-tag.meio{ background:#FDF0D8; color:#8A5A0B; }
+  .ds-tb{ width:100%; border-collapse:collapse; font-size:13px; }
+  .ds-tb th{ text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#6E6E73; padding:6px 8px; border-bottom:1px solid #EFEAE0; }
+  .ds-tb td{ padding:7px 8px; border-bottom:1px solid #F3EFE7; } .ds-tb .n{ text-align:center; }
+  .ds-blocos{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; }
+  .ds-bloco{ background:#F6F3EC; border-radius:12px; padding:9px 12px; } .ds-bloco.ok{ background:#E3F1DE; }
+  .ds-bloco small{ display:block; font-size:11.5px; color:#6E6E73; } .ds-bloco b{ font-size:15px; }
+  .ds-fbpar{ display:grid; grid-template-columns:70px 1fr 1fr; gap:12px; padding:10px 0; border-bottom:1px solid #F3EFE7; }
+  .ds-fbm{ font-weight:800; color:#00630F; padding-top:4px; }
+  .ds-fb h5{ margin:0 0 8px; font-size:13.5px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .ds-fb .ds-kv{ grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); }
+  .ds-txt{ font-size:13px; margin:8px 0 0; color:#3A3A3C; }
+  .ds-vazio{ font-size:13px; color:#6E6E73; margin:0; }
+  @media (max-width: 720px){ .ds-fbpar{ grid-template-columns:1fr; } }
+
+  .fbk-l{ white-space:nowrap; font-size:12.5px; line-height:1.7; } .fbk-l b{ display:inline-block; min-width:22px; }
+  .fbk{ display:inline-block; padding:0 7px; border-radius:999px; font-size:11.5px; font-weight:600; }
+  .fbk.ok{ background:#E3F1DE; color:#17572A; } .fbk.nao{ background:#FBE3DB; color:#A3341A; }
+  .ltd{ margin-top:14px; padding-top:12px; border-top:1px solid var(--line, #EFEAE0); }
+  .ltd h5{ margin:0 0 8px; }
+  .ltd-l{ display:grid; grid-template-columns:70px 1fr 1fr; gap:14px; padding:8px 0; border-bottom:1px solid #F3EFE7; font-size:13px; }
+  .ltd-l small{ display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#6E6E73; }
+  .ltd-l p{ margin:4px 0 0; } .ltd-m{ font-weight:800; color:#00630F; }
+  @media (max-width: 760px){ .ltd-l{ grid-template-columns:1fr; } }
+
+  /* cabeçalho das tabelas acompanha a rolagem (o cartão não pode cortar com overflow:hidden, senão o "grudar" não funciona) */
+  .panel-card{ overflow:clip; }
+  .rep-card{ overflow:clip; }
+  thead th, .ds-tb tr:first-child > th, .ij-tb tr:first-child > th{ position:sticky; top:0; z-index:3; background:var(--paper, #FFFDF9); box-shadow:inset 0 -1px 0 var(--line, #E9E6DF); }
+  /* tabelas largas que rolam para o lado: a rolagem vertical fica dentro do quadro, com o cabeçalho preso no topo dele */
+  div[style*="overflow-x:auto"]:has(> table thead), div[style*="overflow-x: auto"]:has(> table thead){ max-height:78vh; overflow:auto; }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -939,13 +1004,13 @@ window.MARCA_ATIVA = 'jornada';
           <div class="rep-card" style="grid-column:1/-1;"><h4>📅 Desligamentos por mês</h4><div id="desMes"></div></div>
         </div>
         <details class="rep-card" id="desPendBox" style="margin-bottom:22px;">
-          <summary style="cursor:pointer; font-family:var(--display); font-size:15.5px;">🕓 Aguardando parecer <span class="cnt-pill" id="desPendCnt">0</span></summary>
+          <summary style="cursor:pointer; font-family:var(--display); font-size:15.5px;">🕓 Aguardando parecer <span class="cnt-pill" id="desPendCnt">0</span><button type="button" class="rep-baixar" onclick="event.preventDefault(); event.stopPropagation(); window.baixarListaPend('parecer')">⬇ Baixar lista</button></summary>
           <div id="relDesligPendentes" style="margin-top:12px;"></div>
         </details>
         <div class="panel-card">
           <div id="desTabelaTitulo" style="padding:14px 18px 0; font-size:12.5px; color:var(--ink-soft);"></div>
           <table class="tb-base">
-            <thead><tr><th>Colaborador</th><th>Loja · Regional</th><th>Motivo</th><th>Tempo de casa</th><th>Feedback de 15 dias</th><th>Registrado em</th></tr></thead>
+            <thead><tr><th>Colaborador</th><th>Loja · Regional</th><th>Motivo</th><th>Tempo de casa</th><th>Feedbacks feitos</th><th>Registrado em</th></tr></thead>
             <tbody id="relDesligBody"></tbody>
           </table>
         </div>
@@ -953,7 +1018,7 @@ window.MARCA_ATIVA = 'jornada';
 
       <!-- ===== PONTO DE CHECAGEM · 30 DIAS (Jornada do Cabaneiro, outubro/2026) ===== -->
       <div id="relSub-checkin30" class="rel-subview" style="display:none;">
-        <p class="sub" style="margin:-4px 0 14px;">Resumo da <b>conversa de 30 dias</b>: o feedback que o gestor dá à pessoa ao completar o primeiro mês. Cada registro traz o farol de três temas, os comentários, a leitura do gestor sobre o potencial de continuar no Cabana e o resumo da conversa. Use o comparativo para ver padrões entre lojas, regionais e cargos.</p>
+        <p class="sub" style="margin:-4px 0 14px;">Resumo das <b>conversas de 15, 45 e 90 dias</b>: o feedback que o gestor dá à pessoa em cada marco. Cada registro traz o farol de três temas, os comentários, a leitura do gestor sobre o potencial de continuar no Cabana e o resumo da conversa. Use o comparativo para ver padrões entre lojas, regionais e cargos.</p>
         <div id="chkNovosBanner"></div>
         <div class="kpi-row" id="chkKpis"></div>
         <div class="flt-bar">
@@ -995,7 +1060,7 @@ window.MARCA_ATIVA = 'jornada';
           <div class="rep-card"><h4>🚩 Pessoas com sinal de alerta</h4><div id="chkAlertas"></div></div>
         </div>
         <details class="rep-card" style="margin-bottom:22px;">
-          <summary style="cursor:pointer; font-family:var(--display); font-size:15.5px;">🕓 Aguardando feedback <span class="cnt-pill" id="chkPendCnt">0</span></summary>
+          <summary style="cursor:pointer; font-family:var(--display); font-size:15.5px;">🕓 Aguardando feedback <span class="cnt-pill" id="chkPendCnt">0</span><button type="button" class="rep-baixar" onclick="event.preventDefault(); event.stopPropagation(); window.baixarListaPend('gestor')">⬇ Baixar lista</button></summary>
           <div id="relCheckin30Pendentes" style="margin-top:12px;"></div>
         </details>
         <div class="panel-card">
@@ -1019,7 +1084,7 @@ window.MARCA_ATIVA = 'jornada';
           <button class="ghost-btn" onclick="exportarPrimeiroMes()">⬇ Exportar</button>
         </div>
         <details class="rep-card" style="margin-bottom:18px;">
-          <summary style="cursor:pointer; font-family:var(--display); font-size:15.5px;">Aguardando a resposta da pessoa <span class="cnt-pill" id="pmPendCnt">0</span></summary>
+          <summary style="cursor:pointer; font-family:var(--display); font-size:15.5px;">Aguardando a resposta da pessoa <span class="cnt-pill" id="pmPendCnt">0</span><button type="button" class="rep-baixar" onclick="event.preventDefault(); event.stopPropagation(); window.baixarListaPend('pessoa')">⬇ Baixar lista</button></summary>
           <div id="pmPendentes" style="margin-top:12px;"></div>
         </details>
         <div class="panel-card" style="overflow-x:auto;">
@@ -1165,13 +1230,19 @@ window.MARCA_ATIVA = 'jornada';
       </div>
 
       <div class="panel-card" style="padding:22px; margin-bottom:20px;">
-        <h4 style="font-family:var(--display); font-weight:400; font-size:16px; margin:0 0 8px;">Início da Jornada nas lojas</h4>
-        <p style="font-size:13px; color:var(--ink-soft); margin:0 0 12px;">Para quem foi admitido antes desta data, os prazos do checklist, das trilhas e dos feedbacks contam a partir dela. Assim ninguém é cobrado por prazo que venceu antes de a Jornada existir.</p>
+        <h4 style="font-family:var(--display); font-weight:400; font-size:16px; margin:0 0 8px;">Início da Jornada por local</h4>
+        <p style="font-size:13px; color:var(--ink-soft); margin:0 0 12px;">Para quem foi admitido antes da data do seu local, os prazos do checklist, das trilhas e dos feedbacks contam a partir dela. Assim ninguém é cobrado por prazo que venceu antes de a Jornada existir.</p>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:22px;">
-          <input type="date" id="inicioJornadaInput" value="2026-11-11" style="max-width:200px;">
-          <button class="new-btn" onclick="salvarInicioJornada()">Salvar data</button>
-          <span id="inicioJornadaResultado" style="font-size:12.5px;"></span>
+          <label style="display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--ink-soft);">Lojas
+            <input type="date" id="inicioJornadaInput" value="2026-11-11" style="max-width:200px;"></label>
+          <label style="display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--ink-soft);">Casa Cabana (escritório)
+            <input type="date" id="inicioJornadaCasaInput" style="max-width:200px;"></label>
+          <label style="display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--ink-soft);">Cozinha Central (fábrica)
+            <input type="date" id="inicioJornadaCozinhaInput" style="max-width:200px;"></label>
+          <button class="new-btn" style="align-self:flex-end;" onclick="salvarInicioJornada()">Salvar datas</button>
+          <span id="inicioJornadaResultado" style="font-size:12.5px; align-self:flex-end;"></span>
         </div>
+        <p style="font-size:12.5px; color:var(--ink-soft); margin:-12px 0 22px;">Local sem data = a Jornada ainda não foi lançada lá: ninguém desse local tem pendência (nem o gestor, nem a pessoa) e os indicadores não contam essas pessoas. As trilhas continuam abertas para quem quiser fazer.</p>
         <h4 style="font-family:var(--display); font-weight:400; font-size:16px; margin:0 0 16px;">Identidade da empresa</h4>
         <div class="field-row">
           <div class="field"><label>Nome da empresa</label><input type="text" id="identNomeInput" placeholder="Cabana Burger"></div>
@@ -1975,7 +2046,7 @@ window.MARCA_ATIVA = 'jornada';
         <label style="color:#B4462B;">Zona de risco</label>
         <div id="colabExcluirBox">
           <button type="button" class="btn-secondary" style="width:100%; color:#B4462B; border-color:#B4462B;" onclick="confirmarExcluirColaborador()">🗑 Excluir este colaborador</button>
-          <small class="hint" style="display:block; margin-top:6px;">Remove o cadastro, a conta de login, o progresso dos cursos e o histórico associado (check-in de 30 dias, parecer de desligamento). Não dá pra desfazer — use pra tirar cadastros de teste/fictícios ou uma pessoa que nunca deveria ter entrado na base.</small>
+          <small class="hint" style="display:block; margin-top:6px;">Remove o cadastro, a conta de login, o progresso dos cursos e o histórico associado (feedbacks de 15, 45 e 90 dias, parecer de desligamento). Não dá pra desfazer: use pra tirar cadastros de teste/fictícios ou uma pessoa que nunca deveria ter entrado na base.</small>
         </div>
         <div id="colabExcluirConfirmBox" style="display:none; background:var(--cream); border:1px solid #B4462B; border-radius:12px; padding:14px 16px; margin-top:4px;">
           <div style="font-size:13px; margin-bottom:10px;">Tem certeza que quer excluir <b id="colabExcluirNomeConfirm"></b>? Essa ação não pode ser desfeita.</div>
@@ -4680,12 +4751,14 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       for (const d of colSnap.docs) {
         const c = d.data(), cpf = d.id;
         if (!/^\d{11}$/.test(cpf)) continue;
-        const id = await schRankIdAdmin(cpf);
-        if (c.Status === 'inativo') { escritas.push([id, { Versao: 0 }]); continue; }
+        const chave = await schRankIdAdmin(cpf);
+        const id = c.Uid || chave;   // quem já entrou tem o doc pelo uid (a regra do Firebase só deixa a pessoa gravar esse)
+        if (c.Status === 'inativo') { escritas.push([id, { Versao: 0 }]); if (id !== chave) escritas.push([chave, { Versao: 0 }]); continue; }
         ativos++;
         const r = porCpf[cpf] || { pts: 0, n: 0 };
         if (r.pts > 0) comPontos++;
-        escritas.push([id, { Versao: 2, Nome: c.Nome || '—', Loja: c.Loja || '', Local: c.Local || 'Loja', Cargo: c.Cargo || '—',
+        if (id !== chave) escritas.push([chave, { Versao: 0 }]);   // apaga do ranking o doc antigo pela chave
+        escritas.push([id, { Versao: 2, Chave: chave, Nome: c.Nome || '—', Loja: c.Loja || '', Local: c.Local || 'Loja', Cargo: c.Cargo || '—',
           PontosGanhos: r.pts, Pontos: r.pts - (c.PontosGastos || 0), CursosConcluidos: r.n, AtualizadoEm: serverTimestamp() }]);
       }
       for (let i = 0; i < escritas.length; i += 400) {
@@ -5037,7 +5110,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
 
     tbody.innerHTML = lista.map(c => `
       <tr>
-        <td><b>${c.Nome || '(sem nome)'}</b></td>
+        <td><b>${window.dossieLink ? window.dossieLink(c.cpf, c.Nome || '(sem nome)') : (c.Nome || '(sem nome)')}</b></td>
         <td class="cpf-mask">${mascaraCpf(c.cpf)}</td>
         <td>${c.Loja || '—'}</td>
         <td>${c.Cargo || '—'}</td>
@@ -5963,17 +6036,20 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     onSnapshot(collection(db, 'checkins30'), (snapshot) => {
       checkins30Cache = snapshot.docs.map(d => ({ cpf: d.id, ...d.data() }));
       renderCheckin30Relatorio();
+      if (window.renderDesligamentos) try { window.renderDesligamentos(); } catch (e) {}
       if (window.renderPrimeiroMes) window.renderPrimeiroMes();
       renderDesligamentos();
     }, (err) => console.error('Erro ao carregar pontos de 15 dias:', err));
     onSnapshot(collection(db, 'checkins45'), (snapshot) => {
       checkins45Cache = snapshot.docs.map(d => ({ cpf: d.id, ...d.data() }));
       renderCheckin30Relatorio();
+      if (window.renderDesligamentos) try { window.renderDesligamentos(); } catch (e) {}
       if (window.renderIndicadoresSeAberto) window.renderIndicadoresSeAberto();
     }, (err) => console.error('Erro ao carregar pontos de 45 dias:', err));
     onSnapshot(collection(db, 'checkins90'), (snapshot) => {
       checkins90Cache = snapshot.docs.map(d => ({ cpf: d.id, ...d.data() }));
       renderCheckin30Relatorio();
+      if (window.renderDesligamentos) try { window.renderDesligamentos(); } catch (e) {}
       if (window.renderIndicadoresSeAberto) window.renderIndicadoresSeAberto();
     }, (err) => console.error('Erro ao carregar pontos de 90 dias:', err));
   }
@@ -6041,6 +6117,36 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   function aFarolDots(c){
     return ['Integracao', 'Treinamento', 'Comportamento'].map(k => `<i class="fdot" title="${A_FAROL_ROT[c[k]] || 'não informado'}" style="background:${A_COR[c[k]] || '#CFC8B8'}"></i>`).join('');
   }
+  // feedbacks (gestor e pessoa) de 15, 45 e 90 dias de alguém, só dos marcos que já tinham liberado até a saída
+  const A_LIB = { 15: 15, 45: 45, 90: 80 };
+  function aFeedbacksDe(cpf, tempo){
+    return [15, 45, 90].map(m => ({ m,
+      liberou: tempo === null || tempo === undefined || tempo >= A_LIB[m],
+      g: (m === 90 ? checkins90Cache : m === 45 ? checkins45Cache : checkins30Cache).find(x => x.cpf === cpf) || null,
+      p: (typeof primeiroMesCache !== 'undefined' ? primeiroMesCache : []).find(x => x.cpf === cpf && x._marco === m) || null }));
+  }
+  function aFeedbacksCelula(fbs, tempo){
+    const lib = fbs.filter(x => x.liberou || x.g || x.p);
+    if (!lib.length) return `<span class="muted">saiu antes do dia 15</span>`;
+    const ic = (ok, quem) => `<span class="fbk ${ok ? 'ok' : 'nao'}" title="${quem}: ${ok ? 'feito' : 'não feito'}">${ok ? '✓' : '✗'} ${quem}</span>`;
+    return lib.map(x => `<div class="fbk-l"><b>${x.m}</b> ${ic(!!x.g, 'gestor')} ${ic(!!x.p, 'pessoa')}</div>`).join('');
+  }
+  function aFeedbacksTexto(fbs, tempo){
+    const lib = fbs.filter(x => x.liberou || x.g || x.p);
+    if (!lib.length) return 'Saiu antes de liberar o primeiro feedback (dia 15).';
+    const g = lib.filter(x => x.g).map(x => x.m), p = lib.filter(x => x.p).map(x => x.m);
+    const lista = a => a.length ? a.join(', ').replace(/, (\d+)$/, ' e $1') + ' dias' : 'nenhum';
+    return `Liberados até a saída: ${lista(lib.map(x => x.m))}.<br>Gestor registrou: <b>${lista(g)}</b>.<br>Pessoa respondeu: <b>${lista(p)}</b>.`;
+  }
+  // o que a pessoa e o gestor disseram em cada marco, lado a lado
+  function aLinhaDoTempo(fbs){
+    const tem = fbs.filter(x => x.g || x.p);
+    if (!tem.length) return '';
+    const PR = { verde: 'Indo bem', amarelo: 'Mais ou menos', vermelho: 'Difícil' }, PF = { sim: 'Sim', talvez: 'Talvez', nao: 'Não' };
+    const ladoG = g => g ? `<p>${aFarolDots(g)} &nbsp;${aChipPot(g.Potencial)}</p>` + [g.ComentarioIntegracao, g.ComentarioAprendizado, g.ComentarioComportamento, g.PotencialJustificativa].filter(Boolean).map(t => `<p class="muted">${aEsc(t)}</p>`).join('') + (g.ResumoFeedback ? `<p><b>Resumo:</b> ${aEsc(g.ResumoFeedback)}</p>` : '') + (g.ProximosPassos ? `<p><b>Combinados:</b> ${aEsc(g.ProximosPassos)}</p>` : '') : '<p class="muted">Gestor não registrou.</p>';
+    const ladoP = p => p ? `<p>Chegada: <b>${PR[p.Chegada] || '—'}</b> · Segurança: <b>${PR[p.Seguranca] || '—'}</b> · Tratamento: <b>${PR[p.Tratamento] || '—'}</b> · Se vê no Cabana: <b>${PF[p.Futuro] || '—'}</b></p>` + (p.Comentario ? `<p>“${aEsc(p.Comentario)}”</p>` : '') : '<p class="muted">A pessoa não respondeu.</p>';
+    return `<div class="ltd"><h5>O que foi dito em cada feedback</h5>` + tem.map(x => `<div class="ltd-l"><div class="ltd-m">${x.m} dias</div><div><small>Gestor</small>${ladoG(x.g)}</div><div><small>Pessoa</small>${ladoP(x.p)}</div></div>`).join('') + `</div>`;
+  }
   function aChipPot(v){ return v && A_POT_ROT[v] ? `<span class="chip-pot" style="background:${A_POT_COR[v]}22; color:${v === 'sim' ? '#2F6E27' : v === 'sim_desenvolver' ? '#587D22' : v === 'duvida' ? '#8A5E10' : '#8E2F18'}"><i style="background:${A_POT_COR[v]}"></i>${A_POT_ROT[v]}</span>` : `<span class="muted">—</span>`; }
 
   /* ================== PARECERES DE DESLIGAMENTO ================== */
@@ -6092,7 +6198,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const exigeParecer = c => ijLoja(c) && ((ijData(c.InativadoEm) || new Date()).getTime() >= iniParecer);
     const pendentes = colaboradoresCache.filter(c => c.Status === 'inativo' && !jaTem.has(c.cpf) && exigeParecer(c));
     document.getElementById('relDesligPendentes').innerHTML = renderListaCard(
-      pendentes.map(c => linhaSimples(c.Nome || c.cpf, [c.Cargo, c.Loja].filter(Boolean).join(' · '))),
+      pendentes.map(c => linhaSimples(window.dossieLink(c.cpf, aEsc(c.Nome || c.cpf)), [c.Cargo, c.Loja].filter(Boolean).join(' · '))),
       'Ninguém aguardando parecer: todo mundo que saiu já tem parecer ou foi marcado como engano de cadastro.', 12);
     document.getElementById('desPendCnt').textContent = pendentes.length;
 
@@ -6132,19 +6238,19 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     corpo.innerHTML = lista.length ? lista.map(d => {
       const eNovo = d._reg && d._reg.getTime() > visto;
       const id = 'detd_' + d.cpf;
-      const c30 = d._chk;
+      const fbs = aFeedbacksDe(d.cpf, d._tempo);
       return `<tr class="lin ${eNovo ? 'novo' : ''}" onclick="toggleDet('${id}')">
-        <td><b>${aEsc(d.Nome || d.cpf)}</b>${eNovo ? ' <span class="pill-novo">Novo</span>' : ''}<br><small class="muted">${aEsc(d.Cargo || '—')}</small></td>
+        <td><b>${window.dossieLink(d.cpf, aEsc(d.Nome || d.cpf))}</b>${eNovo ? ' <span class="pill-novo">Novo</span>' : ''}<br><small class="muted">${aEsc(d.Cargo || '—')}</small></td>
         <td>${aEsc(d.Loja || '—')}<br><small class="muted">${aEsc(d.Regional || '—')}</small></td>
         <td><span class="chip-mot" style="border-color:${A_INI_COR[d._ini]}; color:${A_INI_COR[d._ini]}">${aEsc(d.Motivo || '—')}</span></td>
         <td>${d._tempo === null ? '—' : d._tempo + ' dias'}</td>
-        <td>${c30 ? aFarolDots(c30) + ' ' + (c30.Potencial ? '' : '') : '<span class="muted">não registrado</span>'}</td>
+        <td>${aFeedbacksCelula(fbs, d._tempo)}</td>
         <td>${aData(d._reg)}</td></tr>
       <tr id="${id}" class="det" style="display:none;"><td colspan="6"><div class="det-grid">
         <div><h5>Detalhamento do gestor</h5><p>${aEsc(d.Detalhamento || '—').replace(/\n/g, '<br>')}</p></div>
         <div><h5>Contexto</h5><p>Quem decidiu: <b>${A_INI_ROT[d._ini]}</b><br>Cargo: ${aEsc(d.Cargo || '—')}<br>Registrado por: ${aEsc(d.RegistradoPorNome || d.RegistradoPor || '—')}</p></div>
-        <div><h5>Feedback de 15 dias</h5>${c30 ? `<p>${aFarolDots(c30)} &nbsp;${aChipPot(c30.Potencial)}</p>${c30.PotencialJustificativa ? `<p class="muted">${aEsc(c30.PotencialJustificativa)}</p>` : ''}<p>${aEsc(c30.ResumoFeedback || '')}</p>` : '<p class="muted">A pessoa saiu sem feedback de 30 dias registrado.</p>'}</div>
-      </div></td></tr>`;
+        <div><h5>Antes de sair</h5><p>${aFeedbacksTexto(fbs, d._tempo)}</p><p><button class="rep-baixar" style="margin:6px 0 0;" onclick="event.stopPropagation(); window.abrirDossie('${d.cpf}')">Ver dossiê completo</button></p></div>
+      </div>${aLinhaDoTempo(fbs)}</td></tr>`;
     }).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--ink-soft); padding:28px;">${todos.length ? 'Nenhum parecer com esses filtros.' : 'Nenhum parecer de desligamento registrado ainda.'}</td></tr>`;
 
     ultimoDesligamentosCache = { pendentes, registrados: lista };
@@ -6153,11 +6259,18 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
 
   window.exportarDesligamentosCSV = function(){
     if (!ultimoDesligamentosCache) { alert('Ainda não há dados pra exportar.'); return; }
-    const reg = [['Colaborador', 'CPF', 'Cargo', 'Loja', 'Regional', 'Motivo', 'Quem decidiu', 'Tempo de casa (dias)', 'Detalhamento', 'Feedback de 15 dias: potencial', 'Farol integração', 'Farol aprendizado', 'Farol comportamento', 'Registrado por', 'Registrado em']];
+    const cabFb = [];
+    [15, 45, 90].forEach(m => cabFb.push(`Gestor ${m} dias`, `Gestor ${m} dias: potencial`, `Gestor ${m} dias: resumo`, `Pessoa ${m} dias`, `Pessoa ${m} dias: se vê no Cabana`, `Pessoa ${m} dias: comentário`));
+    const reg = [['Colaborador', 'CPF', 'Cargo', 'Loja', 'Regional', 'Motivo', 'Quem decidiu', 'Tempo de casa (dias)', 'Detalhamento', 'Registrado por', 'Registrado em', ...cabFb]];
+    const PF = { sim: 'Sim', talvez: 'Talvez', nao: 'Não' };
     ultimoDesligamentosCache.registrados.forEach(d => {
-      const c = d._chk || {};
+      const fb = [];
+      aFeedbacksDe(d.cpf, d._tempo).forEach(x => {
+        const sit = (feito, quem) => feito ? 'Feito' : (x.liberou ? 'Não feito' : 'Saiu antes de liberar');
+        fb.push(sit(x.g), x.g ? (A_POT_ROT[x.g.Potencial] || '') : '', x.g ? (x.g.ResumoFeedback || '') : '', sit(x.p), x.p ? (PF[x.p.Futuro] || '') : '', x.p ? (x.p.Comentario || '') : '');
+      });
       reg.push([d.Nome || d.cpf, d.cpf, d.Cargo || '', d.Loja || '', d.Regional || '', d.Motivo || '', A_INI_ROT[d._ini] || '', d._tempo === null ? '' : d._tempo, d.Detalhamento || '',
-        A_POT_ROT[c.Potencial] || '', A_FAROL_ROT[c.Integracao] || '', A_FAROL_ROT[c.Treinamento] || '', A_FAROL_ROT[c.Comportamento] || '', d.RegistradoPorNome || d.RegistradoPor || '', aData(d._reg)]);
+        d.RegistradoPorNome || d.RegistradoPor || '', aData(d._reg), ...fb]);
     });
     if (reg.length === 1) reg.push(['Nenhum parecer com esses filtros.']);
     const pend = [['Colaborador', 'Cargo', 'Loja'], ...(ultimoDesligamentosCache.pendentes.length ? ultimoDesligamentosCache.pendentes.map(c => [c.Nome || c.cpf, c.Cargo || '', c.Loja || '']) : [['Ninguém aguardando parecer.', '', '']])];
@@ -6187,11 +6300,242 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   function ijData(v){ if (!v) return null; if (v.toDate) return v.toDate(); const d = new Date(v); return isNaN(d) ? null : d; }
   function ijDias(c){ const a = ijData(c.Admissao); return a ? Math.floor((Date.now() - a.getTime()) / IJ_DIA) : null; }
   // início da Jornada nas lojas: prazos contam da admissão ou desta data, o que for mais recente
-  let ijInicio = '2026-11-11';
-  function ijBase(c){ const a = ijData(c.Admissao); if (!a) return null; const i = new Date(ijInicio + 'T00:00:00'); return Math.max(a.getTime(), isNaN(i) ? 0 : i.getTime()); }
+  let ijInicio = '2026-11-11', ijInicioLocais = {};
+  // Loja usa a data geral; Casa Cabana e Cozinha Central usam a própria (sem data = Jornada ainda não lançada no local)
+  function ijInicioDe(c){
+    const loc = window.normLocal ? window.normLocal(c && c.Local, c ? [c.Loja, c.Regional].join(' ') : '') : ((c && c.Local) || 'Loja');
+    if (loc === 'Loja') return ijInicio;
+    return ijInicioLocais[loc] || '9999-12-31';
+  }
+  function ijInicioMs(c){ const i = new Date(ijInicioDe(c) + 'T00:00:00'); return isNaN(i) ? 0 : i.getTime(); }
+  function ijLancado(c){ return Date.now() >= ijInicioMs(c); }
+  window.ijLancado = ijLancado; window.ijInicioMsDe = ijInicioMs; window.ijAntesInicioDe = c => ijAntesInicio(c);
+  function ijBase(c){ const a = ijData(c.Admissao); if (!a) return null; return Math.max(a.getTime(), ijInicioMs(c)); }
   function ijDiasPrazo(c){ const b = ijBase(c); return b === null ? null : Math.floor((Date.now() - b) / IJ_DIA); }
-  function ijAntesInicio(c){ const a = ijData(c.Admissao); const i = new Date(ijInicio + 'T00:00:00'); if (!a || isNaN(i)) return 0; return Math.max(0, Math.floor((i - a) / IJ_DIA)); }
+  function ijAntesInicio(c){ const a = ijData(c.Admissao); if (!a) return 0; return Math.max(0, Math.floor((ijInicioMs(c) - a) / IJ_DIA)); }
   function ijLider(c){ return /^(COORDENADOR|GERENTE)/i.test(String(c.Cargo || '').trim()); }
+  // ---------- situação de cada cobrança, em texto, para os relatórios em Excel ----------
+  // Pendente = já está disponível e ainda no prazo; Atrasado = passou do prazo e ainda dá para fazer;
+  // Ainda não disponível = a pessoa não chegou no dia em que libera; Não se aplica = fora da regra.
+  const SIT_FB = {   // libera, vence, até quando dá para fazer
+    g: { 15: [15, 25, 90], 45: [45, 55, 90], 90: [80, 90, 200] },
+    c: { 15: [15, 25, 44], 45: [45, 55, 74], 90: [80, 90, 200] }
+  };
+  const SIT_PESQ = { 45: [45, 89], 90: [90, 134] };
+  function sitData(v){ const d = ijData(v); return d ? d.toLocaleDateString('pt-BR') : ''; }
+  function sitNaoLancado(c){ const loc = window.normLocal ? window.normLocal(c.Local, [c.Loja, c.Regional].join(' ')) : (c.Local || 'Loja'); return 'Não se aplica (Jornada ainda não lançada em ' + loc + ')'; }
+  function sitPrazo(dias, lib, vence, fim, feitoEm, antes){
+    if (feitoEm !== undefined && feitoEm !== null && feitoEm !== false) return 'Feito' + (feitoEm ? ' em ' + feitoEm : '');
+    if (antes > lib) return 'Não se aplica (já tinha passado do dia ' + lib + ' no início da Jornada)';
+    if (dias === null) return 'Sem data de admissão';
+    if (dias < lib) return 'Ainda não disponível (libera no dia ' + lib + ', faltam ' + (lib - dias) + ' dias)';
+    if (dias <= vence) return 'Pendente, no prazo (vence no dia ' + vence + ')';
+    if (dias <= fim) return 'Atrasado há ' + (dias - vence) + ' dia' + (dias - vence === 1 ? '' : 's');
+    return 'Encerrado sem fazer (aberto até o dia ' + fim + ')';
+  }
+  function sitFeedback(c, quem, m){
+    if (!ijLancado(c)) return sitNaoLancado(c);
+    const [lib, vence, fim] = SIT_FB[quem][m], dias = ijDias(c);
+    let feito = null;
+    if (quem === 'g') { const reg = (m === 90 ? checkins90Cache : m === 45 ? checkins45Cache : checkins30Cache).find(x => x.cpf === c.cpf); if (reg) feito = sitData(reg.RegistradoEm) || ''; }
+    else { const v = c[{ 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }[m]]; if (v) feito = sitData(v) || ''; }
+    return sitPrazo(dias, lib, vence, fim, feito, ijAntesInicio(c));
+  }
+  function sitPesquisa(c, m){
+    if (!ijLancado(c)) return sitNaoLancado(c);
+    const [lib, fim] = SIT_PESQ[m], dias = ijDias(c), resp = c['Pesquisa' + m + 'Respondida'];
+    if (resp) return 'Respondida' + (sitData(resp) ? ' em ' + sitData(resp) : '');
+    if (dias === null) return 'Sem data de admissão';
+    if (dias < lib) return 'Ainda não disponível (libera no dia ' + lib + ', faltam ' + (lib - dias) + ' dias)';
+    if (dias <= fim) return 'Pendente (aberta até o dia ' + fim + ')';
+    return 'Encerrada sem resposta';
+  }
+  // trilhas obrigatórias da Jornada: prazo de 7 dias contados da admissão ou do início da Jornada no local
+  function sitTrilhas(c){
+    if (!ijLancado(c)) return sitNaoLancado(c);
+    const obrig = cursosCache.filter(cu => cu.Obrigatorio === true && (cu.Status || 'publicado') === 'publicado' && cu.OndeAparece !== 'school' && ijPodeVer(cu, c));
+    if (!obrig.length) return 'Não se aplica (nenhuma trilha para o público dela)';
+    const feitos = obrig.filter(cu => progressoCache.some(p => p.Cpf === c.cpf && p.CursoId === cu.id && p.Status === 'concluido')).length;
+    if (feitos >= obrig.length) return 'Feito (' + feitos + ' de ' + obrig.length + ')';
+    const dias = ijDias(c), dp = ijDiasPrazo(c), base = ijBase(c), parte = ' (' + feitos + ' de ' + obrig.length + ' concluídas)';
+    if (dias === null) return 'Sem data de admissão';
+    if (dias < 0) return 'Ainda não disponível (começa na admissão)';
+    if (dias > 90) return 'Encerrado sem concluir' + parte;
+    const venceEm = base ? new Date(base + 7 * IJ_DIA).toLocaleDateString('pt-BR') : '';
+    if (dp <= 7) return 'Pendente, no prazo (vence em ' + venceEm + ')' + parte;
+    return 'Atrasado há ' + (dp - 7) + ' dia' + (dp - 7 === 1 ? '' : 's') + parte;
+  }
+  // checklist de integração (só loja): olha a etapa mais atrasada; se nada atrasou, a próxima que vence
+  function sitChecklist(c){
+    if (ijLider(c) || !ijLoja(c)) return 'Não se aplica (só para loja)';
+    if (!ijLancado(c)) return sitNaoLancado(c);
+    const dias = ijDias(c), antes = ijAntesInicio(c), itens = ijChecklist[c.cpf] || {};
+    if (dias === null) return 'Sem data de admissão';
+    if (antes > 30) return 'Não se aplica (já tinha mais de 30 dias no início da Jornada)';
+    const trOk = /^Feito/.test(sitTrilhas(c));
+    let atraso = 0, proximo = null, faltaAlgo = false;
+    IJ_BLOCOS.forEach(b => {
+      if (antes > Math.min(b.prazo, 30)) return;
+      const falta = b.itens.filter(i => !((itens[i] && itens[i].feito) || (b.auto && b.auto[i] === 'trilhas' && trOk)));
+      if (!falta.length) return;
+      faltaAlgo = true;
+      if (dias > b.prazo) atraso = Math.max(atraso, dias - b.prazo);
+      else if (proximo === null || b.prazo < proximo) proximo = b.prazo;
+    });
+    if (atraso && dias <= 90) return 'Atrasado há ' + atraso + ' dia' + (atraso === 1 ? '' : 's');
+    if (!faltaAlgo) return dias >= 90 ? 'Feito' : 'Em dia';
+    if (dias > 90) return 'Encerrado com etapas sem marcar';
+    if (dias < -15) return 'Ainda não disponível (começa 15 dias antes da admissão)';
+    return 'Pendente, no prazo (próxima etapa vence no dia ' + proximo + ')';
+  }
+  // uma linha por pessoa ativa (até 200 dias de casa), com a situação de tudo que é cobrado
+  function situacaoPorPessoa(filtro){
+    const cab = ['Colaborador', 'CPF', 'Cargo', 'Loja', 'Local', 'Regional', 'Gestor', 'Admissão', 'Dias de casa', 'Trilhas da Jornada', 'Checklist (gestor)', 'Feedback 15 dias (gestor)', 'Feedback 45 dias (gestor)', 'Feedback 90 dias (gestor)', 'Seus primeiros 15 dias (pessoa)', 'Seus 45 dias (pessoa)', 'Seus 90 dias (pessoa)', 'Pesquisa 45 dias', 'Pesquisa 90 dias'];
+    const pessoas = colaboradoresCache.filter(c => c.Status !== 'inativo' && c.Nivel !== 'Admin' && (!filtro || filtro(c))).filter(c => { const d = ijDias(c); return d !== null && d >= -15 && d <= 200; })
+      .sort((a, b) => (ijDias(b) || 0) - (ijDias(a) || 0));
+    const linhas = pessoas.map(c => [c.Nome || c.cpf, c.cpf, c.Cargo || '', c.Loja || '', window.normLocal ? window.normLocal(c.Local, [c.Loja, c.Regional].join(' ')) : (c.Local || ''), c.Regional || '', c.Gestor || '', sitData(c.Admissao), ijDias(c),
+      sitTrilhas(c), sitChecklist(c), sitFeedback(c, 'g', 15), sitFeedback(c, 'g', 45), sitFeedback(c, 'g', 90), sitFeedback(c, 'c', 15), sitFeedback(c, 'c', 45), sitFeedback(c, 'c', 90), sitPesquisa(c, 45), sitPesquisa(c, 90)]);
+    return [cab, ...(linhas.length ? linhas : [['Ninguém com até 200 dias de casa agora.']])];
+  }
+  // situação de um curso obrigatório da Jornada para a pessoa (coluna "Prazo" do relatório por curso)
+  function sitPrazoCurso(curso, c, concluido){
+    if (concluido) return 'Feito';
+    if (!(curso.Obrigatorio === true && curso.OndeAparece !== 'school')) return curso.OndeAparece === 'school' ? 'Cabana School: obrigatório, sem prazo' : 'Sem prazo';
+    const t = sitTrilhas(c);
+    return /^Feito/.test(t) ? 'Pendente' : t.replace(/ \(\d+ de \d+ conclu[ií]das\)$/, '');
+  }
+  window.situacaoPorPessoa = situacaoPorPessoa; window.sitPrazoCurso = sitPrazoCurso;
+  // ---------- dossiê do colaborador: tudo de uma pessoa numa janela, aberto a partir de qualquer nome clicável ----------
+  window.dossieLink = function(cpf, nomeHtml){
+    if (!cpf) return nomeHtml;
+    return `<a href="#" class="dossie-link" title="Ver o dossiê desta pessoa" onclick="event.preventDefault(); event.stopPropagation(); window.abrirDossie('${String(cpf).replace(/[^0-9A-Za-z]/g, '')}')">${nomeHtml}</a>`;
+  };
+  window.abrirDossie = function(cpf){
+    const c = colaboradoresCache.find(x => x.cpf === cpf);
+    if (!c) { alert('Não achei essa pessoa no cadastro.'); return; }
+    const E = aEsc, dt = v => { const d = ijData(v); return d ? d.toLocaleDateString('pt-BR') : ''; };
+    const adm = ijData(c.Admissao), saiu = c.Status === 'inativo' ? ijData(c.InativadoEm) : null;
+    const tempo = adm ? Math.floor(((saiu || new Date()) - adm) / IJ_DIA) : null;
+    const local = window.normLocal ? window.normLocal(c.Local, [c.Loja, c.Regional].join(' ')) : (c.Local || 'Loja');
+    const FASES = ['', 'Gente Boa chegou', 'Gente Boa na rotina', 'Já faz parte', 'Virou Cabaneiro'];
+    // quem saiu: o que estava em aberto fica "não feito até a saída", sem contar atraso depois disso
+    const naSaida = t => !saiu ? t : /^Ainda não disponível/.test(t) ? 'Não chegou a liberar (saiu com ' + tempo + ' dias)' : /^(Pendente|Atrasad|Encerrad)/.test(t) ? 'Não feito até a saída (saiu com ' + tempo + ' dias)' : t;
+    const tag = (txt) => { const t = naSaida(String(txt || '')); const cls = /^Não (feito até|chegou)/.test(t) ? 'saida' : /^(Feito|Respondida|Em dia|Aprovado)/.test(t) ? 'ok' : /^(Atrasad|Encerrad|Reprovad|Vencid)/.test(t) ? 'ruim' : /^Pendente/.test(t) ? 'meio' : 'neutro'; return `<span class="ds-tag ${cls}">${E(t)}</span>`; };
+    const sec = (titulo, corpo) => `<section class="ds-sec"><h4>${titulo}</h4>${corpo}</section>`;
+    const kv = (pares) => `<div class="ds-kv">${pares.filter(p => p[1] !== '' && p[1] !== null && p[1] !== undefined).map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
+
+    // cabeçalho
+    const status = saiu ? `Desligado em ${dt(c.InativadoEm)}` : (c.Status === 'inativo' ? 'Inativo' : 'Ativo');
+    const topo = kv([
+      ['Cargo', E(c.Cargo || '—')], ['Loja', E(c.Loja || '—')], ['Local', E(local)], ['Regional', E(c.Regional || '—')],
+      ['Gestor', E(c.Gestor || '—')], ['Contratação', E(c.TipoContratacao || 'CLT')], ['Admissão', adm ? dt(c.Admissao) : '—'],
+      [saiu ? 'Ficou' : 'Tempo de casa', tempo === null ? '—' : tempo + ' dia' + (tempo === 1 ? '' : 's')], ['Situação', E(status)],
+      ['Fase da Jornada', Number(c.FaseJornada) ? `${c.FaseJornada} de 4 · ${FASES[Number(c.FaseJornada)]}` : 'ainda não registrada'],
+      ['Último acesso', dt(c.UltimoAcesso) || 'nunca acessou']
+    ]);
+
+    // desligamento
+    let deslig = '';
+    if (c.Status === 'inativo') {
+      const d = desligamentosCache.find(x => x.cpf === cpf);
+      deslig = sec('Desligamento', d ? kv([
+        ['Motivo', E(d.Motivo || '—')], ['Quem decidiu', E(A_INI_ROT[d.Iniciativa || aIniDe(d.Motivo)] || '—')],
+        ['Parecer registrado por', E(d.RegistradoPorNome || d.RegistradoPor || '—')], ['Em', dt(d.RegistradoEm)]
+      ]) + (d.Detalhamento ? `<p class="ds-txt">“${E(d.Detalhamento)}”</p>` : '') : `<p class="ds-vazio">${ijLoja(c) ? 'Ainda sem parecer do gestor.' : 'Parecer não exigido para este local.'}</p>`);
+    }
+
+    // trilhas e cursos
+    const prog = {}; progressoCache.forEach(p => { if (p.Cpf === cpf) prog[p.CursoId] = p; });
+    const pub = cursosCache.filter(cu => (cu.Status || 'publicado') === 'publicado');
+    const obrig = pub.filter(cu => cu.Obrigatorio === true && cu.OndeAparece !== 'school' && ijPodeVer(cu, c));
+    const stCurso = (cu) => { const p = prog[cu.id]; if (!p) return 'Não iniciado'; if (p.Status === 'concluido') return 'Aprovado'; if (p.Status === 'reprovado') return 'Reprovado, pode refazer'; return 'Em andamento'; };
+    const linhaCurso = cu => { const p = prog[cu.id] || {}; const st = stCurso(cu);
+      return `<tr><td>${E(cu.Titulo || '—')}</td><td>${tag(st)}</td><td class="n">${p.UltimaNota != null ? E(String(p.UltimaNota)) : '—'}</td><td class="n">${p.Tentativas || (p.Status ? 1 : '—')}</td><td>${dt(p.ConcluidoEm) || '—'}</td></tr>`; };
+    const tabCursos = lista => `<table class="ds-tb"><tr><th>Curso</th><th>Situação</th><th class="n">Nota</th><th class="n">Tentativas</th><th>Concluído em</th></tr>${lista.map(linhaCurso).join('')}</table>`;
+    const outros = pub.filter(cu => !obrig.includes(cu) && prog[cu.id]);
+    const trilhas = sec('Trilhas obrigatórias da Jornada', `<div class="ds-linha">Prazo: ${tag(sitTrilhas(c))}</div>` + (obrig.length ? tabCursos(obrig) : '<p class="ds-vazio">Nenhuma trilha obrigatória para o público desta pessoa.</p>'))
+      + (outros.length ? sec('Outros cursos que ela começou (Cabana School e opcionais)', tabCursos(outros)) : '');
+
+    // checklist
+    let check = '';
+    if (!ijLider(c) && ijLoja(c)) {
+      const itens = ijChecklist[cpf] || {};
+      const NB = { antes: 'Antes de chegar', dia1: '1º dia', semana: 'Primeira semana', d30: '15 dias', d45: '45 dias', d90: '90 dias' };
+      check = sec('Checklist de integração (gestor)', `<div class="ds-linha">Situação: ${tag(sitChecklist(c))}</div><div class="ds-blocos">` +
+        IJ_BLOCOS.map(b => { const n = b.itens.filter(i => itens[i] && itens[i].feito).length; return `<div class="ds-bloco ${n === b.itens.length ? 'ok' : ''}"><small>${NB[b.id] || b.id} · até o dia ${b.prazo}</small><b>${n} de ${b.itens.length}</b></div>`; }).join('') + '</div>');
+    }
+
+    // feedbacks
+    const fb = [15, 45, 90].map(m => {
+      const g = (m === 90 ? checkins90Cache : m === 45 ? checkins45Cache : checkins30Cache).find(x => x.cpf === cpf);
+      const r = primeiroMesCache.find(x => x.cpf === cpf && x._marco === m);
+      const NOMEC = { 15: 'Seus primeiros 15 dias', 45: 'Seus 45 dias', 90: 'Seus 90 dias' };
+      const ladoG = `<div class="ds-fb"><h5>Gestor ${tag(sitFeedback(c, 'g', m))}</h5>` + (g ? kv([
+          ['Conversa em', g.DataConversa ? E(String(g.DataConversa).split('-').reverse().join('/')) : dt(g.RegistradoEm)],
+          ['Integração', E(A_FAROL_ROT[g.Integracao] || '—')], ['Aprendizado', E(A_FAROL_ROT[g.Treinamento] || '—')], ['Comportamento', E(A_FAROL_ROT[g.Comportamento] || '—')],
+          ['Potencial', E(A_POT_ROT[g.Potencial] || '—')], ['Registrado por', E(g.RegistradoPorNome || '—')]
+        ]) + [g.ComentarioIntegracao, g.ComentarioAprendizado, g.ComentarioComportamento, g.PotencialJustificativa].filter(Boolean).map(t => `<p class="ds-txt">${E(t)}</p>`).join('')
+          + (g.ResumoFeedback ? `<p class="ds-txt"><b>Resumo:</b> ${E(g.ResumoFeedback)}</p>` : '') + (g.ProximosPassos ? `<p class="ds-txt"><b>Combinados:</b> ${E(g.ProximosPassos)}</p>` : '') : '') + '</div>';
+      const ladoC = `<div class="ds-fb"><h5>${NOMEC[m]} (pessoa) ${tag(sitFeedback(c, 'c', m))}</h5>` + (r ? kv([
+          ['Respondeu em', dt(r.RespondidoEm)], ['Chegada no time', E(PM_ROT[r.Chegada] || '—')], ['Segurança no trabalho', E(PM_ROT[r.Seguranca] || '—')],
+          ['Como é tratado(a)', E(PM_ROT[r.Tratamento] || '—')], ['Se vê no Cabana', E(PM_FUT[r.Futuro] || '—')]
+        ]) + (r.Comentario ? `<p class="ds-txt">“${E(r.Comentario)}”</p>` : '') : '') + '</div>';
+      return `<div class="ds-fbpar"><div class="ds-fbm">${m} dias</div>${ladoG}${ladoC}</div>`;
+    }).join('');
+    const feedbacks = sec('Feedbacks de 15, 45 e 90 dias', fb);
+    const pesquisas = sec('Pesquisas de marco', `<div class="ds-linha">45 dias: ${tag(sitPesquisa(c, 45))}</div><div class="ds-linha">90 dias: ${tag(sitPesquisa(c, 90))}</div>`);
+
+    const velho = document.getElementById('dossieOverlay'); if (velho) velho.remove();
+    const ov = document.createElement('div'); ov.id = 'dossieOverlay';
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    ov.innerHTML = `<div class="ds-caixa">
+      <div class="ds-cab"><div><div class="ds-kick">Dossiê do colaborador</div><h3>${E(c.Nome || cpf)}</h3><small>CPF ${E(typeof mascaraCpf === 'function' ? mascaraCpf(cpf) : cpf)}</small></div>
+        <div class="ds-acoes">${typeof window.explicarElegibilidade === 'function' ? `<button class="ds-btn" onclick="window.explicarElegibilidade('${cpf}')">Por que esses cursos?</button>` : ''}<button class="ds-btn" onclick="window.baixarDossie('${cpf}')">⬇ Baixar</button><button class="ds-x" onclick="document.getElementById('dossieOverlay').remove()">✕</button></div></div>
+      ${topo}${deslig}${trilhas}${check}${feedbacks}${pesquisas}
+    </div>`;
+    document.body.appendChild(ov);
+  };
+  // o mesmo dossiê em Excel (uma aba só, de cima para baixo)
+  window.baixarDossie = function(cpf){
+    const caixa = document.querySelector('#dossieOverlay .ds-caixa'); if (!caixa) return;
+    const linhas = [];
+    caixa.querySelectorAll('.ds-cab h3, .ds-kv > div, .ds-sec > h4, .ds-linha, .ds-tb tr, .ds-bloco, .ds-fbm, .ds-fb h5, .ds-txt, .ds-vazio').forEach(el => {
+      if (el.matches('.ds-kv > div')) linhas.push([el.querySelector('small').textContent, el.querySelector('b').textContent]);
+      else if (el.matches('.ds-tb tr')) linhas.push([...el.children].map(td => td.textContent));
+      else if (el.matches('.ds-bloco')) linhas.push([el.querySelector('small').textContent, el.querySelector('b').textContent]);
+      else if (el.matches('.ds-sec > h4, .ds-fbm')) { linhas.push([]); linhas.push([el.textContent]); }
+      else linhas.push([el.textContent.replace(/\s+/g, ' ').trim()]);
+    });
+    const c = colaboradoresCache.find(x => x.cpf === cpf) || {};
+    baixarXLSX(linhas, `dossie-${String(c.Nome || cpf).toLowerCase().replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}.xlsx`, 'Dossiê');
+  };
+
+  // botão "Baixar lista" das caixas "Aguardando ..." dos Relatórios
+  window.baixarListaPend = function(tipo){
+    const hoje = new Date().toISOString().slice(0, 10);
+    const loc = c => window.normLocal ? window.normLocal(c.Local, [c.Loja, c.Regional].join(' ')) : (c.Local || '');
+    const base = c => [String(c._nome || c.Nome || c.cpf).replace(/ \(\d+ dias\)$/, ''), c.cpf, c.Cargo || '', c.Loja || '', loc(c), c.Regional || '', c.Gestor || '', sitData(c.Admissao), ijDias(c)];
+    const cabBase = ['Colaborador', 'CPF', 'Cargo', 'Loja', 'Local', 'Regional', 'Gestor', 'Admissão', 'Dias de casa'];
+    if (tipo === 'parecer') {
+      const lista = (typeof ultimoDesligamentosCache !== 'undefined' && ultimoDesligamentosCache && ultimoDesligamentosCache.pendentes) || [];
+      const linhas = lista.map(c => { const saiu = ijData(c.InativadoEm), dd = saiu ? Math.floor((Date.now() - saiu) / IJ_DIA) : null;
+        const col = colaboradoresCache.find(x => x.cpf === c.cpf) || c;
+        return [...base(col), saiu ? saiu.toLocaleDateString('pt-BR') : '', dd === null ? '' : dd, dd === null ? 'Aguardando parecer' : 'Aguardando parecer há ' + dd + ' dia' + (dd === 1 ? '' : 's')]; });
+      return baixarXLSX([[...cabBase, 'Saiu em', 'Dias desde a saída', 'Situação'], ...(linhas.length ? linhas : [['Ninguém aguardando parecer.']])], `aguardando-parecer-${hoje}.xlsx`, 'Aguardando parecer');
+    }
+    if (tipo === 'gestor') {
+      const lista = (typeof ultimoCheckin30Cache !== 'undefined' && ultimoCheckin30Cache && ultimoCheckin30Cache.pendentes) || [];
+      const linhas = lista.map(c => { const col = colaboradoresCache.find(x => x.cpf === c.cpf) || c; return [...base(col), 'Feedback de ' + c._marco + ' dias', sitFeedback(col, 'g', c._marco)]; });
+      return baixarXLSX([[...cabBase, 'Feedback', 'Situação'], ...(linhas.length ? linhas : [['Ninguém aguardando feedback.']])], `aguardando-feedback-gestor-${hoje}.xlsx`, 'Aguardando feedback');
+    }
+    if (tipo === 'pessoa') {
+      const lista = (typeof ultimoPrimeiroMes !== 'undefined' && ultimoPrimeiroMes && ultimoPrimeiroMes.pendentes) || [];
+      const NOME = { 15: 'Seus primeiros 15 dias', 45: 'Seus 45 dias', 90: 'Seus 90 dias' };
+      const linhas = lista.map(c => [...base(c), NOME[c._marco] || '', c._marco ? sitFeedback(c, 'c', c._marco) : '']);
+      return baixarXLSX([[...cabBase, 'Feedback da pessoa', 'Situação'], ...(linhas.length ? linhas : [['Ninguém aguardando resposta.']])], `aguardando-resposta-da-pessoa-${hoje}.xlsx`, 'Aguardando a pessoa');
+    }
+  };
+
   function ijLoja(c){ return (c.Local || 'Loja') === 'Loja'; }
   function ijPct(n, d){ return d ? Math.round(n / d * 1000) / 10 : null; }
   function ijFmtPct(v){ return v === null || v === undefined ? '—' : String(v).replace('.', ',') + '%'; }
@@ -6218,7 +6562,8 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
 
   function iniciarIndicadores(){
     if (ijIniciado) return; ijIniciado = true;
-    onSnapshot(doc(db, 'configuracoes', 'jornada'), snap => { if (snap.exists() && snap.data().Inicio) ijInicio = snap.data().Inicio; const inp = document.getElementById('inicioJornadaInput'); if (inp && document.activeElement !== inp) inp.value = ijInicio; renderIndicadores(); if (window.renderCheckin30Relatorio) window.renderCheckin30Relatorio(); }, () => {});
+    onSnapshot(doc(db, 'configuracoes', 'jornada'), snap => { if (snap.exists() && snap.data().Inicio) ijInicio = snap.data().Inicio; ijInicioLocais = (snap.exists() && snap.data().InicioPorLocal) || {}; const inp = document.getElementById('inicioJornadaInput'); if (inp && document.activeElement !== inp) inp.value = ijInicio;
+      [['inicioJornadaCasaInput', 'Casa Cabana'], ['inicioJornadaCozinhaInput', 'Cozinha Central']].forEach(([id, k]) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = ijInicioLocais[k] || ''; }); renderIndicadores(); if (window.renderCheckin30Relatorio) window.renderCheckin30Relatorio(); }, () => {});
     onSnapshot(collection(db, 'checklistIntegracao'), snap => {
       ijChecklist = {}; snap.docs.forEach(d => { const x = d.data(); ijChecklist[x.Cpf || d.id] = x.Itens || {}; });
       renderIndicadores();
@@ -6243,7 +6588,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const P = parseInt(document.getElementById('ijFPeriodo').value || '90', 10);
     const fR = document.getElementById('ijFRegional').value, fL = document.getElementById('ijFLocal').value, fJ = document.getElementById('ijFLoja').value;
     const agora = Date.now(), inicio = agora - P * IJ_DIA;
-    const base = colaboradoresCache.filter(c => c.Nivel !== 'Admin' && (!fR || ijChave(c.Regional) === ijChave(fR)) && (!fL || (c.Local || 'Loja') === fL) && (!fJ || ijChave(c.Loja) === ijChave(fJ)));
+    const base = colaboradoresCache.filter(c => c.Nivel !== 'Admin' && ijLancado(c) && (!fR || ijChave(c.Regional) === ijChave(fR)) && (!fL || (c.Local || 'Loja') === fL) && (!fJ || ijChave(c.Loja) === ijChave(fJ)));
     const LJ = c => ijNomeLoja(c.Loja);   // nome de loja padronizado para agrupar e mostrar
     // trilhas da Jornada: obrigatórios publicados que não são só do Cabana School
     const obrig = cursosCache.filter(cu => cu.Obrigatorio === true && (cu.Status || 'publicado') === 'publicado' && cu.OndeAparece !== 'school');
@@ -6293,7 +6638,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       const d = ijDias(c), dp = ijDiasPrazo(c), tr = trilhas(c), ck = (ijLider(c) || !ijLoja(c)) ? null : checklist(c, tr);   // checklist só para loja
       const reg = c30[c.cpf] || null;
       // feedbacks dos dias 15 e 45 (todos os locais): só entram depois do prazo (dia + 10) e se a pessoa não tinha passado do dia no início da Jornada
-      const iniOk = Date.now() > (new Date(ijInicio + 'T00:00:00').getTime() || 0);
+      const iniOk = Date.now() > ijInicioMs(c);
       const VENCE = { 15: 25, 45: 55, 90: 90 }, LIB = { 15: 15, 45: 45, 90: 80 };
       const pts = [15, 45, 90].map(m => (iniOk && d > VENCE[m] && ijAntesInicio(c) <= LIB[m]) ? { m, feito: !!(m === 90 ? c90 : m === 45 ? c45 : c30)[c.cpf], atraso: d - VENCE[m] } : null).filter(Boolean);
       const p30 = pts.length ? (pts.some(x => !x.feito) ? 'pendente' : 'feito') : null;
@@ -6317,7 +6662,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const ckNoPrazo = ckBase.filter(l => !l.ck.emAtraso).length;
     // feedback de 90 dias: vence no dia 90, então conta para quem já passou dele (até o dia 130)
     const iniOk90 = Date.now() > (new Date(ijInicio + 'T00:00:00').getTime() || 0);
-    const pos90 = ativos.filter(c => { const d = ijDias(c); return iniOk90 && d !== null && d > 90 && d <= 130 && ijAntesInicio(c) <= 80; })
+    const pos90 = ativos.filter(c => { const d = ijDias(c); return iniOk90 && Date.now() > ijInicioMs(c) && d !== null && d > 90 && d <= 200 && ijAntesInicio(c) <= 80; })
       .map(c => ({ c, pt: { m: 90, feito: !!c90[c.cpf], atraso: ijDias(c) - 90 } }));
     const p30Base = linhas.flatMap(l => l.pts).concat(pos90.map(x => x.pt));   // cada ponto vencido conta uma vez
     const p30Feitos = p30Base.filter(x => x.feito).length;
@@ -6431,10 +6776,10 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     tipos.push(linhaTipo('Trilhas da Jornada (até o 7º dia)', 'Colaborador', linhas.filter(l => l.trSt).map(l => ({ c: l.c, st: l.tr.ok ? 'feito' : l.trSt === 'atrasada' ? 'atrasado' : 'prazo', obs: l.trSt === 'atrasada' ? 'trilha atrasada' : 'no prazo' }))));
     tipos.push(linhaTipo('Checklist de integração (só loja)', 'Gerente', linhas.filter(l => l.ck && l.ckSt !== 'na').map(l => ({ c: l.c, st: l.ckSt === 'atrasado' ? 'atrasado' : l.ckSt === 'em_dia' ? 'feito' : 'prazo', obs: l.ckSt === 'atrasado' ? 'etapa vencida sem marcar' : 'etapas ainda no prazo' }))));
     const LIBG = { 15: 15, 45: 45, 90: 80 }, VENG = { 15: 25, 45: 55, 90: 90 }, regG = { 15: c30, 45: c45, 90: c90 };
-    [15, 45, 90].forEach(m => tipos.push(linhaTipo(`Feedback de ${m} dias`, 'Gerente', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= LIBG[m] && d <= (m === 90 ? 120 : 90) && ijAntesInicio(c) <= LIBG[m]; })
+    [15, 45, 90].forEach(m => tipos.push(linhaTipo(`Feedback de ${m} dias`, 'Gerente', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= LIBG[m] && d <= (m === 90 ? 200 : 90) && ijAntesInicio(c) <= LIBG[m]; })
       .map(c => { const d = ijDias(c), f = !!regG[m][c.cpf]; return { c, st: f ? 'feito' : d > VENG[m] ? 'atrasado' : 'prazo', obs: f ? '' : d > VENG[m] ? `venceu no dia ${VENG[m]}` : `vence no dia ${VENG[m]}` }; }))));
-    const JANC = { 15: [15, 44], 45: [45, 74], 90: [80, 100] }, CAMPOC = { 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }, NOMEC = { 15: '"Seus primeiros 15 dias"', 45: '"Seus 45 dias"', 90: '"Seus 90 dias"' };
-    [15, 45, 90].forEach(m => tipos.push(linhaTipo(`${NOMEC[m]} (colaborador)`, 'Colaborador', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= JANC[m][0] && d <= JANC[m][1] + 30 && ijAntesInicio(c) <= JANC[m][1]; })
+    const JANC = { 15: [15, 44], 45: [45, 74], 90: [80, 200] }, CAMPOC = { 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }, NOMEC = { 15: '"Seus primeiros 15 dias"', 45: '"Seus 45 dias"', 90: '"Seus 90 dias"' };
+    [15, 45, 90].forEach(m => tipos.push(linhaTipo(`${NOMEC[m]} (colaborador)`, 'Colaborador', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= JANC[m][0] && d <= JANC[m][1] + 30 && ijAntesInicio(c) <= JANC[m][0]; })
       .map(c => { const d = ijDias(c), f = !!c[CAMPOC[m]]; return { c, st: f ? 'feito' : d > JANC[m][1] ? 'atrasado' : 'prazo', obs: f ? '' : d > JANC[m][1] ? 'janela encerrada sem resposta' : `aberto até o dia ${JANC[m][1]}` }; }), 'Não responderam')));
     const l20 = new Set((typeof lojasPesquisa20 !== 'undefined' ? lojasPesquisa20 : []).map(ijChave));
     const JANP = { 20: [20, 44], 45: [45, 89], 90: [90, 134] };
@@ -6578,7 +6923,8 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   window.ijLista = function(tipo, i){
     const R = ijUltimo; if (!R) return;
     let titulo = '', linhas = [];
-    const lin = (c, extra) => [ijNomeCurto(c.Nome), ijNomeLoja(c.Loja) || c.Local || '', c.Cargo || '', extra];
+    const lin = (c, extra) => Object.assign([ijNomeCurto(c.Nome), ijNomeLoja(c.Loja) || c.Local || '', c.Cargo || '', extra], { cpf: c.cpf });
+    const trD = l => l && l.cpf ? `<tr class="ds-row" title="Ver o dossiê" onclick="window.abrirDossie('${l.cpf}')" style="cursor:pointer">` : '<tr>';
     if (tipo === 'gestor') { const g = R.listaGes[i]; titulo = 'Pendências de ' + ijNomeCurto(g.nome); linhas = g.pessoas.map(([c, t]) => lin(c, t)); }
     if (tipo === 'pareceres') { titulo = 'Desligamentos sem parecer'; linhas = R.parecerPend.map(c => lin(c, 'Gestor: ' + ijNomeCurto(c.Gestor || ''))); }
     if (tipo === 'semavanco') { titulo = 'Sem avanço na fase 1 há mais de 14 dias'; linhas = R.semAvanco.map(c => lin(c, ijDias(c) + ' dias de casa')); }
@@ -6586,9 +6932,9 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       const T = R.tipos[i], m = document.getElementById('ijModal');
       const cab = ['Nome', 'Loja', 'Cargo', 'Dias de casa', 'Situação'];
       const linhasT = T.pend.slice().sort((a, b) => (b.st === 'atrasado') - (a.st === 'atrasado') || (ijDias(b.c) || 0) - (ijDias(a.c) || 0))
-        .map(x => [ijNomeCurto(x.c.Nome), ijNomeLoja(x.c.Loja) || x.c.Local || '', x.c.Cargo || '', String(ijDias(x.c)), (x.st === 'atrasado' ? (T.rotAtraso === 'Atrasados' ? 'Atrasado: ' : '') : 'No prazo: ') + x.obs]);
+        .map(x => Object.assign([ijNomeCurto(x.c.Nome), ijNomeLoja(x.c.Loja) || x.c.Local || '', x.c.Cargo || '', String(ijDias(x.c)), (x.st === 'atrasado' ? (T.rotAtraso === 'Atrasados' ? 'Atrasado: ' : '') : 'No prazo: ') + x.obs], { cpf: x.c.cpf }));
       document.getElementById('ijModalTitulo').textContent = T.tipo + ' · pendentes';
-      document.getElementById('ijModalCorpo').innerHTML = linhasT.length ? `<table class="ij-tb"><tr>${cab.map(h => `<th>${h}</th>`).join('')}</tr>${linhasT.map(l => `<tr>${l.map((x, k) => `<td${k === 4 && !/^No prazo/.test(x) ? ` style="color:${IJ_COR.aci};font-weight:600"` : ''}>${ijEsc(x)}</td>`).join('')}</tr>`).join('')}</table>` : ijVazio('Ninguém pendente neste item.');
+      document.getElementById('ijModalCorpo').innerHTML = linhasT.length ? `<table class="ij-tb"><tr>${cab.map(h => `<th>${h}</th>`).join('')}</tr>${linhasT.map(l => `${trD(l)}${l.map((x, k) => `<td${k === 4 && !/^No prazo/.test(x) ? ` style="color:${IJ_COR.aci};font-weight:600"` : ''}>${ijEsc(x)}</td>`).join('')}</tr>`).join('')}</table>` : ijVazio('Ninguém pendente neste item.');
       window.__ijListaAtual = { titulo: T.tipo, linhas: linhasT, cab };
       m.style.display = 'flex'; return;
     }
@@ -6599,24 +6945,26 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       titulo = D.loja;
       const cab = ['Nome', 'Cargo', 'Dias de casa', 'Trilhas', 'Checklist', 'Feedbacks'];
       linhas = D.pessoas.sort((a, b) => (b.trSt === 'atrasada') - (a.trSt === 'atrasada') || b.d - a.d)
-        .map(l => [ijNomeCurto(l.c.Nome), l.c.Cargo || '', String(l.d), TRT[l.trSt] || '—', CKT[l.ckSt] || '—', l.p30 === 'feito' ? 'Registrados' : l.p30 === 'pendente' ? 'Feedback de ' + (l.p30Marcos.length > 1 ? l.p30Marcos.slice(0, -1).join(', ') + ' e ' + l.p30Marcos[l.p30Marcos.length - 1] : l.p30Marcos[0]) + ' dias atrasado há ' + l.p30Atraso + ' dias' : '—']);
+        .map(l => Object.assign([ijNomeCurto(l.c.Nome), l.c.Cargo || '', String(l.d), TRT[l.trSt] || '—', CKT[l.ckSt] || '—', l.p30 === 'feito' ? 'Registrados' : l.p30 === 'pendente' ? 'Feedback de ' + (l.p30Marcos.length > 1 ? l.p30Marcos.slice(0, -1).join(', ') + ' e ' + l.p30Marcos[l.p30Marcos.length - 1] : l.p30Marcos[0]) + ' dias atrasado há ' + l.p30Atraso + ' dias' : '—'], { cpf: l.c.cpf }));
       const m = document.getElementById('ijModal');
       document.getElementById('ijModalTitulo').textContent = titulo;
-      document.getElementById('ijModalCorpo').innerHTML = linhas.length ? `<table class="ij-tb"><tr>${cab.map(h => `<th>${h}</th>`).join('')}</tr>${linhas.map(l => `<tr>${l.map((x, k) => `<td${/Atrasad/.test(x) ? ` style="color:${IJ_COR.aci};font-weight:600"` : ''}>${ijEsc(x)}</td>`).join('')}</tr>`).join('')}</table>` : ijVazio('Ninguém em integração nesta loja.');
+      document.getElementById('ijModalCorpo').innerHTML = linhas.length ? `<table class="ij-tb"><tr>${cab.map(h => `<th>${h}</th>`).join('')}</tr>${linhas.map(l => `${trD(l)}${l.map((x, k) => `<td${/Atrasad/.test(x) ? ` style="color:${IJ_COR.aci};font-weight:600"` : ''}>${ijEsc(x)}</td>`).join('')}</tr>`).join('')}</table>` : ijVazio('Ninguém em integração nesta loja.');
       window.__ijListaAtual = { titulo, linhas, cab };
       m.style.display = 'flex'; return;
     }
     if (tipo === 'alerta') { titulo = 'Colaboradores com alerta'; linhas = R.comAlerta.map(c => lin(c, ijDias(c) + ' dias de casa')); }
     const m = document.getElementById('ijModal');
     document.getElementById('ijModalTitulo').textContent = titulo;
-    document.getElementById('ijModalCorpo').innerHTML = linhas.length ? `<table class="ij-tb"><tr><th>Nome</th><th>Loja</th><th>Cargo</th><th>Detalhe</th></tr>${linhas.map(l => `<tr>${l.map(x => `<td>${ijEsc(x)}</td>`).join('')}</tr>`).join('')}</table>` : ijVazio('Ninguém nesta lista.');
+    document.getElementById('ijModalCorpo').innerHTML = linhas.length ? `<table class="ij-tb"><tr><th>Nome</th><th>Loja</th><th>Cargo</th><th>Detalhe</th></tr>${linhas.map(l => `${trD(l)}${l.map(x => `<td>${ijEsc(x)}</td>`).join('')}</tr>`).join('')}</table>` : ijVazio('Ninguém nesta lista.');
     window.__ijListaAtual = { titulo, linhas };
     m.style.display = 'flex';
   };
   window.salvarInicioJornada = async function(){
     const v = document.getElementById('inicioJornadaInput').value, res = document.getElementById('inicioJornadaResultado');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { res.textContent = 'Escolha uma data.'; return; }
-    try { await setDoc(doc(db, 'configuracoes', 'jornada'), { Inicio: v }, { merge: true }); ijInicio = v; res.textContent = '✅ Salvo.'; res.style.color = '#17762A'; }
+    const vc = document.getElementById('inicioJornadaCasaInput').value || '', vz = document.getElementById('inicioJornadaCozinhaInput').value || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { res.textContent = 'Escolha a data das lojas.'; return; }
+    const locais = { 'Casa Cabana': vc, 'Cozinha Central': vz };
+    try { await setDoc(doc(db, 'configuracoes', 'jornada'), { Inicio: v, InicioPorLocal: locais }, { merge: true }); ijInicio = v; ijInicioLocais = locais; res.textContent = '✅ Salvo.'; res.style.color = '#17762A'; renderIndicadores(); }
     catch (e) { console.error(e); res.textContent = 'Não consegui salvar.'; res.style.color = '#B4462B'; }
   };
   setTimeout(() => { try { iniciarIndicadores(); } catch (e) {} }, 2500);   // carrega a data e o checklist logo que o painel abre
@@ -6625,9 +6973,10 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   window.ijExportar = function(){
     const R = ijUltimo; if (!R) return;
     baixarXLSXMultiAba([
+      { nome: 'Situação por pessoa', linhas: window.situacaoPorPessoa() },
       { nome: 'Lojas', linhas: [['Loja', 'Regional', 'Índice de conformidade', 'Trilhas concluídas', 'Checklist no prazo', 'Trilhas até o 7º dia', 'Feedbacks', 'Parecer em dia'], ...R.listaLojas.map(L => [L.loja, L.regional, L.indice + '%', ...['cc', 'ck', 't7', 'p30', 'par'].map(k => L.det[k] === null || L.det[k] === undefined ? '' : L.det[k] + '%')])] },
       { nome: 'Pendências por tipo', linhas: [['Tipo', 'Quem faz', 'Elegíveis', 'Realizaram', 'Pendentes no prazo', 'Atrasados / sem resposta'], ...R.tipos.map(t => [t.tipo, t.quem, t.eleg, t.feito, t.prazo, t.atrasado])] },
-      { nome: 'Detalhe por loja', linhas: [['Loja', 'Regional', 'Situação', 'Em integração', 'Trilhas concluídas no prazo', 'Trilhas concluídas fora do prazo', 'Trilhas a fazer no prazo', 'Trilhas atrasadas', 'Checklists em dia', 'Checklists atrasados', 'Pontos de 30 dias registrados', 'Feedbacks atrasados', 'Pareceres pendentes', 'Índice'],
+      { nome: 'Detalhe por loja', linhas: [['Loja', 'Regional', 'Situação', 'Em integração', 'Trilhas concluídas no prazo', 'Trilhas concluídas fora do prazo', 'Trilhas a fazer no prazo', 'Trilhas atrasadas', 'Checklists em dia', 'Checklists atrasados', 'Feedbacks registrados', 'Feedbacks atrasados', 'Pareceres pendentes', 'Índice'],
         ...R.detalheLojas.map(D => [D.loja, D.regional, D.status === 'fora' ? 'Fora do prazo' : D.status === 'em_dia' ? 'Em dia' : 'Dentro do prazo', D.pessoas.length, D.tr.ok_prazo, D.tr.ok_fora, D.tr.andamento, D.tr.atrasada, D.ck.em_dia, D.ck.atrasado, D.p30.feito, D.p30.pendente, D.par, D.indice === null ? '' : D.indice + '%'])] },
       { nome: 'Pessoas', linhas: [['Nome', 'Loja', 'Cargo', 'Dias de casa', 'Trilhas', 'Checklist', 'Feedbacks'], ...R.linhas.map(l => [ijNomeCurto(l.c.Nome), l.c.Loja || l.c.Local || '', l.c.Cargo || '', l.d,
         { ok_prazo: 'Concluídas no prazo', ok_fora: 'Concluídas fora do prazo', andamento: 'No prazo, a fazer', atrasada: 'Atrasadas' }[l.trSt] || '', { em_dia: 'Em dia', atrasado: 'Atrasado', andamento: 'Começando', na: 'Não se aplica' }[l.ckSt] || '', l.p30 === 'feito' ? 'Registrado' : l.p30 === 'pendente' ? 'Atrasado' : ''])] },
@@ -6645,7 +6994,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   const PM_FUT_COR = { sim: '#4F9C40', talvez: '#D89840', nao: '#B4462B' };
   function iniciarPrimeiroMes(){
     let c15 = [], c45 = [], c90 = [];
-    const juntar = () => { primeiroMesCache = [...c15, ...c45, ...c90]; renderPrimeiroMes(); };
+    const juntar = () => { primeiroMesCache = [...c15, ...c45, ...c90]; renderPrimeiroMes(); if (window.renderDesligamentos) try { window.renderDesligamentos(); } catch (e) {} };
     onSnapshot(collection(db, 'checkins90Colab'), (snapshot) => { c90 = snapshot.docs.map(d => ({ cpf: d.id, ...d.data(), _marco: 90 })); juntar(); },
       (err) => console.error('Erro ao carregar a visão do colaborador (90 dias):', err));
     onSnapshot(collection(db, 'checkins30Colab'), (snapshot) => { c15 = snapshot.docs.map(d => ({ cpf: d.id, ...d.data(), _marco: 15 })); juntar(); },
@@ -6687,12 +7036,15 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const pendentes = [];
     colaboradoresCache.forEach(c => {
       if (c.Status === 'inativo' || !c.Admissao || !c.Admissao.toDate || c.Nivel === 'Admin') return;
+      if (window.ijLancado && !window.ijLancado(c)) return;   // local ainda sem Jornada
       const d = Math.floor((agora - c.Admissao.toDate()) / 86400000);
-      if (d >= 15 && d <= 44 && !feitosM[15].has(c.cpf)) pendentes.push({ ...c, Nome: (c.Nome || c.cpf) + ' (15 dias)' });
-      if (d >= 45 && d <= 74 && !feitosM[45].has(c.cpf)) pendentes.push({ ...c, Nome: (c.Nome || c.cpf) + ' (45 dias)' });
-      if (d >= 80 && d <= 100 && !feitosM[90].has(c.cpf)) pendentes.push({ ...c, Nome: (c.Nome || c.cpf) + ' (90 dias)' });
+      const antes = window.ijAntesInicioDe ? window.ijAntesInicioDe(c) : 0;
+      [[15, 15, 44], [45, 45, 74], [90, 80, 200]].forEach(([m, ini, fim]) => {
+        if (d >= ini && d <= fim && antes <= ini && !feitosM[m].has(c.cpf) && !c[{ 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }[m]])
+          pendentes.push({ ...c, _nome: c.Nome || c.cpf, _marco: m, Nome: (c.Nome || c.cpf) + ' (' + m + ' dias)' });
+      });
     });
-    document.getElementById('pmPendentes').innerHTML = renderListaCard(pendentes.map(c => linhaSimples(c.Nome || c.cpf, [c.Loja, c.Local || 'Loja'].filter(Boolean).join(' · '))), 'Ninguém aguardando agora.', 12);
+    document.getElementById('pmPendentes').innerHTML = renderListaCard(pendentes.map(c => linhaSimples(window.dossieLink(c.cpf, aEsc(c.Nome || c.cpf)), [c.Loja, c.Local || 'Loja'].filter(Boolean).join(' · '))), 'Ninguém aguardando agora.', 12);
     document.getElementById('pmPendCnt').textContent = pendentes.length;
     const comAl = lista.filter(r => r._alertas.length).length, comDiv = lista.filter(r => r._div).length;
     document.getElementById('pmKpis').innerHTML =
@@ -6720,7 +7072,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
         ${r._alertas.length ? `<p style="color:#B4462B; font-weight:700;">Alertas: ${aEsc(r._alertas.join(' · '))}</p>` : ''}</div>${gest}`;
     };
     corpo.innerHTML = lista.length ? lista.map((r, k) => `<tr class="pm-linha" role="button" tabindex="0" aria-expanded="false" onclick="window.pmAlternarDet(${k}, this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.pmAlternarDet(${k}, this)}" style="cursor:pointer;${r._div ? ' background:#FBEDE8;' : ''}">
-        <td><span class="pm-seta">▸</span> <b>${aEsc(r.Nome)}</b> <span class="cnt-pill">${r._marco} dias</span><br><small class="muted">${aEsc(r.Cargo || (r._col || {}).Cargo || '')}</small>${r._div ? '<br><small style="color:#B4462B; font-weight:700;">gerente e pessoa discordam</small>' : ''}${r.Comentario ? `<div class="muted pm-prev">“${aEsc(String(r.Comentario))}”</div>` : ''}</td>
+        <td><span class="pm-seta">▸</span> <b>${window.dossieLink(r.cpf, aEsc(r.Nome))}</b> <span class="cnt-pill">${r._marco} dias</span><br><small class="muted">${aEsc(r.Cargo || (r._col || {}).Cargo || '')}</small>${r._div ? '<br><small style="color:#B4462B; font-weight:700;">gerente e pessoa discordam</small>' : ''}${r.Comentario ? `<div class="muted pm-prev">“${aEsc(String(r.Comentario))}”</div>` : ''}</td>
         <td>${aEsc([r.Loja, r.Local].filter((v, i, a) => v && a.indexOf(v) === i).join(' · '))}</td><td>${r._em ? r._em.toLocaleDateString('pt-BR') : '—'}</td>
         <td>${cel(r.Chegada)}</td><td>${cel(r.Seguranca)}</td><td>${cel(r.Tratamento)}</td>
         <td><span class="farol-cel"><i class="fdot" style="background:${PM_FUT_COR[r.Futuro] || '#CFC8B8'}"></i>${PM_FUT[r.Futuro] || '—'}</span></td>
@@ -6740,7 +7092,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     ultimoPrimeiroMes.lista.forEach(r => linhas.push([r.Nome, r.cpf, r.Loja, r.Local, r._em ? r._em.toLocaleDateString('pt-BR') : '', PM_ROT[r.Chegada] || '', PM_ROT[r.Seguranca] || '', PM_ROT[r.Tratamento] || '', PM_FUT[r.Futuro] || '', r.Comentario || '',
       r._g ? (A_FAROL_ROT[r._g.Integracao] || '') : '', r._g ? (A_FAROL_ROT[r._g.Treinamento] || '') : '', r._g ? (A_FAROL_ROT[r._g.Comportamento] || '') : '', r._g ? (A_POT_ROT[r._g.Potencial] || '') : '', r._div ? 'Sim' : 'Não']));
     const pend = [['Colaborador', 'Loja', 'Local'], ...ultimoPrimeiroMes.pendentes.map(c => [c.Nome || c.cpf, c.Loja || '', c.Local || 'Loja'])];
-    baixarXLSXMultiAba([{ nome: 'Primeiros 15 dias', linhas }, { nome: 'Aguardando', linhas: pend }], `primeiro-mes-colaborador-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    baixarXLSXMultiAba([{ nome: 'Situação por pessoa', linhas: window.situacaoPorPessoa() }, { nome: 'Respostas', linhas }], `feedbacks-colaborador-${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   /* ================== PONTO DE CHECAGEM · 30 DIAS ================== */
@@ -6790,12 +7142,15 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const pendentes = [];
     colaboradoresCache.forEach(c => {
       if (c.Status === 'inativo' || c.Nivel === 'Admin' || !c.Admissao || !c.Admissao.toDate) return;
-      const adm = c.Admissao.toDate(), dias = Math.floor((agora - adm) / 86400000), antes = Math.max(0, Math.floor((iniJ - adm) / 86400000));
-      [15, 45, 90].forEach(m => { if (dias >= LIBM[m] && dias <= 90 && antes <= LIBM[m] && !feitosM[m].has(c.cpf)) pendentes.push({ ...c, _marco: m, diasAtraso: dias - VENM[m] }); });
+      if (window.ijLancado && !window.ijLancado(c)) return;   // local ainda sem Jornada
+      const iniC = window.ijInicioMsDe ? window.ijInicioMsDe(c) : iniJ.getTime();
+      const adm = c.Admissao.toDate(), dias = Math.floor((agora - adm) / 86400000), antes = Math.max(0, Math.floor((iniC - adm) / 86400000));
+      const FIMM = { 15: 90, 45: 90, 90: 200 };
+      [15, 45, 90].forEach(m => { if (dias >= LIBM[m] && dias <= FIMM[m] && antes <= LIBM[m] && !feitosM[m].has(c.cpf)) pendentes.push({ ...c, _marco: m, diasAtraso: dias - VENM[m] }); });
     });
     pendentes.sort((a, b) => b.diasAtraso - a.diasAtraso);
     document.getElementById('relCheckin30Pendentes').innerHTML = renderListaCard(
-      pendentes.map(c => linhaSimples(c.Nome || c.cpf, `${[c.Loja || c.Local, c.Regional].filter(Boolean).join(' · ')} · feedback de ${c._marco} dias · ${c.diasAtraso > 0 ? c.diasAtraso + ' dia(s) de atraso' : 'no prazo'}`)),
+      pendentes.map(c => linhaSimples(window.dossieLink(c.cpf, aEsc(c.Nome || c.cpf)), `${[c.Loja || c.Local, c.Regional].filter(Boolean).join(' · ')} · feedback de ${c._marco} dias · ${c.diasAtraso > 0 ? c.diasAtraso + ' dia(s) de atraso' : 'no prazo'}`)),
       'Nenhum feedback aguardando agora.', 12);
     document.getElementById('chkPendCnt').textContent = pendentes.length;
 
@@ -6832,7 +7187,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       + (lista.length - comPot.length > 0 ? `<small class="muted">${lista.length - comPot.length} registro(s) antigos, de antes desta pergunta, ficam de fora.</small>` : '');
     const emAlerta = lista.filter(c => c._alertas.length).slice(0, 8);
     document.getElementById('chkAlertas').innerHTML = emAlerta.length
-      ? emAlerta.map(c => linhaSimples(`${aEsc(c.Nome || c.cpf)}`, `${aEsc([c.Loja, c.Cargo].filter(Boolean).join(' · '))}<br>${aEsc(c._alertas.join(' · '))}`)).join('') + (lista.filter(c => c._alertas.length).length > 8 ? `<small class="muted">+ ${lista.filter(c => c._alertas.length).length - 8} na tabela abaixo (filtre por "Só com alerta").</small>` : '')
+      ? emAlerta.map(c => linhaSimples(window.dossieLink(c.cpf, aEsc(c.Nome || c.cpf)), `${aEsc([c.Loja, c.Cargo].filter(Boolean).join(' · '))}<br>${aEsc(c._alertas.join(' · '))}`)).join('') + (lista.filter(c => c._alertas.length).length > 8 ? `<small class="muted">+ ${lista.filter(c => c._alertas.length).length - 8} na tabela abaixo (filtre por "Só com alerta").</small>` : '')
       : `<small class="hint" style="color:var(--ink-soft); font-size:12.5px;">Ninguém com sinal de alerta nos filtros atuais.</small>`;
 
     // tabela
@@ -6843,7 +7198,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       const id = 'detc_' + c.cpf + '_' + c._marco;
       const cm = (k, rot, com) => `<div><h5>${rot} <span class="farol-cel"><i class="fdot" style="background:${A_COR[c[k]] || '#CFC8B8'}"></i>${A_FAROL_ROT[c[k]] || '—'}</span></h5><p class="${com ? '' : 'muted'}">${com ? aEsc(com) : 'Sem comentário.'}</p></div>`;
       return `<tr class="lin ${eNovo ? 'novo' : ''}" onclick="toggleDet('${id}')">
-        <td><b>${aEsc(c.Nome || c.cpf)}</b> <span class="cnt-pill" title="Feedback">${c._marco} dias</span>${eNovo ? ' <span class="pill-novo">Novo</span>' : ''}<br><small class="muted">${aEsc(c.Cargo || '—')}${c.DiasDeCasa != null ? ' · ' + c.DiasDeCasa + ' dias de casa' : ''}</small></td>
+        <td><b>${window.dossieLink(c.cpf, aEsc(c.Nome || c.cpf))}</b> <span class="cnt-pill" title="Feedback">${c._marco} dias</span>${eNovo ? ' <span class="pill-novo">Novo</span>' : ''}<br><small class="muted">${aEsc(c.Cargo || '—')}${c.DiasDeCasa != null ? ' · ' + c.DiasDeCasa + ' dias de casa' : ''}</small></td>
         <td>${aEsc(c.Loja || '—')}<br><small class="muted">${aEsc(c.Regional || '—')}</small></td>
         <td>${aData(c._conv)}</td><td>${campoFarol(c, 'Integracao')}</td><td>${campoFarol(c, 'Treinamento')}</td><td>${campoFarol(c, 'Comportamento')}</td><td>${aChipPot(c.Potencial)}</td></tr>
       <tr id="${id}" class="det" style="display:none;"><td colspan="7"><div class="det-grid">
@@ -6871,7 +7226,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       cmp.push([nome, arr.length, n('Integracao', 'verde'), n('Integracao', 'amarelo'), n('Integracao', 'vermelho'), n('Treinamento', 'verde'), n('Treinamento', 'amarelo'), n('Treinamento', 'vermelho'), n('Comportamento', 'verde'), n('Comportamento', 'amarelo'), n('Comportamento', 'vermelho'), n('Potencial', 'sim'), n('Potencial', 'sim_desenvolver'), n('Potencial', 'duvida'), n('Potencial', 'nao')]);
     });
     const pend = [['Colaborador', 'Loja', 'Regional', 'Dias de atraso'], ...(ultimoCheckin30Cache.pendentes.length ? ultimoCheckin30Cache.pendentes.map(c => [(c.Nome || c.cpf) + ' (ponto de ' + c._marco + ' dias)', c.Loja || '', c.Regional || '', Math.max(0, c.diasAtraso)]) : [['Nenhum aguardando agora.', '', '', '']])];
-    baixarXLSXMultiAba([{ nome: 'Feedbacks', linhas: reg }, { nome: 'Comparativo', linhas: cmp }, { nome: 'Aguardando', linhas: pend }], `pontos-de-checagem-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    baixarXLSXMultiAba([{ nome: 'Situação por pessoa', linhas: window.situacaoPorPessoa() }, { nome: 'Feedbacks', linhas: reg }, { nome: 'Comparativo', linhas: cmp }], `feedbacks-${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   function renderBarras(grupos){
@@ -7069,7 +7424,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
             const pendentesTexto = l.pendentes
               ? `<span title="${l.titulosPendentes.join(', ').replace(/"/g, '&quot;')}" style="cursor:help; border-bottom:1px dotted var(--ink-soft);">${l.pendentes}</span>`
               : '0';
-            return `<tr><td><a href="#" onclick="window.explicarElegibilidade('${l.cpf}'); return false;" title="Ver quais cursos valem para essa pessoa e por quê" style="color:inherit; border-bottom:1px dotted var(--ink-soft); text-decoration:none;">${l.nome}</a></td><td>${l.loja}</td><td>${l.cargo}</td><td>${l.concluidos}</td><td>${pendentesTexto}</td><td>${l.pct}%</td><td>${formatarData(l.ultimoAcesso)}</td><td>${l.diasSemAcessar === null ? '—' : l.diasSemAcessar}</td><td><span style="color:${l.corSit}; font-weight:700;">${l.situacao}</span></td></tr>`;
+            return `<tr><td>${window.dossieLink(l.cpf, l.nome)}</td><td>${l.loja}</td><td>${l.cargo}</td><td>${l.concluidos}</td><td>${pendentesTexto}</td><td>${l.pct}%</td><td>${formatarData(l.ultimoAcesso)}</td><td>${l.diasSemAcessar === null ? '—' : l.diasSemAcessar}</td><td><span style="color:${l.corSit}; font-weight:700;">${l.situacao}</span></td></tr>`;
           }).join('')
         : `<tr><td colspan="9" style="text-align:center; color:var(--ink-soft); padding:24px;">${vazioRel}</td></tr>`;
     }
@@ -7103,7 +7458,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       const velho = document.getElementById('elegOverlay'); if (velho) velho.remove();
       const ov = document.createElement('div');
       ov.id = 'elegOverlay';
-      ov.style.cssText = 'position:fixed; inset:0; z-index:200; background:rgba(30,26,20,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
+      ov.style.cssText = 'position:fixed; inset:0; z-index:1200; background:rgba(30,26,20,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
       ov.onclick = e => { if (e.target === ov) ov.remove(); };
       ov.innerHTML = `<div style="background:var(--paper, #fff); border-radius:18px; width:min(960px, 100%); max-height:88vh; overflow:auto; padding:22px 24px; box-shadow:0 20px 48px rgba(0,0,0,.25);">
         <div style="display:flex; justify-content:space-between; gap:12px; align-items:flex-start;">
@@ -7137,12 +7492,12 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
         } else if (p.Status === 'em_andamento') {
           status = 'Em andamento';
         } else if (p.Status === 'reprovado') {
-          status = 'Reprovado — pode refazer';
+          status = 'Reprovado, pode refazer';
         } else if (p.Status === 'concluido') {
           const vencido = curso.ValidadeMeses && p.ConcluidoEm && p.ConcluidoEm.toDate
             ? mesesEntre(p.ConcluidoEm.toDate(), agora) >= curso.ValidadeMeses
             : false;
-          status = vencido ? 'Vencido — reciclagem pendente' : 'Aprovado';
+          status = vencido ? 'Vencido, reciclagem pendente' : 'Aprovado';
         } else {
           status = 'Não iniciado';
         }
@@ -7154,6 +7509,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
           curso: curso.Titulo || '—',
           obrigatorio: foraDoPublico ? 'Não (fora do público do curso)' : (curso.Obrigatorio ? 'Sim' : 'Não'),
           status,
+          _curso: curso, _c: c,
           tentativas: p && p.Tentativas ? p.Tentativas : (p ? 1 : 0),
           ultimaNota: p && p.UltimaNota != null ? p.UltimaNota : '',
         });
@@ -7258,7 +7614,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     // ================= ACOMPANHAMENTO =================
     const nuncaAcessaram = ativos.filter(c => !c.Acessos || c.Acessos === 0);
     document.getElementById('relNuncaAcessaram').innerHTML = renderListaCard(
-      nuncaAcessaram.map(c => linhaSimples(c.Nome || c.cpf, c.Loja || '')),
+      nuncaAcessaram.map(c => linhaSimples(window.dossieLink(c.cpf, c.Nome || c.cpf), c.Loja || '')),
       'Todo mundo já acessou pelo menos uma vez. 🎉', 8
     );
 
@@ -7370,8 +7726,9 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       alert('Ainda não há dados pra exportar.');
       return;
     }
-    const cabecalho = ['Colaborador', 'Cargo', 'Loja', 'Regional', 'Curso', 'Obrigatório', 'Status', 'Tentativas', 'Última nota'];
-    const linhaDe = l => [l.nome, l.cargo, l.loja, l.regional, l.curso, l.obrigatorio, l.status, l.tentativas, l.ultimaNota];
+    const cabecalho = ['Colaborador', 'Cargo', 'Loja', 'Regional', 'Curso', 'Obrigatório', 'Status', 'Prazo', 'Tentativas', 'Última nota'];
+    // prazo calculado na hora de baixar, com as datas de início já carregadas
+    const linhaDe = l => [l.nome, l.cargo, l.loja, l.regional, l.curso, l.obrigatorio, l.status, window.sitPrazoCurso ? window.sitPrazoCurso(l._curso, l._c, l.status === 'Aprovado') : '', l.tentativas, l.ultimaNota];
     // uma linha por colaborador+curso (é o "certo" que a Nayuri pediu — nada de concatenar
     // vários cursos numa célula só). Status já vem calculado (Aprovado / Reprovado — pode
     // refazer / Vencido — reciclagem pendente / Em andamento / Não iniciado).
@@ -7382,6 +7739,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       { nome: 'Todos', linhas: [cabecalho, ...todos.map(linhaDe)] },
       { nome: 'Pendências', linhas: [cabecalho, ...pendentes.map(linhaDe)] },
       { nome: 'Concluídos', linhas: [cabecalho, ...concluidos.map(linhaDe)] },
+      { nome: 'Situação por pessoa', linhas: window.situacaoPorPessoa ? window.situacaoPorPessoa() : [['Abra os Indicadores uma vez e exporte de novo.']] },
     ], `relatorio-detalhado-por-curso-${new Date().toISOString().slice(0,10)}.xlsx`);
   };
 

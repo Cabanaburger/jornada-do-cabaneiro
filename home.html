@@ -3791,6 +3791,7 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
 .sch .s-gest-menu b em{ font-style:normal; background:#FF5D31; color:#000; font-size:11px; padding:1px 7px; border-radius:99px; margin-left:4px; }
 .sch .s-gest-menu span{ font-size:12px; color:#5a5a5a; }
 @media (max-width: 899px){ .sch .s-marca{ flex:1; } }
+@media (min-width: 900px) and (max-width: 1180px){ .sch .s-marca{ display:none; } }
 @media (max-width: 899px){ .sch .s-gest-menu{ position:fixed; top:64px; left:12px; right:12px; width:auto; } }
 /* treinamentos com capa */
 .sch .s-tr-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
@@ -4320,6 +4321,37 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
   </div>
 </div>
 
+<div id="modalResumoPend" style="display:none; position:fixed; inset:0; background:rgba(30,26,20,0.6); backdrop-filter:blur(3px); align-items:center; justify-content:center; z-index:93;" onclick="if(event.target===this) window.fecharResumoPend(false)">
+  <div class="rp-caixa">
+    <button class="rp-x" onclick="window.fecharResumoPend(false)" aria-label="Fechar">✕</button>
+    <div id="resumoPendCorpo"></div>
+    <div class="rp-acoes">
+      <button class="rp-btn" onclick="window.fecharResumoPend(true)">Ver minhas pendências</button>
+      <button class="rp-btn sec" onclick="window.fecharResumoPend(false)">Agora não</button>
+    </div>
+  </div>
+</div>
+<style>
+  .rp-caixa{ position:relative; background:#FAF4E9; border-radius:24px; width:min(520px,94vw); max-height:90vh; overflow-y:auto; padding:28px 28px 24px; box-shadow:0 24px 60px rgba(0,0,0,.25); color:#1D1D1F; }
+  .rp-x{ position:absolute; top:16px; right:16px; background:none; border:none; font-size:18px; cursor:pointer; color:#6E6E73; }
+  .rp-kicker{ font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#00630F; margin-bottom:6px; }
+  .rp-h{ margin:0 0 18px; font-size:28px; line-height:1.05; font-weight:800; letter-spacing:-.02em; color:#1D1D1F; }
+  .rp-h span{ font-family:'Cooper Nouveau','Fraunces',Georgia,serif; font-weight:700; color:#FF5D31; }
+  .rp-bloco{ background:#fff; border-radius:16px; padding:14px 16px 6px; margin-bottom:12px; }
+  .rp-bloco.seu{ box-shadow:inset 4px 0 0 #00630F; }
+  .rp-bloco.time{ box-shadow:inset 4px 0 0 #FF5D31; }
+  .rp-tit{ font-size:11.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#6E6E73; margin-bottom:8px; }
+  .rp-linha{ display:flex; gap:12px; align-items:center; padding:8px 0; border-top:1px solid #EFEAE0; }
+  .rp-linha:first-of-type{ border-top:none; }
+  .rp-num{ flex:none; min-width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; background:#00630F; color:#FAF4E9; }
+  .rp-bloco.time .rp-num{ background:#FF5D31; color:#000; }
+  .rp-txt b{ display:block; font-size:15px; font-weight:700; }
+  .rp-txt small{ display:block; font-size:13px; color:#6E6E73; margin-top:1px; }
+  .rp-acoes{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .rp-btn{ flex:1; min-width:180px; border:none; border-radius:999px; padding:14px 18px; font-size:15px; font-weight:700; cursor:pointer; background:#00630F; color:#FAF4E9; font-family:inherit; }
+  .rp-btn.sec{ flex:none; min-width:0; background:transparent; color:#00630F; box-shadow:inset 0 0 0 1.5px #00630F; }
+  @media (max-width: 520px){ .rp-caixa{ padding:24px 20px 18px; } .rp-h{ font-size:25px; } .rp-acoes{ flex-direction:column; } .rp-btn, .rp-btn.sec{ width:100%; flex:none; } }
+</style>
 <div id="modalPendenciasGestor" style="display:none; position:fixed; inset:0; background:rgba(30,26,20,0.6); backdrop-filter:blur(3px); align-items:center; justify-content:center; z-index:92;">
   <div style="background:var(--paper); border-radius:22px; box-shadow:var(--shadow); width:min(760px,94vw); max-height:86vh; display:flex; flex-direction:column; overflow:hidden;">
     <div style="padding:20px 24px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;">
@@ -5304,7 +5336,8 @@ function renderFasesOnboarding(){
         '<div class="fp-acoes">' + ((!m2 && primeiroPend) ? '<button class="fp-btn" onclick="abrirCurso(\'' + primeiroPend.id + '\')">' + L('Continuar','Continuar') + '</button>' : '') + '</div></div>';
       const pmOk = !!window.__pmRespondido;
       let numPesq = 2;
-      if (dias !== null && (dias <= 44 || pmOk)) {
+      const antesIni = window.__pmAntes || 0;
+      if (dias !== null && (pmOk || (dias <= 44 && antesIni <= 15))) {
         numPesq = 3;
         const libPm = dias >= 15;
         let subPm, acPm = '';
@@ -5315,7 +5348,7 @@ function renderFasesOnboarding(){
       }
       const r90c = !!(window.__pmResp && window.__pmResp[90]);
       const r45c = !!(window.__pmResp && window.__pmResp[45]);
-      if (dias !== null && (dias <= 74 || r45c)) {
+      if (dias !== null && (r45c || (dias <= 74 && antesIni <= 45))) {
         numPesq += 1;
         const lib = dias >= 45;
         let sub, ac = '';
@@ -5324,7 +5357,7 @@ function renderFasesOnboarding(){
         else { sub = L('4 perguntas rápidas', '4 preguntas rápidas'); ac = '<button class="fp-btn" onclick="window.abrirPrimeiroMes(45)">' + L('Responder', 'Responder') + '</button>'; }
         h += '<div class="fp-linha ' + (r45c ? 'ok' : '') + '">' + ico(r45c, String(numPesq - 1)) + '<div class="fp-txt">' + L('Seus 45 dias', 'Tus 45 días') + '<small>' + sub + '</small></div><div class="fp-acoes">' + ac + '</div></div>';
       }
-      if (dias !== null && dias >= 60 && (dias <= 100 || r90c)) {
+      if (dias !== null && (r90c || (dias >= 60 && dias <= 200 && antesIni <= 80))) {
         numPesq += 1;
         const lib = dias >= 80;
         let sub, ac = '';
@@ -5334,7 +5367,7 @@ function renderFasesOnboarding(){
         h += '<div class="fp-linha ' + (r90c ? 'ok' : '') + '">' + ico(r90c, String(numPesq - 1)) + '<div class="fp-txt">' + L('Seus 90 dias', 'Tus 90 días') + '<small>' + sub + '</small></div><div class="fp-acoes">' + ac + '</div></div>';
       }
       window.__numPesq = numPesq;
-      const noPeriodo = dias !== null && dias <= 134;   // fora dos primeiros meses (ou sem data de admissão), não mostra as pesquisas
+      const noPeriodo = dias !== null && dias <= 134 && window.__jornadaLancada !== false;   // fora dos primeiros meses (ou sem data de admissão), não mostra as pesquisas
       if (noPeriodo) {
         h += linhaPesq(r45, lib45, 45, E.link45, 45 - dias);
         h += linhaPesq(r90, lib90, 90, E.link90, 90 - dias);
@@ -5946,11 +5979,14 @@ function configurarGateConclusao(c){
       // Loja fica vazia pra quem não trabalha numa loja (Cozinha Central/Casa Cabana) — Local é o fallback na hora de exibir.
       // dez/2026: grava sempre (antes, a Jornada pulava). Versao 2 = quem já entrou depois do Cabana School
       // voltar; o ranking do School só lista esses, então cadastro antigo/abandonado não aparece.
-      // chave = hash do CPF (não dá para ler o CPF de volta). Assim o painel admin consegue montar o
-      // ranking de toda a base, sem esperar cada pessoa entrar. O documento antigo (pelo uid) sai do ranking.
+      // Cada pessoa grava o próprio documento (id = uid, que é o que a regra do Firebase permite) com a
+      // Chave = hash do CPF. O admin monta o ranking de quem nunca entrou usando a mesma Chave como id;
+      // quando a pessoa entra, o doc dela (uid) substitui o do admin (a tela descarta o duplicado pela Chave).
+      // Uid fica guardado no cadastro para o admin passar a atualizar direto o doc certo.
       const rankId = await window.schRankId(cpf);
-      setDoc(doc(db, 'rankingPublico', currentUid), { Versao: 0 }, { merge: true }).catch(() => {});
-      await setDoc(doc(db, 'rankingPublico', rankId), {
+      setDoc(doc(db, 'colaboradores', cpf), { Uid: currentUid }, { merge: true }).catch(() => {});
+      await setDoc(doc(db, 'rankingPublico', currentUid), {
+        Chave: rankId,
         Versao: 2,
         AtualizadoEm: serverTimestamp(),
         PontosGanhos: pontosGanhos,
@@ -6201,7 +6237,7 @@ function configurarGateConclusao(c){
   }
   // feedback do colaborador: dia 15 (do 15 ao 44) e dia 45 (do 45 ao 74)
   let pmMarco = 15;
-  const PM_JANELA = { 15: [15, 44], 45: [45, 74], 90: [80, 100] };
+  const PM_JANELA = { 15: [15, 44], 45: [45, 74], 90: [80, 200] };
   window.PM_JANELA = PM_JANELA;
   const colPm = m => m === 90 ? 'checkins90Colab' : m === 45 ? 'checkins45Colab' : 'checkins30Colab';
   const campoPm = m => m === 90 ? 'Checkin90ColabEm' : m === 45 ? 'Checkin45ColabEm' : 'Checkin30ColabEm';
@@ -6212,7 +6248,9 @@ function configurarGateConclusao(c){
       window.__pmAdm = dados && dados.Admissao && dados.Admissao.toDate ? dados.Admissao.toDate() : null;
       if (!dados || dados.Status === 'inativo' || !dados.Admissao || !dados.Admissao.toDate) return;
       const d = Math.floor((Date.now() - dados.Admissao.toDate().getTime()) / 86400000);
-      const m = [15, 45, 90].find(x => d >= PM_JANELA[x][0] && d <= PM_JANELA[x][1] && !window.__pmResp[x]);
+      const antes = window.diasAntesInicio ? window.diasAntesInicio(dados) : 0;
+      window.__pmAntes = antes; window.__jornadaLancada = window.jornadaLancada ? window.jornadaLancada(dados) : true;
+      const m = [15, 45, 90].find(x => d >= PM_JANELA[x][0] && d <= PM_JANELA[x][1] && !window.__pmResp[x] && antes <= PM_JANELA[x][0]);
       pmDados = dados; pmCpf = cpf;
       if (window.renderFasesOnboarding) try { window.renderFasesOnboarding(); } catch (e) {}
       if (!m) return;
@@ -6255,7 +6293,8 @@ function configurarGateConclusao(c){
   };
 
   async function verificarPesquisasMarco(cpf, dados){
-    if (!dados.Admissao || !dados.Admissao.toDate) return; // sem data de admissão cadastrada, não dá pra calcular
+    if (!dados.Admissao || !dados.Admissao.toDate) return;
+    if (window.jornadaLancada && !window.jornadaLancada(dados)) return;   // local ainda sem Jornada // sem data de admissão cadastrada, não dá pra calcular
     try {
       const configSnap = await getDoc(doc(db, 'configuracoes', 'pesquisas'));
       if (!configSnap.exists()) return;
@@ -7119,7 +7158,7 @@ function configurarGateConclusao(c){
   }
 
   async function iniciarPainelGestor(cpf){
-    try { const sj = await getDoc(doc(db, 'configuracoes', 'jornada')); if (sj.exists() && sj.data().Inicio) window.__inicioJornada = sj.data().Inicio; } catch (e) {}
+    try { const sj = await getDoc(doc(db, 'configuracoes', 'jornada')); if (sj.exists()) { const xj = sj.data(); if (xj.Inicio) window.__inicioJornada = xj.Inicio; window.__inicioLocais = xj.InicioPorLocal || {}; } } catch (e) {}
     try {
       const snap = await getDocs(query(collection(db, 'colaboradores'), where('CpfGestor', '==', cpf)));
       const todos = snap.docs.map(d => ({ cpf: d.id, ...d.data() }));
@@ -7133,10 +7172,14 @@ function configurarGateConclusao(c){
       }
       // Jornada do Cabaneiro (setembro/2026): popup de "foi desligado?" pra quem sumiu da base
       // (Status virou inativo e ainda não tem parecer registrado) + painel de pendências do gestor.
+      window.__adiarDesligado = true;
       await verificarDesligadosPendentes(todos.filter(c => c.Status === 'inativo' && (c.Local || 'Loja') === 'Loja' &&
         (() => { const t = c.InativadoEm && c.InativadoEm.toDate ? c.InativadoEm.toDate().getTime() : Date.now(); return t >= inicioJornadaMs(); })()));   // parecer de desligamento só pra loja
       await atualizarPainelPendenciasGestor();
+      window.__adiarDesligado = false;
+      mostrarResumoPendGestor();
     } catch (err) {
+      window.__adiarDesligado = false;
       console.error('Erro ao verificar equipe (painel do gestor):', err);
     }
   }
@@ -7206,7 +7249,7 @@ function configurarGateConclusao(c){
       }
       filaDesligadosPendentes = pendentes;
       renderDesligadosListas();
-      if (!window.__semAvisoDesligamento) mostrarProximoDesligadoPendente();
+      if (!window.__semAvisoDesligamento && !window.__adiarDesligado) mostrarProximoDesligadoPendente();
     } catch (err) {
       console.error('Erro ao verificar desligamentos pendentes:', err);
     }
@@ -7387,6 +7430,9 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     const qtdCursos = renderPendCursosGeral(window.__equipeDetalhada || []);
     const qtdSchool = renderPendSchool(window.__equipeDetalhada || []);
     const total = (qtdNovatos || 0) + (qtdCheckin || 0) + (qtdPesquisa || 0) + (qtdCursos || 0) + (qtdChecklist || 0) + (qtdSchool || 0);
+    let qtdAvise = 0; try { qtdAvise = (window.MINHA_EQUIPE || []).filter(c => colabPendencias(c, false).length).length; } catch (e) {}
+    window.__pendResumo = { parecer: filaDesligadosPendentes.length, checklist: qtdChecklist || 0, feedback: qtdCheckin || 0,
+      trilhas: Math.max(qtdNovatos || 0, qtdCursos || 0), avise: qtdAvise, pesquisa: qtdPesquisa || 0, school: qtdSchool || 0 };
     const status = document.getElementById('atalhoPendenciasStatus');
     if (status) status.textContent = total > 0 ? `${total} pendência${total === 1 ? '' : 's'}` : 'Tudo em dia';
     try { atualizarBadgeAtalhoEquipe(window.__equipeDetalhada || []); } catch (e) {}
@@ -7419,13 +7465,52 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     openModal('modalPendenciasGestor');
   };
 
+  // ao entrar na Jornada: janela com o resumo do que é do gestor e do que é do time (toda vez que entra, enquanto houver pendência)
+  function mostrarResumoPendGestor(){
+    const r = window.__pendResumo;
+    if (r && window.__schoolVisivel) { try { r.school = (window.__equipeDetalhada || []).filter(l => (l.schoolPendentes || []).length).length; } catch (e) {} }
+    const depois = () => { if (filaDesligadosPendentes.length && !window.__semAvisoDesligamento) mostrarProximoDesligadoPendente(); };
+    if (!r || window.__resumoPendMostrado) return depois();
+    const meus = [
+      r.parecer && [r.parecer, r.parecer === 1 ? 'parecer de desligamento' : 'pareceres de desligamento', 'Alguém saiu do time e falta o seu parecer.'],
+      r.feedback && [r.feedback, r.feedback === 1 ? 'feedback para registrar' : 'feedbacks para registrar', 'Conversa de 15, 45 ou 90 dias com a pessoa.'],
+      r.checklist && [r.checklist, r.checklist === 1 ? 'checklist de integração' : 'checklists de integração', 'Passos da chegada para marcar.'],
+    ].filter(Boolean);
+    const time = [
+      r.trilhas && [r.trilhas, r.trilhas === 1 ? 'pessoa com trilhas da Jornada' : 'pessoas com trilhas da Jornada', 'Cursos obrigatórios ainda não concluídos.'],
+      r.avise && [r.avise, r.avise === 1 ? 'pessoa com feedback para responder' : 'pessoas com feedback para responder', 'A resposta é dela: avise para entrar e responder.'],
+      r.pesquisa && [r.pesquisa, r.pesquisa === 1 ? 'pesquisa de marco' : 'pesquisas de marco', 'Passe o link ou o QR para a pessoa.'],
+      r.school && [r.school, r.school === 1 ? 'pessoa com treinamento no Cabana School' : 'pessoas com treinamento no Cabana School', 'Obrigatórios, sem prazo.'],
+    ].filter(Boolean);
+    if (!meus.length && !time.length) return depois();
+    const linha = x => `<div class="rp-linha"><span class="rp-num">${x[0]}</span><div class="rp-txt"><b>${x[1]}</b><small>${x[2]}</small></div></div>`;
+    const bloco = (tit, cls, itens) => itens.length ? `<div class="rp-bloco ${cls}"><div class="rp-tit">${tit}</div>${itens.map(linha).join('')}</div>` : '';
+    const nome = String((typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || '').trim().split(' ')[0];
+    document.getElementById('resumoPendCorpo').innerHTML =
+      `<div class="rp-kicker">${nome ? 'Oi, ' + nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase() : 'Oi'}</div>
+       <h3 class="rp-h">Tem coisa esperando <span>por você</span></h3>` +
+      bloco('Para você fazer', 'seu', meus) + bloco('Do seu time · você avisa', 'time', time);
+    window.__resumoPendMostrado = true;
+    const abrir = () => {
+      const ocupado = [...document.querySelectorAll('[id^="modal"]')].some(x => x.id !== 'modalResumoPend' && x.style.display === 'flex');
+      if (ocupado) return setTimeout(abrir, 1200);
+      openModal('modalResumoPend');
+    };
+    abrir();
+  }
+  window.fecharResumoPend = function(ver){
+    closeModal('modalResumoPend');
+    if (ver) window.abrirPendenciasGestor();
+    else if (filaDesligadosPendentes.length && !window.__semAvisoDesligamento) mostrarProximoDesligadoPendente();
+  };
+
   // treinamento obrigatório de colaboradores novos (só Local = Loja, prazo 30 dias corridos —
   // ver contrato do projeto pra decisão sobre o prazo e os cursos que contam)
   async function renderPendNovatos(equipe){
     const lista = document.getElementById('pendNovatosLista');
     const contagem = document.getElementById('pendNovatosContagem');
     if (!lista) return 0;
-    const candidatos = equipe.filter(c => { if (!(c.Admissao && c.Admissao.toDate)) return false; const d = diasDeCasa(c); return d !== null && d >= -15 && d <= 90; });   // vale pra loja, escritório e fábrica; só quem está nos primeiros 90 dias
+    const candidatos = equipe.filter(c => { if (!(c.Admissao && c.Admissao.toDate) || !jornadaLancada(c)) return false; const d = diasDeCasa(c); return d !== null && d >= -15 && d <= 90; });   // vale pra loja, escritório e fábrica; só quem está nos primeiros 90 dias
     if (!candidatos.length) {
       lista.innerHTML = `<p class="jornada-vazio">Ninguém com trilhas obrigatórias em andamento agora.</p>`;
       if (contagem) contagem.style.display = 'none';
@@ -7495,7 +7580,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     const candidatos = equipe.filter(c => {
       if (!c.Admissao || !c.Admissao.toDate) return false;
       const dias = Math.floor((agora - c.Admissao.toDate()) / (1000 * 60 * 60 * 24));
-      return dias >= 15 && dias <= 90 && MARCOS_PONTO.some(m => dias >= LIB_PONTO[m] && diasAntesInicio(c) <= LIB_PONTO[m]);
+      return dias >= 15 && dias <= FIM_PONTO[90] && MARCOS_PONTO.some(m => dias >= LIB_PONTO[m] && dias <= FIM_PONTO[m] && diasAntesInicio(c) <= LIB_PONTO[m]);
     });
     if (!candidatos.length) {
       lista.innerHTML = `<p class="jornada-vazio">Nenhum feedback pendente agora.</p>`;
@@ -7506,7 +7591,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       const pendentes = [];
       await Promise.all(candidatos.flatMap(c => MARCOS_PONTO.map(async m => {
         const dias = Math.floor((agora - c.Admissao.toDate()) / 86400000);
-        if (dias < LIB_PONTO[m] || diasAntesInicio(c) > LIB_PONTO[m]) return;
+        if (dias < LIB_PONTO[m] || dias > FIM_PONTO[m] || diasAntesInicio(c) > LIB_PONTO[m]) return;
         let existe = false; try { existe = (await getDoc(doc(db, colPonto(m), c.cpf))).exists(); } catch (e) {}
         cachePonto(m)[c.cpf] = existe ? (cachePonto(m)[c.cpf] || {}) : null;
         if (!existe) pendentes.push({ cpf: c.cpf, nome: c.Nome || '—', loja: c.Loja || c.Local || '—', marco: m, diasAtraso: dias - VENCE_PONTO[m] });
@@ -7534,7 +7619,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   async function renderPendPesquisas(equipe){
     const lista = document.getElementById('pendPesquisaLista');
     if (!lista) return 0;
-    const candidatos = equipe.filter(c => c.Admissao && c.Admissao.toDate);
+    const candidatos = equipe.filter(c => c.Admissao && c.Admissao.toDate && jornadaLancada(c));
     if (!candidatos.length) { lista.innerHTML = `<p class="jornada-vazio">Nenhuma pesquisa de marco pendente agora.</p>`; return 0; }
     try {
       const config = await obterConfigPesquisas();
@@ -7582,7 +7667,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     const lista = document.getElementById('pendCursosLista');
     const contagem = document.getElementById('pendCursosContagem');
     if (!lista) return 0;
-    const naJornada = l => { const c = (window.MINHA_EQUIPE || []).find(x => x.cpf === l.cpf); const d = c ? diasDeCasa(c) : null; return d !== null && d >= 0 && d <= 90; };
+    const naJornada = l => { const c = (window.MINHA_EQUIPE || []).find(x => x.cpf === l.cpf); const d = c ? diasDeCasa(c) : null; return d !== null && d >= 0 && d <= 90 && jornadaLancada(c); };
     const comPendencia = (linhas || []).filter(l => naJornada(l) && (l.cursosVencidos.length || l.cursosReprovados.length || l.cursosPendentes.length));
     if (contagem) { contagem.style.display = comPendencia.length ? 'inline-flex' : 'none'; contagem.textContent = comPendencia.length; }
     lista.innerHTML = comPendencia.length ? comPendencia.map(l => {
@@ -7639,13 +7724,24 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     if (!c || !c.Admissao || !c.Admissao.toDate) return null;
     return Math.floor((new Date() - c.Admissao.toDate()) / 86400000);
   }
-  function inicioJornadaMs(){ const i = new Date((window.__inicioJornada || '2026-11-11') + 'T00:00:00'); return isNaN(i) ? 0 : i.getTime(); }
+  const NAO_LANCADO = 8.64e15;
+  function inicioJornadaMs(c){
+    let v = window.__inicioJornada || '2026-11-11';
+    if (c) {
+      const loc = normLocal(c.Local, [c.Loja, c.Regional].join(' '));
+      if (loc !== 'Loja') { v = (window.__inicioLocais || {})[loc]; if (!v) return NAO_LANCADO; }
+    }
+    const i = new Date(v + 'T00:00:00'); return isNaN(i) ? 0 : i.getTime();
+  }
+  // a Jornada já começou para o local desta pessoa? (antes disso, nada dela gera pendência)
+  function jornadaLancada(c){ return Date.now() >= inicioJornadaMs(c); }
+  window.inicioJornadaMs = inicioJornadaMs; window.jornadaLancada = jornadaLancada;
   // quantos dias de casa a pessoa já tinha quando a Jornada começou (0 se entrou depois)
-  function diasAntesInicio(c){ if (!c || !c.Admissao || !c.Admissao.toDate) return 0; return Math.max(0, Math.floor((inicioJornadaMs() - c.Admissao.toDate().getTime()) / 86400000)); }
+  function diasAntesInicio(c){ if (!c || !c.Admissao || !c.Admissao.toDate) return 0; return Math.max(0, Math.floor((inicioJornadaMs(c) - c.Admissao.toDate().getTime()) / 86400000)); }
   // dias contados para o prazo das trilhas: da admissão ou do início da Jornada, o que for mais recente
   function diasPrazo(c){
     if (!c || !c.Admissao || !c.Admissao.toDate) return null;
-    return Math.floor((Date.now() - Math.max(c.Admissao.toDate().getTime(), inicioJornadaMs())) / 86400000);
+    return Math.floor((Date.now() - Math.max(c.Admissao.toDate().getTime(), inicioJornadaMs(c))) / 86400000);
   }
   window.diasPrazo = diasPrazo; window.diasAntesInicio = diasAntesInicio;
   // "em integração": de 15 dias antes da admissão (já cadastrado) até o dia 90
@@ -7821,7 +7917,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   function trilhaAtrasada(c, l){
     if (!l) return false;
     const d = diasDeCasa(c);
-    if (d === null || d > 90) return false;          // fora da Jornada: sem cobrança
+    if (d === null || d > 90 || !jornadaLancada(c)) return false;          // fora da Jornada (ou local ainda sem Jornada): sem cobrança
     if (l.cursosVencidos.length || l.cursosReprovados.length) return true;
     if (!l.cursosPendentes.length) return false;
     return diasPrazo(c) > 7;
@@ -7843,14 +7939,16 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   window.__checkin30Cache = window.__checkin30Cache || {};   // ponto do dia 15 (coleção checkins30)
   window.__checkin45Cache = window.__checkin45Cache || {};   // ponto do dia 45 (coleção checkins45)
   const MARCOS_PONTO = [15, 45, 90], PRAZO_PONTO = 10;
-  const LIB_PONTO = { 15: 15, 45: 45, 90: 80 }, VENCE_PONTO = { 15: 25, 45: 55, 90: 90 };   // dia em que libera e dia em que vence
+  const LIB_PONTO = { 15: 15, 45: 45, 90: 80 }, VENCE_PONTO = { 15: 25, 45: 55, 90: 90 };
+  const FIM_PONTO = { 15: 90, 45: 90, 90: 200 };   // até quando o feedback aparece como pendente (o de 90 fica disponível até o dia 200, igual ao do colaborador)
+  window.FIM_PONTO = FIM_PONTO;   // dia em que libera e dia em que vence
   window.__checkin90Cache = window.__checkin90Cache || {};
   window.LIB_PONTO = LIB_PONTO;
   const colPonto = m => m === 90 ? 'checkins90' : m === 45 ? 'checkins45' : 'checkins30';
   const cachePonto = m => m === 90 ? window.__checkin90Cache : m === 45 ? window.__checkin45Cache : window.__checkin30Cache;
   window.MARCOS_PONTO = MARCOS_PONTO;
   async function carregarCheckin30Equipe(equipe){
-    const alvos = (equipe || []).filter(c => { const d = diasDeCasa(c); return d !== null && d >= 15 && d <= 90; });
+    const alvos = (equipe || []).filter(c => { const d = diasDeCasa(c); return d !== null && d >= 15 && d <= 200; });
     await Promise.all(alvos.flatMap(c => MARCOS_PONTO.map(async m => {
       const cache = cachePonto(m);
       try { const s = await getDoc(doc(db, colPonto(m), c.cpf)); cache[c.cpf] = s.exists() ? (s.data() || {}) : null; }
@@ -7860,7 +7958,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   // situação de um ponto: '' (não se aplica), 'antes', 'pendente' (liberado e sem registro) ou 'feito'
   function statusPontoM(c, m){
     const d = diasDeCasa(c);
-    if (d === null || d < -15 || d > 90 || diasAntesInicio(c) > LIB_PONTO[m]) return '';
+    if (d === null || d < -15 || d > FIM_PONTO[m] || diasAntesInicio(c) > LIB_PONTO[m]) return '';
     if (d < LIB_PONTO[m]) return 'antes';
     const reg = cachePonto(m)[c.cpf];
     if (reg) return 'feito';
@@ -7869,11 +7967,11 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   }
   // feedbacks que o PRÓPRIO colaborador tem para responder agora (o gerente só avisa)
   const CAMPO_COLAB = { 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' };
-  const JAN_COLAB = { 15: [15, 44], 45: [45, 74], 90: [80, 100] };
+  const JAN_COLAB = { 15: [15, 44], 45: [45, 74], 90: [80, 200] };
   const NOME_COLAB = { 15: 'Seus primeiros 15 dias', 45: 'Seus 45 dias', 90: 'Seus 90 dias' };
   function colabPendencias(c, html){
     const d = diasDeCasa(c); if (d === null || !c) return html ? '' : [];
-    const ms = [15, 45, 90].filter(m => d >= JAN_COLAB[m][0] - 7 && d <= JAN_COLAB[m][1] && diasAntesInicio(c) <= JAN_COLAB[m][1]);
+    const ms = [15, 45, 90].filter(m => d >= JAN_COLAB[m][0] - 7 && d <= JAN_COLAB[m][1] && diasAntesInicio(c) <= JAN_COLAB[m][0]);
     if (!html) return ms.filter(m => d >= JAN_COLAB[m][0] && !c[CAMPO_COLAB[m]]);
     return ms.map(m => {
       if (c[CAMPO_COLAB[m]]) return `<div class="eq-ponto30"><span>"${NOME_COLAB[m]}"</span><span class="eq-tag ok">Respondido</span></div>`;
@@ -8815,7 +8913,10 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     } catch (e) { console.warn('School: pontos', e); }
     try {
       const r = await getDocs(collection(db, 'rankingPublico'));
-      SCH.rankTodos = r.docs.map(d => ({ uid: d.id, ...d.data() })).filter(x => x.Versao === 2);
+      const todos = r.docs.map(d => ({ uid: d.id, ...d.data() })).filter(x => x.Versao === 2);
+      // doc gravado pela própria pessoa (id = uid, com Chave) vale mais que o montado pelo admin (id = Chave)
+      const chavesDePessoa = new Set(todos.filter(x => x.Chave && x.Chave !== x.uid).map(x => x.Chave));
+      SCH.rankTodos = todos.filter(x => !chavesDePessoa.has(x.uid));
       SCH.ranking = SCH.rankTodos.filter(x => (x.PontosGanhos || 0) > 0)
         .sort((a, b) => ((b.PontosGanhos || 0) - (a.PontosGanhos || 0)) || ((b.CursosConcluidos || 0) - (a.CursosConcluidos || 0)));
     } catch (e) { console.warn('School: ranking', e); SCH.ranking = []; }
@@ -8880,7 +8981,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     schRender();
   };
 
-  function schMinhaPos(){ const i = SCH.ranking.findIndex(x => x.uid === SCH.rankId); return i >= 0 ? i + 1 : null; }
+  function schEhEu(x){ return !!x && (x.uid === currentUid || (SCH.rankId && (x.uid === SCH.rankId || x.Chave === SCH.rankId))); }
+  function schMinhaPos(){ const i = SCH.ranking.findIndex(x => schEhEu(x)); return i >= 0 ? i + 1 : null; }
 
   function schFesta(c, ganho, posAntes, posAgora, nivelNovo){
     const v = document.getElementById('schoolView'); if (!v) return;
@@ -9076,11 +9178,11 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       const pos = schMinhaPos();
       const resto = SCH.ranking.slice(3, 15);
       const mostraEu = pos && pos > 15;
-      const eu = (SCH.rankTodos || []).find(x => x.uid === SCH.rankId) || {};
+      const eu = (SCH.rankTodos || []).find(x => schEhEu(x)) || {};
       const minhaLoja = eu.Loja || '';
       // na sua loja
       const daLoja = minhaLoja ? SCH.ranking.filter(x => x.Loja === minhaLoja) : [];
-      const posLoja = daLoja.findIndex(x => x.uid === SCH.rankId);
+      const posLoja = daLoja.findIndex(x => schEhEu(x));
       // lojas: média de pontos por pessoa (todo mundo da loja conta, até quem ainda tem 0)
       const porLoja = {};
       (SCH.rankTodos || []).forEach(x => { if (!x.Loja || (x.Local && x.Local !== 'Loja')) return; const l = porLoja[x.Loja] || (porLoja[x.Loja] = { n: 0, pts: 0 }); l.n++; l.pts += x.PontosGanhos || 0; });
@@ -9099,12 +9201,12 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
           <div class="s-st"><h3>Quem mais pontuou</h3></div>
           ${schPodio()}
           ${resto.length || mostraEu ? `<div class="s-card s-lista">
-            ${resto.map((x, i) => `<div class="s-ln${x.uid === SCH.rankId ? ' eu' : ''}"><span class="n">${i + 4}</span><span class="nm">${schEsc(schNomeCurto(x.Nome))}<small>${schEsc(x.Loja || x.Local || '')}</small></span><span class="v">${schNum(x.PontosGanhos)}</span></div>`).join('')}
+            ${resto.map((x, i) => `<div class="s-ln${schEhEu(x) ? ' eu' : ''}"><span class="n">${i + 4}</span><span class="nm">${schEsc(schNomeCurto(x.Nome))}<small>${schEsc(x.Loja || x.Local || '')}</small></span><span class="v">${schNum(x.PontosGanhos)}</span></div>`).join('')}
             ${mostraEu ? `<div class="s-ln eu"><span class="n">${pos}</span><span class="nm">Você</span><span class="v">${schNum(SCH.ganhos)}</span></div>` : ''}
           </div>` : ''}
         </div><div class="s-col">
           ${daLoja.length ? `<div class="s-st"><h3>Na sua loja</h3></div>
-          <div class="s-card s-lista">${daLoja.slice(0, 5).map((x, i) => `<div class="s-ln${x.uid === SCH.rankId ? ' eu' : ''}"><span class="n">${i + 1}</span><span class="nm">${x.uid === SCH.rankId ? 'Você' : schEsc(schNomeCurto(x.Nome))}</span><span class="v">${schNum(x.PontosGanhos)}</span></div>`).join('')}
+          <div class="s-card s-lista">${daLoja.slice(0, 5).map((x, i) => `<div class="s-ln${schEhEu(x) ? ' eu' : ''}"><span class="n">${i + 1}</span><span class="nm">${schEhEu(x) ? 'Você' : schEsc(schNomeCurto(x.Nome))}</span><span class="v">${schNum(x.PontosGanhos)}</span></div>`).join('')}
             ${posLoja >= 5 ? `<div class="s-ln eu"><span class="n">${posLoja + 1}</span><span class="nm">Você</span><span class="v">${schNum(SCH.ganhos)}</span></div>` : ''}</div>` : ''}
           ${topLojas.length ? `<div class="s-st"><h3>Lojas que mais pontuam</h3></div>
           <div class="s-card s-lojas">${topLojas.map((l, i) => `<div class="s-lj${l.nome === minhaLoja ? ' minha' : ''}"><div class="s-lj-top"><span><b>${i + 1}º</b> ${schEsc(l.nome)}</span><em>${schNum(l.media)} pts por pessoa</em></div><div class="s-lj-barra"><i style="width:${Math.max(4, Math.round(100 * l.media / maxMedia))}%"></i></div></div>`).join('')}
@@ -9154,7 +9256,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       const nomes = l.schoolPendentes.slice(0, 3).join(', ') + (n > 3 ? ` e mais ${n - 3}` : '');
       return `<div class="pendencia-card">
         <div class="pendencia-info"><b>${schEsc(l.nome)}</b><span>${schEsc(l.cargo)} · Falta${n === 1 ? '' : 'm'}: ${schEsc(nomes)}</span></div>
-        <div class="jornada-pill pendente">${n} pendente${n === 1 ? '' : 's'}</div>
+        <div class="jornada-pill pendente" style="white-space:nowrap;flex-shrink:0">${n} pendente${n === 1 ? '' : 's'}</div>
       </div>`;
     }).join('') : `<p class="jornada-vazio">Time inteiro em dia com o Cabana School.</p>`;
     SCH.pendTime = com.length;
