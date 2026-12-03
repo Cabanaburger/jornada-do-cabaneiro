@@ -6262,12 +6262,16 @@ function configurarGateConclusao(c){
       // abre sozinho uma vez por dia, se não houver outro aviso na tela (o passo no cartão "Sua chegada" continua lá)
       const hoje = new Date().toISOString().slice(0, 10), chave = 'jornada-1mes-' + cpf + '-' + m;
       let ultimo = ''; try { ultimo = localStorage.getItem(chave) || ''; } catch (e) {}
-      if (ultimo !== hoje) setTimeout(() => {
+      // se outro aviso estiver aberto (pesquisa, carta, troca de senha), espera ele fechar e abre logo depois
+      let tentativas = 0;
+      const tentar = () => {
         const ocupado = [...document.querySelectorAll('[id^="modal"]')].some(x => x.style.display === 'flex');
-        if (ocupado || window.__pmResp[m]) return;
+        if (window.__pmResp[m]) return;
+        if (ocupado) { if (++tentativas < 300) setTimeout(tentar, 2000); return; }
         try { localStorage.setItem(chave, hoje); } catch (e) {}
         window.abrirPrimeiroMes(m);
-      }, 1800);
+      };
+      if (ultimo !== hoje) setTimeout(tentar, 1800);
     } catch (e) { console.error('Feedback do colaborador:', e); }
   }
   window.abrirPrimeiroMes = function(m){
