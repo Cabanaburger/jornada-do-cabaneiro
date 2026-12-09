@@ -9915,9 +9915,10 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     nivelColaboradorAtual = nivel;
     window.__ehAdmin = (nivel === 'Admin');
     {
-      // quem vê "Trilha de admissão": Admin, diretoria de RH, gerente e coordenador de loja, coordenador e gerente de operações
-      const cg = String(cargo || '').toUpperCase(), dir = String(dados.Diretoria || '').toLowerCase();
-      const lojaLideranca = normLocal(dados.Local, [dados.Loja, dados.Regional].join(' ')) === 'Loja' && (cg.startsWith('GERENTE') || cg.startsWith('COORDENADOR'));
+      // quem vê "Trilha de admissão": Admin, diretoria de RH, coordenador e gerente de operações e toda a liderança,
+      // em qualquer local (loja, escritório e fábrica): cargo que começa com Gerente, Coordenador(a), Supervisor(a) ou Encarregado(a)
+      const cg = String(cargo || '').toUpperCase().trim(), dir = String(dados.Diretoria || '').toLowerCase();
+      const lojaLideranca = /^(GERENTE|COORDENADOR|SUPERVISOR|ENCARREGAD)/.test(cg);
       const operacoes = cg.includes('DE OPERAÇÕES') || cg.includes('DE OPERACOES') || cg.includes('REGIONAL');
       const rh = dir.includes('recursos humanos');
       const ve = nivel === 'Admin' || rh || lojaLideranca || operacoes;
