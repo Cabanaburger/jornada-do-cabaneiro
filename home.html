@@ -4255,6 +4255,7 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
     </div>
     <div style="padding:16px 24px; overflow:auto;">
       <p style="font-size:12.5px; color:var(--ink-soft); margin:0 0 14px;" data-i18n="minha_equipe_desc">Só o progresso de treinamento de quem tem você cadastrado como gestor. Ordenado por quem está mais atrasado primeiro.</p>
+      <div id="humorTimeBox"></div>
       <div id="equipeResumo"></div>
       <div class="legenda-chips-equipe">
         <span><i style="background:#B4462B;"></i> <span data-i18n="legenda_chip_vencido">vencido</span></span>
@@ -4360,7 +4361,7 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
       <div class="rp-kicker" id="hmOi">Oi</div>
       <h3 class="rp-h" id="hmTitulo">Como você tá <span>hoje?</span></h3>
       <div class="hm-carinhas" id="hmCarinhas"></div>
-      <p class="hm-anon">Anônimo: sua resposta entra só na conta do seu local, sem o seu nome.</p>
+      <p class="hm-aviso">Sua resposta vai para o seu gestor e para o time de Gente, para a gente cuidar de quem precisa. <b>Não aparece para mais ninguém.</b></p>
       <button class="hm-pular" onclick="window.fecharHumor()">Agora não</button>
     </div>
     <div id="hmPasso2" style="display:none;">
@@ -4368,6 +4369,8 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
       <div class="hm-apoio" id="hmApoio" style="display:none;"></div>
       <h4 class="hm-perg" id="hmPergunta"></h4>
       <div class="hm-chips" id="hmChips"></div>
+      <label class="hm-com-rot" for="hmComentario">Quer contar mais? <span>(opcional)</span></label>
+      <textarea id="hmComentario" class="hm-com" maxlength="280" rows="2" placeholder="Escreva aqui, se quiser"></textarea>
       <div class="rp-acoes">
         <button class="rp-btn" id="hmEnviar" onclick="window.enviarMotivosHumor()">Pronto</button>
         <button class="rp-btn sec" onclick="window.fecharHumor()">Pular</button>
@@ -4387,6 +4390,27 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
   .hm-car svg{ width:52px; height:52px; display:block; }
   .hm-car b{ font-size:12.5px; line-height:1.15; font-weight:700; color:#1D1D1F; text-align:center; }
   .hm-anon{ font-size:12.5px; color:#6E6E73; margin:0 0 10px; }
+  .hm-aviso{ background:#fff; border-radius:14px; padding:10px 12px; font-size:13px; line-height:1.4; box-shadow:inset 4px 0 0 #00630F; margin:0 0 10px; }
+  .hm-com-rot{ display:block; font-size:14px; font-weight:700; margin:14px 0 6px; } .hm-com-rot span{ font-weight:400; color:#6E6E73; }
+  .hm-com{ width:100%; box-sizing:border-box; border:none; border-radius:14px; padding:10px 12px; font-family:inherit; font-size:14px; background:#fff !important; color:#1D1D1F; box-shadow:inset 0 0 0 1.5px #E4DCCB; resize:vertical; }
+  .hm-com:focus{ outline:none; box-shadow:inset 0 0 0 2px #00630F; }
+  /* como o time anda (gestor) */
+  .ht-box{ background:#fff; border-radius:16px; padding:14px 16px; margin:0 0 16px; box-shadow:inset 0 0 0 1px var(--line); }
+  .ht-box h4{ margin:0 0 2px; font-size:15.5px; } .ht-box > p{ margin:0 0 8px; font-size:12.5px; color:var(--ink-soft); }
+  .ht-pess{ display:grid; grid-template-columns:minmax(140px,200px) 1fr auto; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line); cursor:pointer; }
+  .ht-pess b{ display:block; font-size:14px; } .ht-pess small{ color:var(--ink-soft); font-size:12px; }
+  .ht-fita{ display:flex; gap:3px; flex-wrap:nowrap; overflow:hidden; }
+  .ht-fita i{ width:18px; height:18px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+  .ht-fita i.v{ background:transparent; box-shadow:inset 0 0 0 1.5px #E4DCCB; }
+  .ht-dias{ display:flex; gap:3px; font-size:9.5px; color:var(--ink-soft); margin-top:3px; } .ht-dias span{ width:18px; text-align:center; flex:none; }
+  .ht-tag{ font-size:12px; font-weight:700; border-radius:999px; padding:4px 10px; white-space:nowrap; }
+  .ht-tag.al{ background:#FFE3D9; color:#B4462B; } .ht-tag.ok{ background:#E4F5D2; color:#17762A; } .ht-tag.ne{ background:#F2EEE4; color:#6E6E73; }
+  .ht-det{ grid-column:1 / -1; background:#FAF4E9; border-radius:12px; padding:10px 12px; display:none; cursor:default; }
+  .ht-pess.aberto .ht-det{ display:block; }
+  .ht-det div{ display:flex; gap:10px; align-items:flex-start; padding:5px 0; font-size:13px; } .ht-det svg{ width:26px; height:26px; flex:none; }
+  .ht-det small{ display:block; color:var(--ink-soft); } .ht-det q{ display:block; font-style:italic; color:#1D1D1F; margin-top:2px; }
+  .ht-leg{ display:flex; gap:10px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-soft); margin-top:8px; } .ht-leg i{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  @media (max-width:640px){ .ht-pess{ grid-template-columns:1fr auto; } .ht-pess > .ht-meio{ grid-column:1 / -1; grid-row:2; } }
   .hm-pular{ background:none; border:none; padding:6px 0; color:#00630F; font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; text-decoration:underline; text-underline-offset:3px; }
   .hm-escolha{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
   .hm-escolha svg{ width:46px; height:46px; flex:none; }
@@ -4406,6 +4430,10 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
       <button onclick="closeModal('modalPendenciasGestor')" style="background:none; border:none; font-size:18px; cursor:pointer; color:var(--ink-soft);">✕</button>
     </div>
     <div style="padding:20px 24px; overflow-y:auto;">
+      <div class="jornada-bloco" id="pendHumorBloco" style="display:none;">
+        <div class="jornada-section-label">💬 Fique de olho · como o time anda</div>
+        <div id="pendHumorLista"></div>
+      </div>
       <div class="jornada-bloco">
         <div class="jornada-section-label">✅ Checklist de integração <span class="contagem" id="pendChecklistContagem" style="display:none;">0</span></div>
         <div id="pendChecklistLista"><p class="jornada-vazio">Carregando…</p></div>
@@ -4418,9 +4446,8 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
         <div class="jornada-section-label">🚦 Sua pendência · feedbacks para registrar (15, 45 e 90 dias) <span class="contagem" id="pendCheckinContagem" style="display:none;">0</span></div>
         <div id="pendCheckinLista"><p class="jornada-vazio">Carregando…</p></div>
       </div>
-      <div class="jornada-bloco">
-        <div class="jornada-section-label">📋 Pesquisa de 45 / 90 dias</div>
-        <div id="pendPesquisaLista"><p class="jornada-vazio">Carregando…</p></div>
+      <div class="jornada-bloco" style="display:none;">   <!-- dez/2026: pesquisa de 45/90 do Forms retirada -->
+        <div id="pendPesquisaLista"></div>
       </div>
       <div class="jornada-bloco" id="fasesTimeBloco" style="display:none;">
         <div class="jornada-section-label">🧭 Jornada do time · fase de cada pessoa</div>
@@ -5302,7 +5329,7 @@ function renderJornada(){
 window.renderJornada = renderJornada;
 
 // fases do onboarding (perfil Jornada): 1 Gente Boa chegou (entrou) → 2 Gente Boa na rotina (todas as trilhas do perfil concluídas)
-// → 3 Já faz parte (marcou que respondeu a pesquisa de 45 dias) → 4 Virou Cabaneiro (marcou a de 90 dias) = certificado.
+// → 3 Já faz parte (respondeu "Seus 45 dias") → 4 Virou Cabaneiro (respondeu "Seus 90 dias") = certificado. Até nov/2026 era a pesquisa do Forms (ainda vale para quem marcou).
 // Os dados das pesquisas vêm de window.__fasesEstado, preenchido no script de auth (carregarEstadoFases).
 function renderFasesOnboarding(){
   const L = function(pt, es){ return IDIOMA === 'es' ? es : pt; };
@@ -5312,15 +5339,21 @@ function renderFasesOnboarding(){
   const pronto = !!E.pronto;
   const m2 = total > 0 && concl >= total;
   const dias = E.admissao ? Math.floor((Date.now() - E.admissao.getTime()) / 86400000) : null;   // sem data de admissão: não trava por prazo
-  const lib45 = dias === null || dias >= 45, lib90 = dias === null || dias >= 90;
-  const r45 = !!E.p45, r90 = !!E.p90;
+  const lib45 = dias === null || dias >= 45;
+  // dez/2026: a pesquisa de 45/90 dias do Forms saiu. A fase passa a contar o feedback da própria pessoa
+  // ("Seus 45 dias" e "Seus 90 dias"); quem já tinha marcado a pesquisa antiga continua valendo.
+  const PR = window.__pmResp || {};
+  const r45 = !!E.p45 || !!PR[45], r90 = !!E.p90 || !!PR[90];
+  const lib90 = dias === null || dias >= 80;
+  // dez/2026: os três feedbacks da pessoa são obrigatórios. "Seus 15/45/90 dias" ficam abertos até o dia 200 (atrasados depois
+  // do dia 25/55/90) e a fase só avança respondendo: fase 3 com o de 45, fase 4 com o de 90.
   const m3 = m2 && r45, m4 = m3 && r90;
   const idx = m4 ? 3 : (m3 ? 2 : (m2 ? 1 : 0));
   window.__faseIdx = idx;
   { const lc = document.querySelector('.level-card'); if (lc) lc.classList.add('fases-ok'); }
 
   const nomesPt = ['Novato', 'Pegando o Jeito', 'Veterano', 'Referência Cabana'];
-  const subs = [L('primeiro dia','primer día'), L('onboarding feito','onboarding listo'), L('pesquisa de 45 dias','encuesta de 45 días'), L('pesquisa de 90 dias','encuesta de 90 días')];
+  const subs = [L('primeiro dia','primer día'), L('onboarding feito','onboarding listo'), L('seus 45 dias','tus 45 días'), L('seus 90 dias','tus 90 días')];
   const alvo = m4 ? 3 : idx + 1;
   document.querySelectorAll('.level-node').forEach(function(node, i){
     const sp = node.querySelector('span');
@@ -5357,8 +5390,8 @@ function renderFasesOnboarding(){
       hint.innerHTML = frase(concl > 0 ? t('ritmo_bomritmo') : t('ritmo_boracomecar')) + (falta === 1 ? L('Falta ','Falta ') : L('Faltam ','Faltan ')) + '<b>' + falta + ' ' + (falta === 1 ? L('trilha','ruta') : L('trilhas','rutas')) + '</b> ' + L('pra chegar na fase ','para llegar a la fase ') + nomeNivel('Pegando o Jeito');
     }
     else if (m4) hint.innerHTML = frase(L('Virou Cabaneiro! 💚','¡Ya eres Cabaneiro! 💚')) + L('Seu certificado de boas-vindas está pronto.','Tu certificado de bienvenida está listo.');
-    else if (!r45) hint.innerHTML = frase(L('Trilhas em dia! 🤝','¡Rutas al día! 🤝')) + (lib45 ? L('Falta a pesquisa de 45 dias pra chegar na fase ','Falta la encuesta de 45 días para llegar a la fase ') + nomeNivel('Veterano') : L('A pesquisa de 45 dias libera em ','La encuesta de 45 días se libera en ') + '<b>' + dp(45 - dias) + '</b>');
-    else hint.innerHTML = frase(L('Já faz parte! 🔥','¡Ya eres parte! 🔥')) + (lib90 ? L('Falta a pesquisa de 90 dias pra chegar na fase ','Falta la encuesta de 90 días para llegar a la fase ') + nomeNivel('Referência Cabana') : L('A pesquisa de 90 dias libera em ','La encuesta de 90 días se libera en ') + '<b>' + dp(90 - dias) + '</b>');
+    else if (!m3) hint.innerHTML = frase(L('Trilhas em dia! 🤝','¡Rutas al día! 🤝')) + (lib45 ? L('Falta responder "Seus 45 dias" pra chegar na fase ','Falta responder "Tus 45 días" para llegar a la fase ') + nomeNivel('Veterano') : L('A pesquisa de 45 dias libera em ','La encuesta de 45 días se libera en ') + '<b>' + dp(45 - dias) + '</b>');
+    else hint.innerHTML = frase(L('Já faz parte! 🔥','¡Ya eres parte! 🔥')) + (lib90 ? L('Falta responder "Seus 90 dias" pra chegar na fase ','Falta responder "Tus 90 días" para llegar a la fase ') + nomeNivel('Referência Cabana') : L('A pesquisa de 90 dias libera em ','La encuesta de 90 días se libera en ') + '<b>' + dp(90 - dias) + '</b>');
   }
 
   // lista de passos (só depois que os dados das pesquisas chegaram, pra não piscar um botão que ainda não vale)
@@ -5387,24 +5420,24 @@ function renderFasesOnboarding(){
       const pmOk = !!window.__pmRespondido;
       let numPesq = 2;
       const antesIni = window.__pmAntes || 0;
-      if (dias !== null && (pmOk || (dias <= 44 && antesIni <= 15))) {
+      if (dias !== null && (pmOk || (dias <= 200 && antesIni <= 15))) {
         numPesq = 3;
         const libPm = dias >= 15;
         let subPm, acPm = '';
         if (pmOk) subPm = L('Respondido. Obrigado!', 'Respondido. ¡Gracias!');
         else if (!libPm) subPm = L('Libera em ' + dp(15 - dias), 'Se libera en ' + dp(15 - dias));
-        else { subPm = L('4 perguntas rápidas', '4 preguntas rápidas'); acPm = '<button class="fp-btn" onclick="window.abrirPrimeiroMes(15)">' + L('Responder', 'Responder') + '</button>'; }
+        else { subPm = dias > 25 ? L('Atrasado: falta responder. São 4 perguntas rápidas', 'Atrasado: falta responder. Son 4 preguntas rápidas') : L('4 perguntas rápidas', '4 preguntas rápidas'); acPm = '<button class="fp-btn" onclick="window.abrirPrimeiroMes(15)">' + L('Responder', 'Responder') + '</button>'; }
         h += '<div class="fp-linha ' + (pmOk ? 'ok' : '') + '">' + ico(pmOk, '2') + '<div class="fp-txt">' + L('Seus primeiros 15 dias', 'Tus primeros 15 días') + '<small>' + subPm + '</small></div><div class="fp-acoes">' + acPm + '</div></div>';
       }
       const r90c = !!(window.__pmResp && window.__pmResp[90]);
       const r45c = !!(window.__pmResp && window.__pmResp[45]);
-      if (dias !== null && (r45c || (dias <= 74 && antesIni <= 45))) {
+      if (dias !== null && (r45c || (dias <= 200 && antesIni <= 45))) {
         numPesq += 1;
         const lib = dias >= 45;
         let sub, ac = '';
         if (r45c) sub = L('Respondido. Obrigado!', 'Respondido. ¡Gracias!');
         else if (!lib) sub = L('Libera em ' + dp(45 - dias), 'Se libera en ' + dp(45 - dias));
-        else { sub = L('4 perguntas rápidas', '4 preguntas rápidas'); ac = '<button class="fp-btn" onclick="window.abrirPrimeiroMes(45)">' + L('Responder', 'Responder') + '</button>'; }
+        else { sub = dias > 55 ? L('Atrasado: falta responder. São 4 perguntas rápidas', 'Atrasado: falta responder. Son 4 preguntas rápidas') : L('4 perguntas rápidas', '4 preguntas rápidas'); ac = '<button class="fp-btn" onclick="window.abrirPrimeiroMes(45)">' + L('Responder', 'Responder') + '</button>'; }
         h += '<div class="fp-linha ' + (r45c ? 'ok' : '') + '">' + ico(r45c, String(numPesq - 1)) + '<div class="fp-txt">' + L('Seus 45 dias', 'Tus 45 días') + '<small>' + sub + '</small></div><div class="fp-acoes">' + ac + '</div></div>';
       }
       if (dias !== null && (r90c || (dias >= 60 && dias <= 200 && antesIni <= 80))) {
@@ -5413,15 +5446,12 @@ function renderFasesOnboarding(){
         let sub, ac = '';
         if (r90c) sub = L('Respondido. Obrigado!', 'Respondido. ¡Gracias!');
         else if (!lib) sub = L('Libera em ' + dp(80 - dias), 'Se libera en ' + dp(80 - dias));
-        else { sub = L('4 perguntas rápidas', '4 preguntas rápidas'); ac = '<button class="fp-btn" onclick="window.abrirPrimeiroMes(90)">' + L('Responder', 'Responder') + '</button>'; }
+        else { sub = dias > 90 ? L('Atrasado: falta responder. São 4 perguntas rápidas', 'Atrasado: falta responder. Son 4 preguntas rápidas') : L('4 perguntas rápidas', '4 preguntas rápidas'); ac = '<button class="fp-btn" onclick="window.abrirPrimeiroMes(90)">' + L('Responder', 'Responder') + '</button>'; }
         h += '<div class="fp-linha ' + (r90c ? 'ok' : '') + '">' + ico(r90c, String(numPesq - 1)) + '<div class="fp-txt">' + L('Seus 90 dias', 'Tus 90 días') + '<small>' + sub + '</small></div><div class="fp-acoes">' + ac + '</div></div>';
       }
       window.__numPesq = numPesq;
       const noPeriodo = dias !== null && dias <= 134 && window.__jornadaLancada !== false;   // fora dos primeiros meses (ou sem data de admissão), não mostra as pesquisas
-      if (noPeriodo) {
-        h += linhaPesq(r45, lib45, 45, E.link45, 45 - dias);
-        h += linhaPesq(r90, lib90, 90, E.link90, 90 - dias);
-      }
+      // dez/2026: pesquisa de 45/90 dias do Forms retirada (ficou só o feedback da própria pessoa)
       if (m4) h += '<button class="fp-btn fp-cert" onclick="gerarCertificadoCabaneiro()">🏆 ' + L('Baixar meu certificado','Descargar mi certificado') + '</button>';
       box.innerHTML = h;
       box.style.display = 'flex';
@@ -6287,7 +6317,7 @@ function configurarGateConclusao(c){
   }
   // feedback do colaborador: dia 15 (do 15 ao 44) e dia 45 (do 45 ao 74)
   let pmMarco = 15;
-  const PM_JANELA = { 15: [15, 44], 45: [45, 74], 90: [80, 200] };
+  const PM_JANELA = { 15: [15, 200], 45: [45, 200], 90: [80, 200] };   // dez/2026: todos abertos até o dia 200
   window.PM_JANELA = PM_JANELA;
   const colPm = m => m === 90 ? 'checkins90Colab' : m === 45 ? 'checkins45Colab' : 'checkins30Colab';
   const campoPm = m => m === 90 ? 'Checkin90ColabEm' : m === 45 ? 'Checkin45ColabEm' : 'Checkin30ColabEm';
@@ -6296,6 +6326,7 @@ function configurarGateConclusao(c){
     try {
       window.__pmResp = { 15: !!(dados && dados.Checkin30ColabEm), 45: !!(dados && dados.Checkin45ColabEm), 90: !!(dados && dados.Checkin90ColabEm) };
       window.__pmRespondido = window.__pmResp[15];
+      if (window.renderFasesOnboarding) try { window.renderFasesOnboarding(); } catch (e) {}   // a fase 3 e 4 contam esses feedbacks
       window.__pmAdm = dados && dados.Admissao && dados.Admissao.toDate ? dados.Admissao.toDate() : null;
       if (!dados || dados.Status === 'inativo' || !dados.Admissao || !dados.Admissao.toDate) return;
       const d = Math.floor((Date.now() - dados.Admissao.toDate().getTime()) / 86400000);
@@ -6365,12 +6396,9 @@ function configurarGateConclusao(c){
       // para de aparecer. diasMax limita cada marco à janela em que a mensagem faz sentido; fora
       // dela, nenhum dos dois aparece, mesmo que nunca tenha sido fechado.
       const lojaNova = Array.isArray(config.LojasPesquisa20) && config.LojasPesquisa20.includes(dados.Loja);
-      const marcos = [
-        { dias: 90, diasMax: 134, campo: 'Pesquisa90Fechada', link: config.Link90, emoji: '🎉', titulo: 'Você está há 90 dias no Cabana!',
-          texto: 'Já faz três meses! Queremos ouvir como você está se sentindo nessa fase. A pesquisa é confidencial e leva poucos minutos — sua opinião ajuda a construir um Cabana cada vez melhor.' },
-        { dias: 45, diasMax: 89, campo: 'Pesquisa45Fechada', link: config.Link45, emoji: '🎉', titulo: 'Você está há 45 dias no Cabana!',
-          texto: 'Queremos saber como está sendo essa experiência até aqui. Responda nossa pesquisa — é rápida, confidencial, e ajuda a gente a melhorar cada vez mais o dia a dia de quem trabalha com a gente.' },
-      ];
+      // dez/2026: as pesquisas de 45 e 90 dias do Forms saíram (davam confusão com o feedback "Seus 45/90 dias").
+      // Sobra só a de 20 dias para loja nova.
+      const marcos = [];
       if (lojaNova && config.Link20) marcos.push({ dias: 20, diasMax: 44, campo: 'Pesquisa20Fechada', link: config.Link20, emoji: '🎉', titulo: 'Você está há 20 dias no Cabana!',
         texto: 'Sua loja é nova e a gente quer saber como estão sendo esses primeiros dias. A pesquisa é confidencial e leva poucos minutos.' });
 
@@ -6446,7 +6474,7 @@ function configurarGateConclusao(c){
     if (!(window.MARCA && window.MARCA.fasesOnboarding) || window.__faseIdx !== 3) return '';
     return `<div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line);">
       <div><b style="font-size:14px;">${IDIOMA === 'es' ? 'Certificado · Virou Cabaneiro' : 'Certificado · Virou Cabaneiro'}</b><br>
-      <small style="color:var(--ink-soft);">${IDIOMA === 'es' ? 'Onboarding y encuestas de 45 y 90 días' : 'Onboarding e pesquisas de 45 e 90 dias'}</small></div>
+      <small style="color:var(--ink-soft);">${IDIOMA === 'es' ? 'Onboarding y tus 45 y 90 días' : 'Onboarding e feedbacks de 45 e 90 dias'}</small></div>
       <div style="display:flex; align-items:center; gap:10px;"><span class="pill" style="background:var(--green-tint); color:var(--green-dark);">${t('valido')}</span><button class="ghost-btn" onclick="gerarCertificadoCabaneiro()">${t('baixar')}</button></div>
     </div>`;
   }
@@ -7279,6 +7307,7 @@ function configurarGateConclusao(c){
       atualizarBadgeAtalhoEquipe(linhas);
       if (window.MARCA && window.MARCA.fasesOnboarding) { try { await carregarChecklists((window.MINHA_EQUIPE || []).filter(emIntegracao).map(c => c.cpf)); } catch (e) { console.error('checklist:', e); } }
       renderizarListaEquipe(linhas);
+      try { await carregarHumorEquipe(); renderComoOTimeAnda(); } catch (e) { console.warn('como o time anda', e); }
     } catch (err) {
       console.error('Erro ao carregar minha equipe:', err);
       corpo.innerHTML = `<p style="text-align:center; color:#B4462B; padding:20px; font-size:13.5px;">${t('equipe_erro')}</p>`;
@@ -7472,6 +7501,70 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     return __configPesquisasCache;
   }
 
+
+  // ===== termômetro com nome: visão do gestor (dez/2026) =====
+  // Lê humorDiario do time direto (CpfGestor == eu). "Fique de olho": as 3 últimas respostas da pessoa
+  // em Meio pra baixo ou Dia difícil, e a mais recente nos últimos 5 dias.
+  const HT_COR = { 5:'#B2F771', 4:'#DDF5BF', 3:'#F1E4CC', 2:'#FFC8B3', 1:'#FF5D31' };
+  const HT_MOT = { ritmo:'Ritmo de trabalho', equipe:'Equipe', lideranca:'Liderança', clientes:'Clientes', cansaco:'Cansaço', vida:'Vida fora do trabalho', conquista:'Uma conquista', nada:'Nada em especial' };
+  window.__humorEquipe = null; window.__humorAtivo = false;
+  async function carregarHumorEquipe(){
+    try {
+      const sc = await getDoc(doc(db, 'configuracoes', 'humor')); window.__humorAtivo = !!(sc.exists() && sc.data().Ativo);
+      const snap = await getDocs(query(collection(db, 'humorDiario'), where('CpfGestor', '==', currentCpf)));
+      const lim = new Date(Date.now() - 30 * 864e5).toLocaleDateString('sv-SE'), out = {};
+      snap.forEach(d => { const x = d.data(); if (!x.Data || x.Data < lim) return; (out[x.Cpf] = out[x.Cpf] || []).push(x); });
+      Object.values(out).forEach(l => l.sort((a, b) => b.Data.localeCompare(a.Data)));
+      window.__humorEquipe = out;
+    } catch (e) { console.warn('humor equipe', e); window.__humorEquipe = {}; }
+    return window.__humorEquipe;
+  }
+  function humorEmAlerta(lista){
+    if (!lista || lista.length < 3) return false;
+    const lim = new Date(Date.now() - 5 * 864e5).toLocaleDateString('sv-SE');
+    return lista[0].Data >= lim && lista.slice(0, 3).every(x => Number(x.Nota) <= 2);
+  }
+  window.humorEmAlerta = humorEmAlerta;
+  function humorPessoasAlerta(){
+    const H = window.__humorEquipe || {};
+    return (window.MINHA_EQUIPE || []).filter(c => c.Status !== 'inativo' && humorEmAlerta(H[c.cpf]));
+  }
+  const htNome = n => String(n || '').toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|E) /g, m => m.toLowerCase());
+  const htEsc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  function htDataBr(ds){ const d = new Date(ds + 'T12:00:00'); return ['dom','seg','ter','qua','qui','sex','sáb'][d.getDay()] + ', ' + ds.slice(8, 10) + '/' + ds.slice(5, 7); }
+  function renderComoOTimeAnda(){
+    const box = document.getElementById('humorTimeBox'); if (!box) return;
+    const H = window.__humorEquipe || {};
+    const equipe = (window.MINHA_EQUIPE || []).filter(c => c.Status !== 'inativo');
+    const temDado = equipe.some(c => (H[c.cpf] || []).length);
+    if (!window.__humorAtivo && !temDado) { box.innerHTML = ''; return; }
+    const dias = []; for (let i = 13; i >= 0; i--) dias.push(new Date(Date.now() - i * 864e5).toLocaleDateString('sv-SE'));
+    const letra = ds => ['d','s','t','q','q','s','s'][new Date(ds + 'T12:00:00').getDay()];
+    const rot = typeof HUMOR_ROTULOS !== 'undefined' ? HUMOR_ROTULOS : {};
+    const linhas = equipe.map(c => {
+      const l = H[c.cpf] || [], porDia = {}; l.forEach(x => { porDia[x.Data] = x; });
+      const resp = dias.filter(d => porDia[d]).length, al = humorEmAlerta(l);
+      const ult7 = l.filter(x => x.Data >= dias[7]), media = ult7.length ? ult7.reduce((a, x) => a + Number(x.Nota), 0) / ult7.length : null;
+      const tag = al ? '<span class="ht-tag al">3 dias pra baixo</span>' : !resp ? '<span class="ht-tag ne">Sem resposta</span>'
+        : media !== null && media < 3 ? '<span class="ht-tag al">Semana pra baixo</span>' : resp <= 3 ? '<span class="ht-tag ne">Responde pouco</span>' : '<span class="ht-tag ok">Bem</span>';
+      const ordem = al ? 0 : (media !== null && media < 3) ? 1 : !resp ? 3 : 2;
+      const fita = `<div class="ht-fita">${dias.map(d => porDia[d] ? `<i style="background:${HT_COR[porDia[d].Nota]}" title="${htDataBr(d)}: ${rot[porDia[d].Nota] || ''}"></i>` : '<i class="v"></i>').join('')}</div><div class="ht-dias">${dias.map(d => `<span>${letra(d)}</span>`).join('')}</div>`;
+      const det = l.slice(0, 10).map(x => `<div>${typeof carinhaSvg === 'function' ? carinhaSvg(Number(x.Nota)) : ''}<span><b>${rot[x.Nota] || ''}</b> <small>${htDataBr(x.Data)}${(x.Motivos || []).length ? ' · ' + x.Motivos.map(k => HT_MOT[k] || k).join(', ') : ''}</small>${x.Comentario ? `<q>${htEsc(x.Comentario)}</q>` : ''}</span></div>`).join('') || '<div><small>Ainda não respondeu.</small></div>';
+      const dc = c.Admissao && c.Admissao.toDate ? Math.floor((Date.now() - c.Admissao.toDate().getTime()) / 864e5) : null;
+      return { ordem, html: `<div class="ht-pess" onclick="if(!event.target.closest('.ht-det')) this.classList.toggle('aberto')"><div><b>${htEsc(htNome(c.Nome))}</b><small>${dc !== null && dc <= 200 ? 'dia ' + dc + ' · ' : ''}${htEsc(htNome(c.Cargo || ''))}</small></div><div class="ht-meio">${fita}</div><div>${tag}</div><div class="ht-det">${det}</div></div>` };
+    }).sort((a, b) => a.ordem - b.ordem);
+    box.innerHTML = `<div class="ht-box"><h4>Como o time anda</h4><p>Carinha de cada dia nas últimas 2 semanas. Bolinha vazia: não entrou ou pulou. Toque no nome para ver os motivos e o que a pessoa escreveu.</p>${linhas.map(x => x.html).join('')}
+      <div class="ht-leg">${[5,4,3,2,1].map(n => `<span><i style="background:${HT_COR[n]}"></i>${rot[n] || ''}</span>`).join('')}</div></div>`;
+  }
+  window.renderComoOTimeAnda = renderComoOTimeAnda;
+  function renderFiqueDeOlho(){
+    const el = document.getElementById('pendHumorLista'), bl = document.getElementById('pendHumorBloco'); if (!el || !bl) return 0;
+    const al = humorPessoasAlerta();
+    bl.style.display = al.length ? '' : 'none';
+    el.innerHTML = al.map(c => { const x = (window.__humorEquipe[c.cpf] || [])[0] || {}; return `<div class="pendencia-card"><div class="pendencia-info"><b>${htEsc(c.Nome || '')}</b><span>3 dias seguidos pra baixo${(x.Motivos || []).length ? ' · ' + x.Motivos.map(k => HT_MOT[k] || k).join(', ') : ''}. Que tal uma conversa rápida?</span></div><button class="btn-secondary" style="padding:8px 14px; font-size:12.5px;" onclick="closeModal('modalPendenciasGestor'); window.abrirMinhaEquipe()">Ver →</button></div>`; }).join('');
+    return al.length;
+  }
+
   async function atualizarPainelPendenciasGestor(){
     const equipe = window.MINHA_EQUIPE || [];
     if (!equipe.length) return;
@@ -7483,12 +7576,14 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     ]);
     renderFasesTime(equipe);
     try { renderAviseColab(); } catch (e) {}
+    let qtdOlho = 0; try { await carregarHumorEquipe(); qtdOlho = renderFiqueDeOlho(); } catch (e) {}
     const qtdCursos = renderPendCursosGeral(window.__equipeDetalhada || []);
     const qtdSchool = renderPendSchool(window.__equipeDetalhada || []);
     const total = (qtdNovatos || 0) + (qtdCheckin || 0) + (qtdPesquisa || 0) + (qtdCursos || 0) + (qtdChecklist || 0) + (qtdSchool || 0);
     let qtdAvise = 0; try { qtdAvise = (window.MINHA_EQUIPE || []).filter(c => colabPendencias(c, false).length).length; } catch (e) {}
     window.__pendResumo = { parecer: filaDesligadosPendentes.length, checklist: qtdChecklist || 0, feedback: qtdCheckin || 0,
-      trilhas: Math.max(qtdNovatos || 0, qtdCursos || 0), avise: qtdAvise, pesquisa: qtdPesquisa || 0, school: qtdSchool || 0 };
+      trilhas: Math.max(qtdNovatos || 0, qtdCursos || 0), avise: qtdAvise, pesquisa: qtdPesquisa || 0, school: qtdSchool || 0, olho: qtdOlho || 0,
+      olhoNomes: humorPessoasAlerta().map(c => htNome(c.Nome).split(' ').slice(0, 2).join(' ')) };
     const status = document.getElementById('atalhoPendenciasStatus');
     if (status) status.textContent = total > 0 ? `${total} pendência${total === 1 ? '' : 's'}` : 'Tudo em dia';
     try { atualizarBadgeAtalhoEquipe(window.__equipeDetalhada || []); } catch (e) {}
@@ -7539,14 +7634,15 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       r.pesquisa && [r.pesquisa, r.pesquisa === 1 ? 'pesquisa de marco' : 'pesquisas de marco', 'Passe o link ou o QR para a pessoa.'],
       r.school && [r.school, r.school === 1 ? 'pessoa com treinamento no Cabana School' : 'pessoas com treinamento no Cabana School', 'Obrigatórios, sem prazo.'],
     ].filter(Boolean);
-    if (!meus.length && !time.length) return depois();
+    const olho = r.olho ? [[r.olho, r.olho === 1 ? 'pessoa com 3 dias seguidos pra baixo' : 'pessoas com 3 dias seguidos pra baixo', (r.olhoNomes || []).join(', ') + '. Que tal uma conversa rápida?']] : [];
+    if (!meus.length && !time.length && !olho.length) return depois();
     const linha = x => `<div class="rp-linha"><span class="rp-num">${x[0]}</span><div class="rp-txt"><b>${x[1]}</b><small>${x[2]}</small></div></div>`;
     const bloco = (tit, cls, itens) => itens.length ? `<div class="rp-bloco ${cls}"><div class="rp-tit">${tit}</div>${itens.map(linha).join('')}</div>` : '';
     const nome = String((typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || '').trim().split(' ')[0];
     document.getElementById('resumoPendCorpo').innerHTML =
       `<div class="rp-kicker">${nome ? 'Oi, ' + nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase() : 'Oi'}</div>
        <h3 class="rp-h">Tem coisa esperando <span>por você</span></h3>` +
-      bloco('Para você fazer', 'seu', meus) + bloco('Do seu time · você avisa', 'time', time);
+      bloco('Fique de olho', 'time', olho) + bloco('Para você fazer', 'seu', meus) + bloco('Do seu time · você avisa', 'time', time);
     window.__resumoPendMostrado = true;
     const abrir = () => {
       const ocupado = [...document.querySelectorAll('[id^="modal"]')].some(x => x.id !== 'modalResumoPend' && x.style.display === 'flex');
@@ -7674,6 +7770,9 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   // Pesquisa45Fechada/Pesquisa90Fechada já usados pelo popup de marco do próprio colaborador.
   window.__pendPesquisasIndex = [];
   async function renderPendPesquisas(equipe){
+    // dez/2026: pesquisa de 45/90 dias do Forms retirada; não gera mais pendência para o gestor
+    window.__pendPesquisasIndex = [];
+    return 0;
     const lista = document.getElementById('pendPesquisaLista');
     if (!lista) return 0;
     const candidatos = equipe.filter(c => c.Admissao && c.Admissao.toDate && jornadaLancada(c));
@@ -7859,7 +7958,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       const faixa = faixaTempoCasa(dados);
       const slug = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
       const id = [hoje, slug(local), slug(unidade), slug(faixa)].join('_');
-      humorCtx = { cpf, id, hoje, cfg, base: { Data: hoje, Local: local, Unidade: unidade, Regional: String(dados.Regional || ''), Faixa: faixa }, nota: 0, motivos: new Set() };
+      humorCtx = { cpf, id, hoje, cfg, base: { Data: hoje, Local: local, Unidade: unidade, Regional: String(dados.Regional || ''), Faixa: faixa }, nota: 0, motivos: new Set(),
+        pessoa: { Cpf: cpf, Nome: String(dados.Nome || ''), Cargo: String(dados.Cargo || ''), CpfGestor: String(dados.CpfGestor || ''), Gestor: String(dados.Gestor || '') } };
       const nome = String(dados.Apelido || (typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || dados.Nome || '').trim().split(' ')[0];
       document.getElementById('hmOi').textContent = nome ? 'Oi, ' + nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase() : 'Oi';
       document.getElementById('hmCarinhas').innerHTML = [5,4,3,2,1].map(n =>
@@ -7884,6 +7984,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     humorCtx.nota = n;
     const dadosNota = { Total: increment(1) }; dadosNota['N' + n] = increment(1);
     try { await setDoc(doc(db, 'humorAgregado', humorCtx.id), Object.assign({}, humorCtx.base, dadosNota), { merge: true }); } catch (e) { console.warn('humor nota', e); }
+    // dez/2026: resposta com nome (gestor direto e time de Gente leem) em humorDiario/{cpf}_{data}
+    try { await setDoc(doc(db, 'humorDiario', humorCtx.cpf + '_' + humorCtx.hoje), Object.assign({}, humorCtx.base, humorCtx.pessoa, { Nota: n, Motivos: [], Comentario: '', RespondidoEm: serverTimestamp() })); } catch (e) { console.warn('humor diario', e); }
     document.getElementById('hmPasso1').style.display = 'none';
     document.getElementById('hmPasso2').style.display = '';
     document.getElementById('hmEscolha').innerHTML = carinhaSvg(n) + `<b>${HUMOR_ROTULOS[n]}</b>`;
@@ -7897,6 +7999,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     } else apoio.style.display = 'none';
     document.getElementById('hmPergunta').textContent = n >= 4 ? 'O que tá deixando seu dia bom?' : 'O que mais tá pesando hoje?';
     const lista = n >= 4 ? HUMOR_MOTIVOS_POS : HUMOR_MOTIVOS_NEG;
+    { const cm = document.getElementById('hmComentario'); if (cm) cm.value = ''; }
     document.getElementById('hmChips').innerHTML = lista.map(([k, t]) => `<button class="hm-chip" data-k="${k}" onclick="window.alternarMotivoHumor(this)">${t}</button>`).join('');
   };
   window.alternarMotivoHumor = function(el){
@@ -7907,6 +8010,10 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   };
   window.enviarMotivosHumor = async function(){
     if (!humorCtx) return window.fecharHumor();
+    const comentario = String((document.getElementById('hmComentario') || {}).value || '').trim().slice(0, 280);
+    if (humorCtx.motivos.size || comentario) {
+      try { await setDoc(doc(db, 'humorDiario', humorCtx.cpf + '_' + humorCtx.hoje), { Motivos: [...humorCtx.motivos], Comentario: comentario }, { merge: true }); } catch (e) { console.warn('humor diario motivos', e); }
+    }
     if (humorCtx.motivos.size) {
       const campo = humorCtx.nota >= 4 ? 'MotPos' : 'MotNeg';
       const m = {}; humorCtx.motivos.forEach(k => { m[k] = increment(1); });
@@ -8172,7 +8279,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
   }
   // feedbacks que o PRÓPRIO colaborador tem para responder agora (o gerente só avisa)
   const CAMPO_COLAB = { 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' };
-  const JAN_COLAB = { 15: [15, 44], 45: [45, 74], 90: [80, 200] };
+  const JAN_COLAB = { 15: [15, 200], 45: [45, 200], 90: [80, 200] };
   const NOME_COLAB = { 15: 'Seus primeiros 15 dias', 45: 'Seus 45 dias', 90: 'Seus 90 dias' };
   function colabPendencias(c, html){
     const d = diasDeCasa(c); if (d === null || !c) return html ? '' : [];

@@ -419,6 +419,12 @@ window.MARCA_ATIVA = 'jornada';
 .ij-tab.on{color:#121A14;font-weight:600;border-top-color:#00630F;} .ij-atual{margin-left:auto;font-size:12px;color:#6B7269;align-self:center;}
 @media (max-width:1100px){ .ij-k5{grid-template-columns:repeat(3,1fr);} .ij-g3,.ij-p2,.ij-p3{grid-template-columns:1fr;} .ij-p2 > .ij-v{grid-row:auto !important;} .ij-p3 > .ij-v{grid-column:auto !important;} }
 /* termômetro do dia (dez/2026) */
+.hm-fita{ display:flex; gap:3px; } .hm-fita i{ width:16px; height:16px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); } .hm-fita i.v{ background:transparent; box-shadow:inset 0 0 0 1.5px #E4DCCB; }
+.hm-tag{ font-size:12px; font-weight:700; border-radius:999px; padding:4px 10px; white-space:nowrap; } .hm-tag.al{ background:#FFE3D9; color:#B4462B; } .hm-tag.ne{ background:#F2EEE4; color:#6E6E73; }
+.hm-nome{ color:var(--green-dark); font-weight:700; text-decoration:underline; cursor:pointer; background:none; border:none; padding:0; font:inherit; text-align:left; }
+.hm-tl td{ background:var(--cream); } .hm-tl-l{ display:flex; gap:10px; align-items:flex-start; padding:4px 0; font-size:13px; } .hm-tl-l i{ width:18px; height:18px; border-radius:50%; flex:none; margin-top:1px; }
+.hm-tl-l small{ color:var(--ink-soft); } .hm-tl-l q{ display:block; font-style:italic; margin-top:2px; }
+
 .hm-filtros{ display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end; margin:0 0 16px; }
 .hm-filtros label{ display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--ink-soft); font-weight:700; }
 .hm-filtros select{ padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--paper); font-family:inherit; font-size:13.5px; cursor:pointer; }
@@ -756,6 +762,7 @@ window.MARCA_ATIVA = 'jornada';
           </div>
           <div id="importarCargosResultado" style="display:none; margin:-6px 0 18px; font-size:13px; font-weight:600;"></div>
 
+          <div style="display:none;">   <!-- dez/2026: pesquisa de 45/90 dias do Forms retirada; campos guardados só para não apagar o que estava salvo -->
           <div class="upload-block">
             <div class="txt">
               <b>Pesquisas de 45 e 90 dias</b>
@@ -771,6 +778,7 @@ window.MARCA_ATIVA = 'jornada';
               <label>Link da pesquisa de 90 dias</label>
               <input type="text" id="pesquisaLink90Input" placeholder="Cole o link do Google Forms">
             </div>
+          </div>
           </div>
           <div class="upload-block" style="margin-top:6px;">
             <div class="txt">
@@ -1267,17 +1275,24 @@ window.MARCA_ATIVA = 'jornada';
           <div class="field" style="flex:none;"><button class="btn-primary" onclick="window.hmSalvarContato()">Salvar</button></div>
         </div>
         <small id="hmCfgStatus" style="font-size:12.5px; font-weight:700;"></small>
-        <p style="font-size:12.5px; color:var(--ink-soft); margin:10px 0 0;">Anônimo de verdade: nenhuma resposta é gravada com nome ou CPF. Cada resposta soma +1 na conta do dia do local, da unidade e da faixa de tempo de casa. Recortes com menos de 5 respostas no período não mostram resultado, para ninguém ser identificado.</p>
+        <p style="font-size:12.5px; color:var(--ink-soft); margin:10px 0 0;">Com nome desde 09/12/2026: a pessoa é avisada no cartão de que a resposta vai para o gestor direto e para o time de Gente. O gestor vê o time dele em Minha equipe ("Como o time anda") e recebe "Fique de olho" quando alguém tem 3 respostas seguidas em Meio pra baixo ou Dia difícil. Os números por local abaixo continuam sem mostrar recortes com menos de 5 respostas.</p>
       </div>
 
       <div class="hm-filtros">
         <label>Período <select id="hmPeriodo" onchange="window.carregarHumor()"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="0">Tudo</option></select></label>
         <label>Local <select id="hmLocal" onchange="window.renderHumor()"><option value="">Todos</option><option value="Loja">Lojas</option><option value="Casa Cabana">Escritório (Casa Cabana)</option><option value="Cozinha Central">Fábrica (Cozinha Central)</option></select></label>
         <label>Regional <select id="hmRegional" onchange="window.renderHumor()"><option value="">Todas</option></select></label>
+        <label>Gestor <select id="hmGestor" onchange="window.renderHumor()"><option value="">Todos</option></select></label>
         <span id="hmCarregando" style="font-size:12.5px; color:var(--ink-soft);"></span>
       </div>
 
       <div class="kpi-row" id="hmKpis"></div>
+
+      <div class="panel-card hm-card">
+        <h4>Por pessoa</h4>
+        <p class="sub">Quem está mais pra baixo aparece primeiro. Clique no nome para ver a linha do tempo, os motivos e o que a pessoa escreveu.</p>
+        <div class="hm-tab-wrap"><table><thead><tr><th>Pessoa</th><th>Local · unidade</th><th>Gestor</th><th>Últimas 2 semanas</th><th>Respostas</th><th>Média</th><th>O que mais pesa</th><th></th></tr></thead><tbody id="hmPorPessoa"></tbody></table></div>
+      </div>
 
       <div class="panel-card hm-card">
         <h4>Por local</h4>
@@ -6424,7 +6439,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   // Ainda não disponível = a pessoa não chegou no dia em que libera; Não se aplica = fora da regra.
   const SIT_FB = {   // libera, vence, até quando dá para fazer
     g: { 15: [15, 25, 90], 45: [45, 55, 90], 90: [80, 90, 200] },
-    c: { 15: [15, 25, 44], 45: [45, 55, 74], 90: [80, 90, 200] }
+    c: { 15: [15, 25, 200], 45: [45, 55, 200], 90: [80, 90, 200] }   // dez/2026: os três da pessoa ficam abertos até o dia 200
   };
   const SIT_PESQ = { 45: [45, 89], 90: [90, 134] };
   function sitData(v){ const d = ijData(v); return d ? d.toLocaleDateString('pt-BR') : ''; }
@@ -6503,11 +6518,11 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   }
   // uma linha por pessoa ativa (até 200 dias de casa), com a situação de tudo que é cobrado
   function situacaoPorPessoa(filtro){
-    const cab = ['Colaborador', 'CPF', 'Cargo', 'Loja', 'Local', 'Regional', 'Gestor', 'Admissão', 'Dias de casa', 'Trilhas da Jornada', 'Checklist (gestor)', 'Feedback 15 dias (gestor)', 'Feedback 45 dias (gestor)', 'Feedback 90 dias (gestor)', 'Seus primeiros 15 dias (pessoa)', 'Seus 45 dias (pessoa)', 'Seus 90 dias (pessoa)', 'Pesquisa 45 dias', 'Pesquisa 90 dias'];
+    const cab = ['Colaborador', 'CPF', 'Cargo', 'Loja', 'Local', 'Regional', 'Gestor', 'Admissão', 'Dias de casa', 'Trilhas da Jornada', 'Checklist (gestor)', 'Feedback 15 dias (gestor)', 'Feedback 45 dias (gestor)', 'Feedback 90 dias (gestor)', 'Seus primeiros 15 dias (pessoa)', 'Seus 45 dias (pessoa)', 'Seus 90 dias (pessoa)'];
     const pessoas = colaboradoresCache.filter(c => c.Status !== 'inativo' && c.Nivel !== 'Admin' && (!filtro || filtro(c))).filter(c => { const d = ijDias(c); return d !== null && d >= -15 && d <= 200; })
       .sort((a, b) => (ijDias(b) || 0) - (ijDias(a) || 0));
     const linhas = pessoas.map(c => [c.Nome || c.cpf, c.cpf, c.Cargo || '', c.Loja || '', window.normLocal ? window.normLocal(c.Local, [c.Loja, c.Regional].join(' ')) : (c.Local || ''), c.Regional || '', c.Gestor || '', sitData(c.Admissao), ijDias(c),
-      sitTrilhas(c), sitChecklist(c), sitFeedback(c, 'g', 15), sitFeedback(c, 'g', 45), sitFeedback(c, 'g', 90), sitFeedback(c, 'c', 15), sitFeedback(c, 'c', 45), sitFeedback(c, 'c', 90), sitPesquisa(c, 45), sitPesquisa(c, 90)]);
+      sitTrilhas(c), sitChecklist(c), sitFeedback(c, 'g', 15), sitFeedback(c, 'g', 45), sitFeedback(c, 'g', 90), sitFeedback(c, 'c', 15), sitFeedback(c, 'c', 45), sitFeedback(c, 'c', 90)]);
     return [cab, ...(linhas.length ? linhas : [['Ninguém com até 200 dias de casa agora.']])];
   }
   // situação de um curso obrigatório da Jornada para a pessoa (coluna "Prazo" do relatório por curso)
@@ -6596,7 +6611,8 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       return `<div class="ds-fbpar"><div class="ds-fbm">${m} dias</div>${ladoG}${ladoC}</div>`;
     }).join('');
     const feedbacks = sec('Feedbacks de 15, 45 e 90 dias', fb);
-    const pesquisas = sec('Pesquisas de marco', `<div class="ds-linha">45 dias: ${tag(sitPesquisa(c, 45))}</div><div class="ds-linha">90 dias: ${tag(sitPesquisa(c, 90))}</div>`);
+    const pesqAnt = [45, 90].filter(m => c['Pesquisa' + m + 'Respondida'] || (ijPesqEntregue[c.cpf] || {})[String(m)]);   // dez/2026: Forms retirado; só histórico
+    const pesquisas = pesqAnt.length ? sec('Pesquisas antigas (Forms, até nov/2026)', pesqAnt.map(m => `<div class="ds-linha">${m} dias: ${tag(sitPesquisa(c, m))}</div>`).join('')) : '';
 
     const velho = document.getElementById('dossieOverlay'); if (velho) velho.remove();
     const ov = document.createElement('div'); ov.id = 'dossieOverlay';
@@ -6891,12 +6907,12 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const LIBG = { 15: 15, 45: 45, 90: 80 }, VENG = { 15: 25, 45: 55, 90: 90 }, regG = { 15: c30, 45: c45, 90: c90 };
     [15, 45, 90].forEach(m => tipos.push(linhaTipo(`Feedback de ${m} dias`, 'Gerente', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= LIBG[m] && d <= (m === 90 ? 200 : 90) && ijAntesInicio(c) <= LIBG[m]; })
       .map(c => { const d = ijDias(c), f = !!regG[m][c.cpf]; return { c, st: f ? 'feito' : d > VENG[m] ? 'atrasado' : 'prazo', obs: f ? '' : d > VENG[m] ? `venceu no dia ${VENG[m]}` : `vence no dia ${VENG[m]}` }; }))));
-    const JANC = { 15: [15, 44], 45: [45, 74], 90: [80, 200] }, CAMPOC = { 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }, NOMEC = { 15: '"Seus primeiros 15 dias"', 45: '"Seus 45 dias"', 90: '"Seus 90 dias"' };
-    [15, 45, 90].forEach(m => tipos.push(linhaTipo(`${NOMEC[m]} (colaborador)`, 'Colaborador', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= JANC[m][0] && d <= JANC[m][1] + 30 && ijAntesInicio(c) <= JANC[m][0]; })
-      .map(c => { const d = ijDias(c), f = !!c[CAMPOC[m]]; return { c, st: f ? 'feito' : d > JANC[m][1] ? 'atrasado' : 'prazo', obs: f ? '' : d > JANC[m][1] ? 'janela encerrada sem resposta' : `aberto até o dia ${JANC[m][1]}` }; }), 'Não responderam')));
+    const JANC = { 15: [15, 200], 45: [45, 200], 90: [80, 200] }, CAMPOC = { 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }, NOMEC = { 15: '"Seus primeiros 15 dias"', 45: '"Seus 45 dias"', 90: '"Seus 90 dias"' };
+    [15, 45, 90].forEach(m => tipos.push(linhaTipo(`${NOMEC[m]} (colaborador)`, 'Colaborador', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= JANC[m][0] && d <= JANC[m][1] && ijAntesInicio(c) <= JANC[m][0]; })
+      .map(c => { const d = ijDias(c), f = !!c[CAMPOC[m]], v = { 15: 25, 45: 55, 90: 90 }[m]; return { c, st: f ? 'feito' : d > v ? 'atrasado' : 'prazo', obs: f ? '' : d > JANC[m][1] ? 'janela encerrada sem resposta' : d > v ? `atrasado há ${d - v} dias (aberto até o dia ${JANC[m][1]})` : `vence no dia ${v}` }; }), 'Não responderam')));
     const l20 = new Set((typeof lojasPesquisa20 !== 'undefined' ? lojasPesquisa20 : []).map(ijChave));
     const JANP = { 20: [20, 44], 45: [45, 89], 90: [90, 134] };
-    [20, 45, 90].forEach(m => tipos.push(linhaTipo(`Pesquisa de ${m} dias${m === 20 ? ' (lojas novas)' : ''}`, 'Colaborador', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= JANP[m][0] && d <= JANP[m][1] + 15 && (m !== 20 || l20.has(ijChave(c.Loja))); })
+    [20].forEach(m => tipos.push(linhaTipo(`Pesquisa de ${m} dias${m === 20 ? ' (lojas novas)' : ''}`, 'Colaborador', ativosT.filter(c => { const d = ijDias(c); return d !== null && d >= JANP[m][0] && d <= JANP[m][1] + 15 && (m !== 20 || l20.has(ijChave(c.Loja))); })
       .map(c => { const d = ijDias(c), f = !!c['Pesquisa' + m + 'Respondida'] || !!(ijPesqEntregue[c.cpf] || {})[String(m)]; return { c, st: f ? 'feito' : d > JANP[m][1] ? 'atrasado' : 'prazo', obs: f ? '' : d > JANP[m][1] ? 'janela encerrada sem confirmar' : `aberta até o dia ${JANP[m][1]}` }; }), 'Não responderam')));
     tipos.push(linhaTipo('Parecer de desligamento (loja)', 'Gerente', desligParecer.map(c => { const p = desl[c.cpf], f = !!(p && !p.Descartado && p.Motivo); return { c, st: f ? 'feito' : 'atrasado', obs: f ? '' : 'saiu sem parecer' }; }), 'Pendentes'));
 
@@ -6964,7 +6980,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
         ${ijKpi('Respostas de "Seus primeiros 15 dias"', R.respPm.length, `de ${R.elegPm.length} elegíveis (${ijFmtPct(ijPct(R.respPm.length, R.elegPm.length))})`)}
         ${ijKpi('Casos com divergência', divs.length, 'requerem análise do DHO', divs.length ? C.aci : '')}
         ${ijKpi('Colaboradores com alerta', R.comAlerta.length, 'farol vermelho, dúvida sobre o potencial ou intenção "não"', R.comAlerta.length ? C.aci : '', R.comAlerta.length ? "ijLista('alerta')" : '')}
-        ${ijKpi('Pesquisa de 45 dias confirmada', ijFmtPct(ijPct(R.eleg45.filter(c => c.Pesquisa45Respondida || (ijPesqEntregue[c.cpf] || {})['45']).length, R.eleg45.length)), `${R.eleg45.filter(c => c.Pesquisa45Respondida || (ijPesqEntregue[c.cpf] || {})['45']).length} de ${R.eleg45.length} elegíveis`)}
+        ${ijKpi('Responderam "Seus 45 dias"', ijFmtPct(ijPct(R.eleg45.filter(c => c.Checkin45ColabEm).length, R.eleg45.length)), `${R.eleg45.filter(c => c.Checkin45ColabEm).length} de ${R.eleg45.length} elegíveis`)}
       </div>`;
     // ===== página 3 =====
     const tot90 = R.deslig90.length, coresI = { Colaborador: C.br, Empresa: C.ac, 'Fim de contrato': C.s3, Outro: C.prev, 'Sem parecer': '#CFC8B8', 'Parecer não exigido': '#E5E1D6' };
@@ -7082,7 +7098,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
   const HM_MOT = { ritmo:'Ritmo de trabalho', equipe:'Equipe', lideranca:'Liderança', clientes:'Clientes', cansaco:'Cansaço', vida:'Vida fora do trabalho', conquista:'Uma conquista', nada:'Nada em especial' };
   const HM_FAIXAS = ['Até 15 dias','16 a 45 dias','46 a 90 dias','91 dias a 1 ano','Mais de 1 ano','Sem data'];
   const HM_DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-  let hmCfg = {}, hmDocs = [], hmAnt = [], hmIni = '', hmCfgOuvindo = false;
+  let hmCfg = {}, hmDocs = [], hmAnt = [], hmIni = '', hmCfgOuvindo = false, hmPess = [], hmAbertos = new Set();
   const hmNomeLocal = l => (HM_LOCAIS.find(x => x[0] === l) || [l, l])[1];
   const hmEsc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const hmDataStr = d => d.toLocaleDateString('sv-SE');
@@ -7155,7 +7171,13 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       const todos = []; snap.forEach(d => todos.push(d.data()));
       hmDocs = todos.filter(d => !hmIni || d.Data >= hmIni);
       hmAnt = hmIni ? todos.filter(d => d.Data < hmIni) : [];
-      const regs = [...new Set(hmDocs.map(d => d.Regional).filter(Boolean))].sort();
+      try {
+        const sp = await getDocs(hmIni ? query(collection(db, 'humorDiario'), where('Data', '>=', hmIni)) : collection(db, 'humorDiario'));
+        hmPess = []; sp.forEach(d => hmPess.push(d.data()));
+      } catch (e) { console.warn('humorDiario', e); hmPess = []; }
+      { const gs = [...new Set(hmPess.map(d => d.Gestor).filter(Boolean))].sort(), sg = document.getElementById('hmGestor'), at = sg.value;
+        sg.innerHTML = '<option value="">Todos</option>' + gs.map(g => `<option${g === at ? ' selected' : ''}>${hmEsc(g)}</option>`).join(''); }
+      const regs = [...new Set(hmDocs.concat(hmPess).map(d => d.Regional).filter(Boolean))].sort();
       const sel = document.getElementById('hmRegional'); const atual = sel.value;
       sel.innerHTML = '<option value="">Todas</option>' + regs.map(r => `<option${r === atual ? ' selected' : ''}>${hmEsc(r)}</option>`).join('');
       if (car) car.textContent = '';
@@ -7171,7 +7193,42 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const max = it[0][1];
     return it.map(([k, v]) => `<div class="hm-barra"><span>${hmEsc(HM_MOT[k] || k)}</span><div class="tr"><span style="width:${v / max * 100}%; background:var(--green);"></span></div><b>${Math.round(v / base * 100)}%</b></div>`).join('');
   }
+
+  function hmPessoasFiltradas(){
+    const loc = (document.getElementById('hmLocal') || {}).value || '', reg = (document.getElementById('hmRegional') || {}).value || '', ges = (document.getElementById('hmGestor') || {}).value || '';
+    return hmPess.filter(d => (!loc || d.Local === loc) && (!reg || d.Regional === reg) && (!ges || d.Gestor === ges));
+  }
+  function hmAgrupaPessoas(lista){
+    const g = {};
+    lista.forEach(d => { (g[d.Cpf] = g[d.Cpf] || { Cpf: d.Cpf, Nome: d.Nome, Local: d.Local, Unidade: d.Unidade, Gestor: d.Gestor, r: [] }).r.push(d); });
+    return Object.values(g).map(p => {
+      p.r.sort((a, b) => b.Data.localeCompare(a.Data));
+      const u = p.r[0]; Object.assign(p, { Nome: u.Nome, Local: u.Local, Unidade: u.Unidade, Gestor: u.Gestor });
+      p.media = p.r.reduce((a, x) => a + Number(x.Nota), 0) / p.r.length;
+      p.alerta = p.r.length >= 3 && p.r.slice(0, 3).every(x => Number(x.Nota) <= 2) && p.r[0].Data >= hmDataStr(new Date(Date.now() - 5 * 864e5));
+      const m = {}; p.r.filter(x => Number(x.Nota) <= 3).forEach(x => (x.Motivos || []).forEach(k => { m[k] = (m[k] || 0) + 1; }));
+      const top = Object.entries(m).sort((a, b) => b[1] - a[1])[0]; p.pesa = top ? (HM_MOT[top[0]] || top[0]) : '';
+      return p;
+    }).sort((a, b) => (b.alerta - a.alerta) || (a.media - b.media) || String(a.Nome).localeCompare(String(b.Nome)));
+  }
+  const hmDiaBr = ds => ['dom','seg','ter','qua','qui','sex','sáb'][new Date(ds + 'T12:00:00').getDay()] + ', ' + ds.slice(8, 10) + '/' + ds.slice(5, 7);
+  window.hmAbrirPessoa = function(cpf){ if (hmAbertos.has(cpf)) hmAbertos.delete(cpf); else hmAbertos.add(cpf); window.renderHumor(); };
+  function hmRenderPessoas(){
+    const el = document.getElementById('hmPorPessoa'); if (!el) return;
+    const pess = hmAgrupaPessoas(hmPessoasFiltradas());
+    const dias = []; for (let i = 13; i >= 0; i--) dias.push(hmDataStr(new Date(Date.now() - i * 864e5)));
+    el.innerHTML = pess.length ? pess.map(p => {
+      const porDia = {}; p.r.forEach(x => { porDia[x.Data] = x; });
+      const fita = `<div class="hm-fita">${dias.map(d => porDia[d] ? `<i style="background:${HM_CORES[porDia[d].Nota]}" title="${hmDiaBr(d)}: ${HM_ROT[porDia[d].Nota]}"></i>` : '<i class="v"></i>').join('')}</div>`;
+      const tag = p.alerta ? '<span class="hm-tag al">3 dias pra baixo</span>' : p.media < 3 && p.r.length >= 3 ? '<span class="hm-tag al">Média baixa</span>' : '';
+      const nomeLink = typeof window.dossieLink === 'function' ? '' : '';
+      let h = `<tr><td><button class="hm-nome" onclick="window.hmAbrirPessoa('${p.Cpf}')">${hmEsc(p.Nome)}</button></td><td>${hmNomeLocal(p.Local)}${p.Unidade && p.Unidade !== p.Local ? ' · ' + hmEsc(p.Unidade) : ''}</td><td>${hmEsc(p.Gestor)}</td><td>${fita}</td><td>${p.r.length}</td><td><span class="hm-idx ${hmCorIdx(p.media)}">${hmFmtIdx(p.media)}</span></td><td>${hmEsc(p.pesa) || '–'}</td><td>${tag}</td></tr>`;
+      if (hmAbertos.has(p.Cpf)) h += `<tr class="hm-tl"><td colspan="8">${p.r.slice(0, 30).map(x => `<div class="hm-tl-l"><i style="background:${HM_CORES[x.Nota]}"></i><span><b>${HM_ROT[x.Nota]}</b> <small>${hmDiaBr(x.Data)}${(x.Motivos || []).length ? ' · ' + x.Motivos.map(k => HM_MOT[k] || k).join(', ') : ''}</small>${x.Comentario ? `<q>${hmEsc(x.Comentario)}</q>` : ''}</span></div>`).join('')}</td></tr>`;
+      return h;
+    }).join('') : '<tr><td colspan="8" class="hm-vazio">Nenhuma resposta com nome no período.</td></tr>';
+  }
   window.renderHumor = function(){
+    hmRenderPessoas();
     const docs = hmFiltra(hmDocs), ant = hmFiltra(hmAnt);
     const g = hmSoma(docs);
     const ok = g.n >= HM_MIN;
@@ -7256,7 +7313,10 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     const g = hmSoma(docs);
     const mot = (obj, base) => Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) => [HM_MOT[k] || k, v, base >= HM_MIN ? Math.round(v / base * 100) + '%' : 'Menos de 5 respostas']);
     abas.push({ nome: 'Motivos', linhas: [['O que mais tá pesando', 'Vezes', '% de quem marcou Normal ou abaixo'], ...mot(g.neg, g.negBase), [], ['O que tá deixando o dia bom', 'Vezes', '% de quem marcou Tô bem ou voando'], ...mot(g.pos, g.posBase)] });
-    abas.push({ nome: 'Sobre', linhas: [['Termômetro do dia'], ['Período: ' + per], ['Anônimo: nenhuma resposta tem nome ou CPF. Recortes com menos de 5 respostas não mostram resultado.'], ['Índice: média das carinhas, de 1 (Dia difícil) a 5 (Tô voando).'], ['Participação: respostas dividido por quantas pessoas viram a pergunta (quem tocou em "Agora não" conta como viu).']] });
+    { const pess = hmAgrupaPessoas(hmPessoasFiltradas());
+      abas.unshift({ nome: 'Por pessoa', linhas: [['Pessoa', 'CPF', 'Local', 'Unidade', 'Gestor', 'Respostas', 'Média (1 a 5)', 'O que mais pesa', 'Alerta', 'Última resposta'], ...pess.map(p => [p.Nome, p.Cpf, hmNomeLocal(p.Local), p.Unidade, p.Gestor, p.r.length, Number(p.media.toFixed(2)), p.pesa, p.alerta ? '3 dias seguidos pra baixo' : '', p.r[0].Data.split('-').reverse().join('/') + ' · ' + HM_ROT[p.r[0].Nota]])] });
+      abas.splice(1, 0, { nome: 'Respostas com nome', linhas: [['Data', 'Pessoa', 'CPF', 'Cargo', 'Local', 'Unidade', 'Gestor', 'Carinha', 'Nota', 'Motivos', 'Comentário'], ...hmPessoasFiltradas().slice().sort((a, b) => b.Data.localeCompare(a.Data) || String(a.Nome).localeCompare(String(b.Nome))).map(x => [x.Data.split('-').reverse().join('/'), x.Nome, x.Cpf, x.Cargo || '', hmNomeLocal(x.Local), x.Unidade, x.Gestor, HM_ROT[x.Nota], x.Nota, (x.Motivos || []).map(k => HM_MOT[k] || k).join(', '), x.Comentario || ''])] }); }
+    abas.push({ nome: 'Sobre', linhas: [['Termômetro do dia'], ['Período: ' + per], ['Desde 09/12/2026 as respostas têm nome (abas Por pessoa e Respostas com nome). Nas abas por grupo, recortes com menos de 5 respostas não mostram resultado.'], ['Índice: média das carinhas, de 1 (Dia difícil) a 5 (Tô voando).'], ['Participação: respostas dividido por quantas pessoas viram a pergunta (quem tocou em "Agora não" conta como viu).']] });
     baixarXLSXMultiAba(abas, `termometro-do-dia-${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
   window.salvarInicioJornada = async function(){
@@ -7339,7 +7399,7 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
       if (window.ijLancado && !window.ijLancado(c)) return;   // local ainda sem Jornada
       const d = Math.floor((agora - c.Admissao.toDate()) / 86400000);
       const antes = window.ijAntesInicioDe ? window.ijAntesInicioDe(c) : 0;
-      [[15, 15, 44], [45, 45, 74], [90, 80, 200]].forEach(([m, ini, fim]) => {
+      [[15, 15, 200], [45, 45, 200], [90, 80, 200]].forEach(([m, ini, fim]) => {
         if (d >= ini && d <= fim && antes <= ini && !feitosM[m].has(c.cpf) && !c[{ 15: 'Checkin30ColabEm', 45: 'Checkin45ColabEm', 90: 'Checkin90ColabEm' }[m]])
           pendentes.push({ ...c, _nome: c.Nome || c.cpf, _marco: m, Nome: (c.Nome || c.cpf) + ' (' + m + ' dias)' });
       });
