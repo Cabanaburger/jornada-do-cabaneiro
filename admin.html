@@ -418,6 +418,28 @@ window.MARCA_ATIVA = 'jornada';
 .ij-tab{appearance:none;border:0;background:none;font:inherit;font-size:13px;color:#575F56;border-top:3px solid transparent;padding:0 14px;cursor:pointer;}
 .ij-tab.on{color:#121A14;font-weight:600;border-top-color:#00630F;} .ij-atual{margin-left:auto;font-size:12px;color:#6B7269;align-self:center;}
 @media (max-width:1100px){ .ij-k5{grid-template-columns:repeat(3,1fr);} .ij-g3,.ij-p2,.ij-p3{grid-template-columns:1fr;} .ij-p2 > .ij-v{grid-row:auto !important;} .ij-p3 > .ij-v{grid-column:auto !important;} }
+/* termômetro do dia (dez/2026) */
+.hm-filtros{ display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end; margin:0 0 16px; }
+.hm-filtros label{ display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--ink-soft); font-weight:700; }
+.hm-filtros select{ padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--paper); font-family:inherit; font-size:13.5px; cursor:pointer; }
+.hm-card{ padding:20px 22px; margin-bottom:18px; }
+.hm-card h4{ font-family:var(--display); font-weight:400; font-size:17px; margin:0 0 4px; }
+.hm-card .sub{ margin:0 0 14px; font-size:12.5px; }
+.hm-grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:18px; }
+.hm-grid2 .hm-card{ margin-bottom:18px; }
+.hm-tab-wrap{ overflow-x:auto; }
+.hm-dist{ display:flex; height:16px; border-radius:99px; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); min-width:200px; }
+.hm-dist span{ display:block; height:100%; }
+.hm-legenda{ display:flex; gap:14px; flex-wrap:wrap; margin-top:12px; font-size:12px; color:var(--ink-soft); }
+.hm-legenda i{ display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:5px; vertical-align:-2px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.1); }
+.hm-idx{ font-family:var(--display); font-size:18px; }
+.hm-baixo{ color:#B4462B; font-weight:700; }
+.hm-alto{ color:#17762A; font-weight:700; }
+.hm-vazio{ color:var(--ink-soft); font-size:12.5px; font-style:italic; }
+.hm-barra{ display:grid; grid-template-columns:150px 1fr 48px; gap:10px; align-items:center; padding:6px 0; font-size:13px; }
+.hm-barra .tr{ background:var(--cream); border-radius:99px; height:12px; overflow:hidden; }
+.hm-barra .tr span{ display:block; height:100%; border-radius:99px; }
+.hm-barra b{ text-align:right; font-variant-numeric:tabular-nums; }
 .sch-lin{ display:flex; align-items:center; gap:16px; padding:16px 0; border-bottom:1px solid var(--line); }
 .sch-lin > div:first-child{ flex:1; }
 .sch-lin b{ display:block; font-size:14px; }
@@ -449,6 +471,7 @@ window.MARCA_ATIVA = 'jornada';
       <h6>Dados</h6>
       <div class="navitem" onclick="goTab('relatorios', this)"><span class="ic">📊</span> Relatórios &amp; adesão</div>
       <div class="navitem" onclick="abrirIndicadores(this)"><span class="ic">📈</span> Indicadores da Jornada</div>
+      <div class="navitem" onclick="goTab('humor', this); window.carregarHumor && window.carregarHumor()"><span class="ic">🙂</span> Termômetro do dia</div>
     </div>
     <div class="navgroup">
       <h6>Engajamento</h6>
@@ -1218,6 +1241,87 @@ window.MARCA_ATIVA = 'jornada';
         <h4 style="font-family:var(--display); font-weight:400; font-size:16px; margin:0 0 6px;">Quais cursos entram</h4>
         <p class="sub" style="margin:0;">Em Cursos, ao criar ou editar, escolha em "Onde aparece": Jornada, Cabana School ou os dois. Curso sem essa escolha continua só na Jornada, como hoje. No Cabana School, todo curso liberado para a pessoa (pelo público, cargo ou local) conta como treinamento dela e aparece como pendente até ela concluir. Não tem prazo.</p>
         <div id="schCursosResumo" style="margin-top:14px; font-size:13px;"></div>
+      </div>
+    </section>
+
+    <section class="tabpage" id="tab-humor">
+      <div class="topline">
+        <div>
+          <div class="crumb">Admin / Dados</div>
+          <h1>Termômetro do dia</h1>
+        </div>
+        <button class="new-btn" onclick="window.baixarHumor()">Baixar Excel</button>
+      </div>
+
+      <div class="panel-card" style="padding:22px; margin-bottom:20px;">
+        <div class="sch-lin" style="padding-top:0;">
+          <div><b>Perguntar "Como você tá hoje?"</b><span style="display:block; font-size:12.5px; color:var(--ink-soft); margin-top:2px;">Aparece uma vez por dia, no primeiro acesso, para toda a base. Ligue só depois de publicar a regra nova do Firebase (coleção humorAgregado).</span></div>
+          <div class="status-toggle" id="hmAtivoToggle">
+            <button onclick="window.hmAlternarAtivo(true)">Ligado</button>
+            <button class="on" onclick="window.hmAlternarAtivo(false)">Desligado</button>
+          </div>
+        </div>
+        <div class="field-row" style="margin-top:14px; align-items:flex-end;">
+          <div class="field"><label>Texto do botão para quem marca carinha baixa</label><input type="text" id="hmContatoTexto" placeholder="Falar com o time de Gente"></div>
+          <div class="field"><label>Link do botão (WhatsApp, e-mail ou formulário)</label><input type="text" id="hmContatoLink" placeholder="https://wa.me/55119... ou mailto:gente@..."></div>
+          <div class="field" style="flex:none;"><button class="btn-primary" onclick="window.hmSalvarContato()">Salvar</button></div>
+        </div>
+        <small id="hmCfgStatus" style="font-size:12.5px; font-weight:700;"></small>
+        <p style="font-size:12.5px; color:var(--ink-soft); margin:10px 0 0;">Anônimo de verdade: nenhuma resposta é gravada com nome ou CPF. Cada resposta soma +1 na conta do dia do local, da unidade e da faixa de tempo de casa. Recortes com menos de 5 respostas no período não mostram resultado, para ninguém ser identificado.</p>
+      </div>
+
+      <div class="hm-filtros">
+        <label>Período <select id="hmPeriodo" onchange="window.carregarHumor()"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="0">Tudo</option></select></label>
+        <label>Local <select id="hmLocal" onchange="window.renderHumor()"><option value="">Todos</option><option value="Loja">Lojas</option><option value="Casa Cabana">Escritório (Casa Cabana)</option><option value="Cozinha Central">Fábrica (Cozinha Central)</option></select></label>
+        <label>Regional <select id="hmRegional" onchange="window.renderHumor()"><option value="">Todas</option></select></label>
+        <span id="hmCarregando" style="font-size:12.5px; color:var(--ink-soft);"></span>
+      </div>
+
+      <div class="kpi-row" id="hmKpis"></div>
+
+      <div class="panel-card hm-card">
+        <h4>Por local</h4>
+        <p class="sub">Índice de 1 a 5 e distribuição das carinhas. A seta compara com o período anterior do mesmo tamanho.</p>
+        <div class="hm-tab-wrap"><table><thead><tr><th>Local</th><th>Respostas</th><th>Participação</th><th>Índice</th><th>Tô bem ou voando</th><th style="min-width:220px;">Distribuição</th><th>Vs anterior</th></tr></thead><tbody id="hmPorLocal"></tbody></table></div>
+        <div class="hm-legenda" id="hmLegenda"></div>
+      </div>
+
+      <div class="hm-grid2">
+        <div class="panel-card hm-card">
+          <h4>Semana a semana</h4>
+          <p class="sub">Índice médio por semana (começando na segunda). Semana com menos de 5 respostas fica sem ponto.</p>
+          <div id="hmSemanas"></div>
+        </div>
+        <div class="panel-card hm-card">
+          <h4>Dia da semana</h4>
+          <p class="sub">Índice médio por dia da semana, no período e local escolhidos.</p>
+          <div id="hmDiaSemana"></div>
+        </div>
+      </div>
+
+      <div class="hm-grid2">
+        <div class="panel-card hm-card">
+          <h4>O que mais tá pesando</h4>
+          <p class="sub">Percentual sobre quem marcou Normal, Meio pra baixo ou Dia difícil. Escolher motivo é opcional e dá para marcar mais de um.</p>
+          <div id="hmMotNeg"></div>
+        </div>
+        <div class="panel-card hm-card">
+          <h4>O que tá deixando o dia bom</h4>
+          <p class="sub">Percentual sobre quem marcou Tô bem ou Tô voando.</p>
+          <div id="hmMotPos"></div>
+        </div>
+      </div>
+
+      <div class="panel-card hm-card">
+        <h4>Por unidade</h4>
+        <p class="sub">Lojas, escritório e fábrica separados. Unidade com menos de 5 respostas no período aparece sem resultado.</p>
+        <div class="hm-tab-wrap"><table><thead><tr><th>Unidade</th><th>Local</th><th>Regional</th><th>Respostas</th><th>Participação</th><th>Índice</th><th>Tô bem ou voando</th><th>Mais pesando</th></tr></thead><tbody id="hmPorUnidade"></tbody></table></div>
+      </div>
+
+      <div class="panel-card hm-card">
+        <h4>Por tempo de casa</h4>
+        <p class="sub">Ajuda a ver se quem acabou de chegar está mais para baixo.</p>
+        <div class="hm-tab-wrap"><table><thead><tr><th>Tempo de casa</th><th>Respostas</th><th>Índice</th><th>Tô bem ou voando</th><th style="min-width:220px;">Distribuição</th></tr></thead><tbody id="hmPorFaixa"></tbody></table></div>
       </div>
     </section>
 
@@ -6967,6 +7071,193 @@ document.querySelectorAll('.visib-chip').forEach(chip=>{
     document.getElementById('ijModalCorpo').innerHTML = linhas.length ? `<table class="ij-tb"><tr><th>Nome</th><th>Loja</th><th>Cargo</th><th>Detalhe</th></tr>${linhas.map(l => `${trD(l)}${l.map(x => `<td>${ijEsc(x)}</td>`).join('')}</tr>`).join('')}</table>` : ijVazio('Ninguém nesta lista.');
     window.__ijListaAtual = { titulo, linhas };
     m.style.display = 'flex';
+  };
+  // ===== termômetro do dia (dez/2026) =====
+  // Lê humorAgregado (contadores por dia + local + unidade + faixa de tempo de casa, sem CPF)
+  // e configuracoes/humor ({Ativo, ContatoTexto, ContatoLink}).
+  const HM_MIN = 5;
+  const HM_CORES = { 5:'#B2F771', 4:'#DDF5BF', 3:'#F1E4CC', 2:'#FFC8B3', 1:'#FF5D31' };
+  const HM_ROT = { 5:'Tô voando', 4:'Tô bem', 3:'Normal', 2:'Meio pra baixo', 1:'Dia difícil' };
+  const HM_LOCAIS = [['Loja','Lojas'],['Casa Cabana','Escritório (Casa Cabana)'],['Cozinha Central','Fábrica (Cozinha Central)']];
+  const HM_MOT = { ritmo:'Ritmo de trabalho', equipe:'Equipe', lideranca:'Liderança', clientes:'Clientes', cansaco:'Cansaço', vida:'Vida fora do trabalho', conquista:'Uma conquista', nada:'Nada em especial' };
+  const HM_FAIXAS = ['Até 15 dias','16 a 45 dias','46 a 90 dias','91 dias a 1 ano','Mais de 1 ano','Sem data'];
+  const HM_DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  let hmCfg = {}, hmDocs = [], hmAnt = [], hmIni = '', hmCfgOuvindo = false;
+  const hmNomeLocal = l => (HM_LOCAIS.find(x => x[0] === l) || [l, l])[1];
+  const hmEsc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const hmDataStr = d => d.toLocaleDateString('sv-SE');
+  function hmSoma(docs){
+    const r = { n:0, vistos:0, N:{1:0,2:0,3:0,4:0,5:0}, neg:{}, pos:{}, negBase:0, posBase:0 };
+    docs.forEach(d => {
+      r.n += Number(d.Total) || 0; r.vistos += Number(d.Vistos) || 0;
+      [1,2,3,4,5].forEach(k => { r.N[k] += Number(d['N' + k]) || 0; });
+      Object.entries(d.MotNeg || {}).forEach(([k, v]) => { r.neg[k] = (r.neg[k] || 0) + (Number(v) || 0); });
+      Object.entries(d.MotPos || {}).forEach(([k, v]) => { r.pos[k] = (r.pos[k] || 0) + (Number(v) || 0); });
+    });
+    r.negBase = r.N[1] + r.N[2] + r.N[3]; r.posBase = r.N[4] + r.N[5];
+    r.idx = r.n ? (r.N[1] + 2*r.N[2] + 3*r.N[3] + 4*r.N[4] + 5*r.N[5]) / r.n : null;
+    r.bem = r.n ? (r.N[4] + r.N[5]) / r.n : null;
+    r.part = r.vistos ? Math.min(1, r.n / r.vistos) : null;
+    return r;
+  }
+  const hmFmtIdx = v => v == null ? '–' : v.toFixed(1).replace('.', ',');
+  const hmPct = v => v == null ? '–' : Math.round(v * 100) + '%';
+  const hmCorIdx = v => v == null ? '' : v < 3 ? 'hm-baixo' : v >= 4 ? 'hm-alto' : '';
+  function hmDist(r){
+    if (!r.n) return '';
+    return '<div class="hm-dist">' + [5,4,3,2,1].map(k => r.N[k] ? `<span title="${HM_ROT[k]}: ${r.N[k]} (${Math.round(r.N[k] / r.n * 100)}%)" style="width:${r.N[k] / r.n * 100}%; background:${HM_CORES[k]}"></span>` : '').join('') + '</div>';
+  }
+  function hmFiltra(docs){
+    const loc = (document.getElementById('hmLocal') || {}).value || '';
+    const reg = (document.getElementById('hmRegional') || {}).value || '';
+    return docs.filter(d => (!loc || d.Local === loc) && (!reg || d.Regional === reg));
+  }
+  function hmOuvirCfg(){
+    if (hmCfgOuvindo) return; hmCfgOuvindo = true;
+    onSnapshot(doc(db, 'configuracoes', 'humor'), snap => {
+      hmCfg = snap.exists() ? snap.data() : {};
+      const bt = document.querySelectorAll('#hmAtivoToggle button');
+      if (bt.length) { bt[0].classList.toggle('on', hmCfg.Ativo === true); bt[1].classList.toggle('on', hmCfg.Ativo !== true); }
+      const t = document.getElementById('hmContatoTexto'), l = document.getElementById('hmContatoLink');
+      if (t && document.activeElement !== t) t.value = hmCfg.ContatoTexto || '';
+      if (l && document.activeElement !== l) l.value = hmCfg.ContatoLink || '';
+    }, () => {});
+  }
+  window.hmAlternarAtivo = async function(v){
+    if (v === (hmCfg.Ativo === true)) return;
+    const msg = v ? 'Ligar o "Como você tá hoje?" para toda a base agora?\n\nConfira antes se a regra nova do Firebase (humorAgregado) já foi publicada.' : 'Desligar o "Como você tá hoje?"?\n\nAs respostas que já existem continuam aqui.';
+    if (!confirm(msg)) return;
+    try { await setDoc(doc(db, 'configuracoes', 'humor'), { Ativo: v, [v ? 'LigadoEm' : 'DesligadoEm']: serverTimestamp() }, { merge: true }); }
+    catch (e) { console.error(e); alert('Não foi possível salvar agora. Tenta de novo.'); }
+  };
+  window.hmSalvarContato = async function(){
+    const st = document.getElementById('hmCfgStatus');
+    const texto = document.getElementById('hmContatoTexto').value.trim();
+    const link = document.getElementById('hmContatoLink').value.trim();
+    if (link && !/^(https:\/\/|mailto:|tel:)/i.test(link)) { st.textContent = 'O link precisa começar com https://, mailto: ou tel:'; st.style.color = '#B4462B'; return; }
+    try { await setDoc(doc(db, 'configuracoes', 'humor'), { ContatoTexto: texto, ContatoLink: link }, { merge: true }); st.textContent = '✅ Salvo.'; st.style.color = '#17762A'; }
+    catch (e) { console.error(e); st.textContent = 'Não foi possível salvar.'; st.style.color = '#B4462B'; }
+  };
+  window.carregarHumor = async function(){
+    hmOuvirCfg();
+    const dias = Number((document.getElementById('hmPeriodo') || {}).value || 30);
+    const car = document.getElementById('hmCarregando'); if (car) car.textContent = 'Carregando…';
+    try {
+      const hoje = new Date();
+      let ref = collection(db, 'humorAgregado'), qy = ref;
+      if (dias) {
+        const ini = new Date(hoje); ini.setDate(ini.getDate() - dias + 1);
+        const iniAnt = new Date(ini); iniAnt.setDate(iniAnt.getDate() - dias);
+        hmIni = hmDataStr(ini);
+        qy = query(ref, where('Data', '>=', hmDataStr(iniAnt)));
+      } else hmIni = '';
+      const snap = await getDocs(qy);
+      const todos = []; snap.forEach(d => todos.push(d.data()));
+      hmDocs = todos.filter(d => !hmIni || d.Data >= hmIni);
+      hmAnt = hmIni ? todos.filter(d => d.Data < hmIni) : [];
+      const regs = [...new Set(hmDocs.map(d => d.Regional).filter(Boolean))].sort();
+      const sel = document.getElementById('hmRegional'); const atual = sel.value;
+      sel.innerHTML = '<option value="">Todas</option>' + regs.map(r => `<option${r === atual ? ' selected' : ''}>${hmEsc(r)}</option>`).join('');
+      if (car) car.textContent = '';
+    } catch (e) {
+      console.error('humor', e); hmDocs = []; hmAnt = [];
+      if (car) car.textContent = 'Não foi possível ler as respostas (confira se a regra humorAgregado foi publicada).';
+    }
+    window.renderHumor();
+  };
+  function hmBarras(obj, base){
+    const it = Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+    if (base < HM_MIN || !it.length) return `<div class="hm-vazio">${base < HM_MIN ? 'Menos de 5 respostas nesse grupo.' : 'Ninguém escolheu motivo ainda.'}</div>`;
+    const max = it[0][1];
+    return it.map(([k, v]) => `<div class="hm-barra"><span>${hmEsc(HM_MOT[k] || k)}</span><div class="tr"><span style="width:${v / max * 100}%; background:var(--green);"></span></div><b>${Math.round(v / base * 100)}%</b></div>`).join('');
+  }
+  window.renderHumor = function(){
+    const docs = hmFiltra(hmDocs), ant = hmFiltra(hmAnt);
+    const g = hmSoma(docs);
+    const ok = g.n >= HM_MIN;
+    document.getElementById('hmKpis').innerHTML = [
+      ['Índice do período', ok ? hmFmtIdx(g.idx) + '<small style="display:inline; font-size:14px;"> de 5</small>' : '–', ok ? 'média das carinhas' : 'precisa de 5 respostas'],
+      ['Tô bem ou voando', ok ? hmPct(g.bem) : '–', 'das respostas'],
+      ['Respostas', g.n, 'no período e filtro'],
+      ['Participação', hmPct(g.part), `${g.n} de ${g.vistos} que viram a pergunta`],
+    ].map(k => `<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+    document.getElementById('hmLegenda').innerHTML = [5,4,3,2,1].map(k => `<span><i style="background:${HM_CORES[k]}"></i>${HM_ROT[k]}</span>`).join('');
+    // por local
+    const locSel = (document.getElementById('hmLocal') || {}).value || '';
+    document.getElementById('hmPorLocal').innerHTML = HM_LOCAIS.filter(l => !locSel || l[0] === locSel).map(([k, nome]) => {
+      const r = hmSoma(docs.filter(d => d.Local === k)), a = hmSoma(ant.filter(d => d.Local === k));
+      if (r.n < HM_MIN) return `<tr><td><b>${nome}</b></td><td>${r.n}</td><td>${hmPct(r.part)}</td><td colspan="4" class="hm-vazio">Menos de 5 respostas no período</td></tr>`;
+      let vs = '–';
+      if (a.n >= HM_MIN) { const dlt = r.idx - a.idx; vs = Math.abs(dlt) < 0.05 ? 'estável' : `<span class="${dlt < 0 ? 'hm-baixo' : 'hm-alto'}">${dlt < 0 ? '▼' : '▲'} ${hmFmtIdx(Math.abs(dlt))}</span>`; if (dlt <= -0.3) vs += ' <span class="hm-baixo">atenção</span>'; }
+      return `<tr><td><b>${nome}</b></td><td>${r.n}</td><td>${hmPct(r.part)}</td><td><span class="hm-idx ${hmCorIdx(r.idx)}">${hmFmtIdx(r.idx)}</span></td><td>${hmPct(r.bem)}</td><td>${hmDist(r)}</td><td>${vs}</td></tr>`;
+    }).join('');
+    // semanas (linha por local)
+    const semana = ds => { const d = new Date(ds + 'T12:00:00'); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return hmDataStr(d); };
+    const semanas = [...new Set(docs.map(d => semana(d.Data)))].sort();
+    const series = HM_LOCAIS.filter(l => !locSel || l[0] === locSel).map(([k, nome], i) => ({ nome, cor: ['#00630F', '#FF5D31', '#6B4EFF'][i], pts: semanas.map(w => { const r = hmSoma(docs.filter(d => d.Local === k && semana(d.Data) === w)); return r.n >= HM_MIN ? r.idx : null; }) }));
+    document.getElementById('hmSemanas').innerHTML = semanas.length ? hmGrafico(semanas, series) : '<div class="hm-vazio">Sem respostas no período.</div>';
+    // dia da semana
+    const ordemDias = [1,2,3,4,5,6,0];
+    document.getElementById('hmDiaSemana').innerHTML = ordemDias.map(wd => {
+      const r = hmSoma(docs.filter(d => new Date(d.Data + 'T12:00:00').getDay() === wd));
+      const ok2 = r.n >= HM_MIN;
+      return `<div class="hm-barra"><span>${HM_DIAS[wd]}</span><div class="tr"><span style="width:${ok2 ? (r.idx - 1) / 4 * 100 : 0}%; background:${ok2 ? (r.idx < 3 ? '#FF5D31' : r.idx >= 4 ? '#00630F' : '#C9B48A') : 'transparent'};"></span></div><b>${ok2 ? hmFmtIdx(r.idx) : '–'}</b></div>`;
+    }).join('') + '<div class="hm-vazio" style="margin-top:6px;">A barra vai de 1 (vazia) a 5 (cheia). Dia com menos de 5 respostas fica com traço.</div>';
+    // motivos
+    document.getElementById('hmMotNeg').innerHTML = hmBarras(g.neg, g.negBase);
+    document.getElementById('hmMotPos').innerHTML = hmBarras(g.pos, g.posBase);
+    // por unidade
+    const unidades = {};
+    docs.forEach(d => { const k = d.Local + '|' + d.Unidade; (unidades[k] = unidades[k] || { Local: d.Local, Unidade: d.Unidade, Regional: d.Regional, docs: [] }).docs.push(d); });
+    const linhasU = Object.values(unidades).map(u => Object.assign(u, { r: hmSoma(u.docs) })).sort((a, b) => (a.r.n >= HM_MIN ? 0 : 1) - (b.r.n >= HM_MIN ? 0 : 1) || (a.r.idx || 0) - (b.r.idx || 0) || String(a.Unidade).localeCompare(String(b.Unidade)));
+    document.getElementById('hmPorUnidade').innerHTML = linhasU.length ? linhasU.map(u => {
+      const r = u.r;
+      if (r.n < HM_MIN) return `<tr><td>${hmEsc(u.Unidade)}</td><td>${hmNomeLocal(u.Local)}</td><td>${hmEsc(u.Regional)}</td><td>${r.n}</td><td>${hmPct(r.part)}</td><td colspan="3" class="hm-vazio">Menos de 5 respostas</td></tr>`;
+      const top = Object.entries(r.neg).sort((a, b) => b[1] - a[1])[0];
+      return `<tr><td><b>${hmEsc(u.Unidade)}</b></td><td>${hmNomeLocal(u.Local)}</td><td>${hmEsc(u.Regional)}</td><td>${r.n}</td><td>${hmPct(r.part)}</td><td><span class="hm-idx ${hmCorIdx(r.idx)}">${hmFmtIdx(r.idx)}</span></td><td>${hmPct(r.bem)}</td><td>${top && r.negBase >= HM_MIN ? hmEsc(HM_MOT[top[0]] || top[0]) : '–'}</td></tr>`;
+    }).join('') : '<tr><td colspan="8" class="hm-vazio">Sem respostas no período.</td></tr>';
+    // por faixa
+    document.getElementById('hmPorFaixa').innerHTML = HM_FAIXAS.map(f => {
+      const r = hmSoma(docs.filter(d => d.Faixa === f));
+      if (!r.n) return '';
+      if (r.n < HM_MIN) return `<tr><td>${f}</td><td>${r.n}</td><td colspan="3" class="hm-vazio">Menos de 5 respostas</td></tr>`;
+      return `<tr><td><b>${f}</b></td><td>${r.n}</td><td><span class="hm-idx ${hmCorIdx(r.idx)}">${hmFmtIdx(r.idx)}</span></td><td>${hmPct(r.bem)}</td><td>${hmDist(r)}</td></tr>`;
+    }).join('') || '<tr><td colspan="5" class="hm-vazio">Sem respostas no período.</td></tr>';
+  };
+  function hmGrafico(rotulos, series){
+    const W = 520, H = 220, L = 34, R = 12, T = 12, B = 30;
+    const x = i => rotulos.length === 1 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (rotulos.length - 1);
+    const y = v => T + (5 - v) / 4 * (H - T - B);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;" role="img" aria-label="Índice por semana">`;
+    [1,2,3,4,5].forEach(v => { svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E8E1D2" stroke-width="1"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#8A8172">${v}</text>`; });
+    const passo = Math.ceil(rotulos.length / 8);
+    rotulos.forEach((r, i) => { if (i % passo === 0) svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8A8172">${r.slice(8, 10)}/${r.slice(5, 7)}</text>`; });
+    series.forEach(s => {
+      let d = '', abre = true;
+      s.pts.forEach((v, i) => { if (v == null) { abre = true; return; } d += (abre ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' '; abre = false; });
+      if (d) svg += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      s.pts.forEach((v, i) => { if (v != null) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.cor}"><title>${s.nome}, semana de ${rotulos[i].slice(8, 10)}/${rotulos[i].slice(5, 7)}: ${hmFmtIdx(v)}</title></circle>`; });
+    });
+    svg += '</svg>';
+    return svg + '<div class="hm-legenda">' + series.map(s => `<span><i style="background:${s.cor}"></i>${s.nome}</span>`).join('') + '</div>';
+  }
+  window.baixarHumor = function(){
+    const docs = hmFiltra(hmDocs);
+    const per = (document.getElementById('hmPeriodo') || {}).selectedOptions?.[0]?.textContent || '';
+    const cab = ['Respostas', 'Viram a pergunta', 'Participação', 'Índice (1 a 5)', 'Tô bem ou voando', ...[5,4,3,2,1].map(k => HM_ROT[k])];
+    const vals = r => r.n < HM_MIN ? [r.n, r.vistos, hmPct(r.part), 'Menos de 5 respostas', '', '', '', '', '', ''] : [r.n, r.vistos, hmPct(r.part), Number(r.idx.toFixed(2)), hmPct(r.bem), ...[5,4,3,2,1].map(k => r.N[k])];
+    const abas = [];
+    abas.push({ nome: 'Por local', linhas: [['Local', ...cab], ...HM_LOCAIS.map(([k, n]) => { const r = hmSoma(docs.filter(d => d.Local === k)); return r.vistos ? [n, ...vals(r)] : null; }).filter(Boolean), ['Total', ...vals(hmSoma(docs))]] });
+    const un = {}; docs.forEach(d => { const k = d.Local + '|' + d.Unidade; (un[k] = un[k] || { L: d.Local, U: d.Unidade, R: d.Regional, d: [] }).d.push(d); });
+    abas.push({ nome: 'Por unidade', linhas: [['Unidade', 'Local', 'Regional', ...cab], ...Object.values(un).map(u => [u.U, hmNomeLocal(u.L), u.R, ...vals(hmSoma(u.d))])] });
+    abas.push({ nome: 'Por tempo de casa', linhas: [['Tempo de casa', ...cab], ...HM_FAIXAS.map(f => [f, ...vals(hmSoma(docs.filter(d => d.Faixa === f)))]).filter(l => l[1])] });
+    const dias = [...new Set(docs.map(d => d.Data))].sort();
+    abas.push({ nome: 'Por dia e local', linhas: [['Data', 'Local', ...cab], ...dias.flatMap(dt => HM_LOCAIS.map(([k, n]) => { const r = hmSoma(docs.filter(d => d.Data === dt && d.Local === k)); return r.vistos ? [dt.split('-').reverse().join('/'), n, ...vals(r)] : null; }).filter(Boolean))] });
+    const g = hmSoma(docs);
+    const mot = (obj, base) => Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) => [HM_MOT[k] || k, v, base >= HM_MIN ? Math.round(v / base * 100) + '%' : 'Menos de 5 respostas']);
+    abas.push({ nome: 'Motivos', linhas: [['O que mais tá pesando', 'Vezes', '% de quem marcou Normal ou abaixo'], ...mot(g.neg, g.negBase), [], ['O que tá deixando o dia bom', 'Vezes', '% de quem marcou Tô bem ou voando'], ...mot(g.pos, g.posBase)] });
+    abas.push({ nome: 'Sobre', linhas: [['Termômetro do dia'], ['Período: ' + per], ['Anônimo: nenhuma resposta tem nome ou CPF. Recortes com menos de 5 respostas não mostram resultado.'], ['Índice: média das carinhas, de 1 (Dia difícil) a 5 (Tô voando).'], ['Participação: respostas dividido por quantas pessoas viram a pergunta (quem tocou em "Agora não" conta como viu).']] });
+    baixarXLSXMultiAba(abas, `termometro-do-dia-${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
   window.salvarInicioJornada = async function(){
     const v = document.getElementById('inicioJornadaInput').value, res = document.getElementById('inicioJornadaResultado');

@@ -4352,6 +4352,53 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
   .rp-btn.sec{ flex:none; min-width:0; background:transparent; color:#00630F; box-shadow:inset 0 0 0 1.5px #00630F; }
   @media (max-width: 520px){ .rp-caixa{ padding:24px 20px 18px; } .rp-h{ font-size:25px; } .rp-acoes{ flex-direction:column; } .rp-btn, .rp-btn.sec{ width:100%; flex:none; } }
 </style>
+<!-- termômetro do dia (dez/2026): uma vez por dia, anônimo, entra só na conta do local -->
+<div id="modalHumor" style="display:none; position:fixed; inset:0; background:rgba(30,26,20,0.55); backdrop-filter:blur(3px); align-items:center; justify-content:center; z-index:94;" onclick="if(event.target===this) window.fecharHumor()">
+  <div class="hm-caixa" role="dialog" aria-labelledby="hmTitulo">
+    <button class="rp-x" onclick="window.fecharHumor()" aria-label="Fechar">✕</button>
+    <div id="hmPasso1">
+      <div class="rp-kicker" id="hmOi">Oi</div>
+      <h3 class="rp-h" id="hmTitulo">Como você tá <span>hoje?</span></h3>
+      <div class="hm-carinhas" id="hmCarinhas"></div>
+      <p class="hm-anon">Anônimo: sua resposta entra só na conta do seu local, sem o seu nome.</p>
+      <button class="hm-pular" onclick="window.fecharHumor()">Agora não</button>
+    </div>
+    <div id="hmPasso2" style="display:none;">
+      <div class="hm-escolha" id="hmEscolha"></div>
+      <div class="hm-apoio" id="hmApoio" style="display:none;"></div>
+      <h4 class="hm-perg" id="hmPergunta"></h4>
+      <div class="hm-chips" id="hmChips"></div>
+      <div class="rp-acoes">
+        <button class="rp-btn" id="hmEnviar" onclick="window.enviarMotivosHumor()">Pronto</button>
+        <button class="rp-btn sec" onclick="window.fecharHumor()">Pular</button>
+      </div>
+    </div>
+    <div id="hmPasso3" style="display:none; text-align:center; padding:10px 0 4px;">
+      <h3 class="rp-h" style="margin-bottom:6px;">Valeu por <span>contar</span></h3>
+      <p class="hm-anon" style="margin:0;">Amanhã a gente pergunta de novo.</p>
+    </div>
+  </div>
+</div>
+<style>
+  .hm-caixa{ position:relative; background:#FAF4E9; border-radius:24px; width:min(560px,94vw); max-height:90vh; overflow-y:auto; padding:28px 28px 22px; box-shadow:0 24px 60px rgba(0,0,0,.25); color:#1D1D1F; }
+  .hm-carinhas{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:4px 0 14px; }
+  .hm-car{ border:none; background:#fff; border-radius:18px; padding:12px 4px 10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:8px; font-family:inherit; transition:transform .15s, box-shadow .15s; }
+  .hm-car:hover, .hm-car:focus-visible{ transform:translateY(-3px); box-shadow:0 8px 18px rgba(0,0,0,.1); outline:none; }
+  .hm-car svg{ width:52px; height:52px; display:block; }
+  .hm-car b{ font-size:12.5px; line-height:1.15; font-weight:700; color:#1D1D1F; text-align:center; }
+  .hm-anon{ font-size:12.5px; color:#6E6E73; margin:0 0 10px; }
+  .hm-pular{ background:none; border:none; padding:6px 0; color:#00630F; font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; text-decoration:underline; text-underline-offset:3px; }
+  .hm-escolha{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .hm-escolha svg{ width:46px; height:46px; flex:none; }
+  .hm-escolha b{ font-family:'Cooper Nouveau','Fraunces',Georgia,serif; font-size:22px; font-weight:700; color:#00630F; }
+  .hm-apoio{ background:#fff; border-radius:16px; padding:14px 16px; margin-bottom:16px; box-shadow:inset 4px 0 0 #FF5D31; font-size:14px; line-height:1.4; }
+  .hm-apoio a{ display:inline-block; margin-top:10px; background:#FF5D31; color:#000; font-weight:700; text-decoration:none; border-radius:999px; padding:9px 16px; font-size:13.5px; }
+  .hm-perg{ margin:0 0 10px; font-size:17px; font-weight:800; }
+  .hm-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .hm-chip{ border:none; border-radius:999px; padding:9px 14px; background:#fff; box-shadow:inset 0 0 0 1.5px #E4DCCB; font-family:inherit; font-size:14px; font-weight:600; color:#1D1D1F; cursor:pointer; }
+  .hm-chip.on{ background:#00630F; color:#FAF4E9; box-shadow:none; }
+  @media (max-width: 520px){ .hm-caixa{ padding:24px 16px 18px; } .hm-carinhas{ gap:5px; } .hm-car{ padding:10px 2px 8px; border-radius:14px; } .hm-car svg{ width:40px; height:40px; } .hm-car b{ font-size:11px; } }
+</style>
 <div id="modalPendenciasGestor" style="display:none; position:fixed; inset:0; background:rgba(30,26,20,0.6); backdrop-filter:blur(3px); align-items:center; justify-content:center; z-index:92;">
   <div style="background:var(--paper); border-radius:22px; box-shadow:var(--shadow); width:min(760px,94vw); max-height:86vh; display:flex; flex-direction:column; overflow:hidden;">
     <div style="padding:20px 24px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;">
@@ -5594,7 +5641,7 @@ function playerHTML(c){
     // adiciona ?cpf=...&cursoId=... no link, pra o curso saber de quem é o resultado
     // (necessário pro cabana-quiz-tracker.js gravar a prova certa no Firestore)
     const separador = c.link.includes('?') ? '&' : '?';
-    const linkComParametros = `${c.link}${separador}cpf=${encodeURIComponent(window.currentCpf || '')}&cursoId=${encodeURIComponent(c.id)}`;
+    const linkComParametros = `${c.link}${separador}cpf=${encodeURIComponent(window.currentCpf || '')}&cursoId=${encodeURIComponent(c.id)}${window.__ctxCurso || ''}`;
     return `
       <a href="${linkComParametros}" target="_blank" style="display:block; background:var(--ink); border-radius:26px; overflow:hidden; box-shadow:0 30px 60px -24px rgba(0,0,0,0.5); text-decoration:none; cursor:pointer;">
         <div style="height:280px; display:flex; align-items:center; justify-content:center; position:relative; ${capaStyle}">
@@ -5721,7 +5768,7 @@ function reabrirConteudoProva(cursoId){
   const c = (window.CURSOS_TODOS || CURSOS).find(x=>x.id===cursoId);
   if(!c || !c.link) return;
   const separador = c.link.includes('?') ? '&' : '?';
-  const url = `${c.link}${separador}cpf=${encodeURIComponent(window.currentCpf || '')}&cursoId=${encodeURIComponent(c.id)}`;
+  const url = `${c.link}${separador}cpf=${encodeURIComponent(window.currentCpf || '')}&cursoId=${encodeURIComponent(c.id)}${window.__ctxCurso || ''}`;
   window.abrirCursoTela(url, c.titulo);
 }
 function abrirCurso(cursoId){
@@ -7769,6 +7816,108 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     if (!c || !c.Admissao || !c.Admissao.toDate) return null;
     return Math.floor((new Date() - c.Admissao.toDate()) / 86400000);
   }
+  // ===== termômetro do dia (dez/2026) =====
+  // Aparece no primeiro acesso do dia (uma vez só, valendo para Jornada e School), quando
+  // configuracoes/humor.Ativo = true. Nada é gravado com CPF: a resposta soma +1 em um contador
+  // humorAgregado/{data}_{local}_{unidade}_{faixa}. Na ficha da pessoa fica só a data em que o
+  // cartão apareceu (HumorDia), para não perguntar de novo; a nota não vai para lá.
+  const HUMOR_ROTULOS = { 5: 'Tô voando', 4: 'Tô bem', 3: 'Normal', 2: 'Meio pra baixo', 1: 'Dia difícil' };
+  const HUMOR_MOTIVOS_NEG = [['ritmo','Ritmo de trabalho'],['equipe','Equipe'],['lideranca','Liderança'],['clientes','Clientes'],['cansaco','Cansaço'],['vida','Vida fora do trabalho'],['nada','Nada em especial']];
+  const HUMOR_MOTIVOS_POS = [['ritmo','Ritmo de trabalho'],['equipe','Equipe'],['lideranca','Liderança'],['clientes','Clientes'],['conquista','Uma conquista'],['vida','Vida fora do trabalho'],['nada','Nada em especial']];
+  function carinhaSvg(n){
+    const cor = { 5:'#B2F771', 4:'#DDF5BF', 3:'#F1E4CC', 2:'#FFC8B3', 1:'#FF5D31' }[n];
+    const boca = {
+      5: '<path d="M16 29 Q26 41 36 29 Z" fill="#1D1D1F"/>',
+      4: '<path d="M17 30 Q26 37 35 30" stroke="#1D1D1F" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      3: '<path d="M18 32 H34" stroke="#1D1D1F" stroke-width="3" stroke-linecap="round"/>',
+      2: '<path d="M18 35 Q26 29 34 35" stroke="#1D1D1F" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      1: '<path d="M17 37 Q26 27 35 37" stroke="#1D1D1F" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M13 18 L21 14.5 M39 18 L31 14.5" stroke="#1D1D1F" stroke-width="2.6" stroke-linecap="round"/>',
+    }[n];
+    const olhos = n === 5 ? '<path d="M16 21 Q19 17 22 21 M30 21 Q33 17 36 21" stroke="#1D1D1F" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      : '<circle cx="19" cy="22" r="2.8" fill="#1D1D1F"/><circle cx="33" cy="22" r="2.8" fill="#1D1D1F"/>';
+    return `<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="${cor}"/>${olhos}${boca}</svg>`;
+  }
+  function hojeLocal(){ return new Date().toLocaleDateString('sv-SE'); }
+  function faixaTempoCasa(dados){
+    if (!dados || !dados.Admissao || !dados.Admissao.toDate) return 'Sem data';
+    const d = Math.floor((Date.now() - dados.Admissao.toDate().getTime()) / 86400000);
+    if (d <= 15) return 'Até 15 dias'; if (d <= 45) return '16 a 45 dias'; if (d <= 90) return '46 a 90 dias';
+    if (d <= 365) return '91 dias a 1 ano'; return 'Mais de 1 ano';
+  }
+  let humorCtx = null;
+  async function iniciarHumor(cpf, dados){
+    try {
+      const hoje = hojeLocal();
+      let jaViu = false;
+      try { jaViu = localStorage.getItem('humorDia_' + cpf) === hoje; } catch (e) {}
+      if (jaViu || dados.HumorDia === hoje) return;
+      const sc = await getDoc(doc(db, 'configuracoes', 'humor'));
+      const cfg = sc.exists() ? sc.data() : {};
+      if (!cfg.Ativo) return;
+      const local = normLocal(dados.Local, [dados.Loja, dados.Regional].join(' '));
+      const unidade = String(dados.Loja || local || '').trim() || local;
+      const faixa = faixaTempoCasa(dados);
+      const slug = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+      const id = [hoje, slug(local), slug(unidade), slug(faixa)].join('_');
+      humorCtx = { cpf, id, hoje, cfg, base: { Data: hoje, Local: local, Unidade: unidade, Regional: String(dados.Regional || ''), Faixa: faixa }, nota: 0, motivos: new Set() };
+      const nome = String(dados.Apelido || (typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || dados.Nome || '').trim().split(' ')[0];
+      document.getElementById('hmOi').textContent = nome ? 'Oi, ' + nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase() : 'Oi';
+      document.getElementById('hmCarinhas').innerHTML = [5,4,3,2,1].map(n =>
+        `<button class="hm-car" onclick="window.escolherHumor(${n})" aria-label="${HUMOR_ROTULOS[n]}">${carinhaSvg(n)}<b>${HUMOR_ROTULOS[n]}</b></button>`).join('');
+      const abrir = async () => {
+        const ocupado = [...document.querySelectorAll('[id^="modal"]')].some(x => x.id !== 'modalHumor' && x.style.display === 'flex');
+        if (ocupado) return setTimeout(abrir, 1500);
+        document.getElementById('hmPasso1').style.display = '';
+        document.getElementById('hmPasso2').style.display = 'none';
+        document.getElementById('hmPasso3').style.display = 'none';
+        openModal('modalHumor');
+        // marca que o cartão apareceu hoje (pular também conta: não pergunta de novo no dia)
+        try { localStorage.setItem('humorDia_' + cpf, hoje); } catch (e) {}
+        try { await setDoc(doc(db, 'colaboradores', cpf), { HumorDia: hoje }, { merge: true }); } catch (e) { console.warn('humor marca', e); }
+        try { await setDoc(doc(db, 'humorAgregado', id), Object.assign({}, humorCtx.base, { Vistos: increment(1) }), { merge: true }); } catch (e) { console.warn('humor visto', e); }
+      };
+      setTimeout(abrir, 1200);
+    } catch (e) { console.warn('humor', e); }
+  }
+  window.escolherHumor = async function(n){
+    if (!humorCtx || humorCtx.nota) return;
+    humorCtx.nota = n;
+    const dadosNota = { Total: increment(1) }; dadosNota['N' + n] = increment(1);
+    try { await setDoc(doc(db, 'humorAgregado', humorCtx.id), Object.assign({}, humorCtx.base, dadosNota), { merge: true }); } catch (e) { console.warn('humor nota', e); }
+    document.getElementById('hmPasso1').style.display = 'none';
+    document.getElementById('hmPasso2').style.display = '';
+    document.getElementById('hmEscolha').innerHTML = carinhaSvg(n) + `<b>${HUMOR_ROTULOS[n]}</b>`;
+    const apoio = document.getElementById('hmApoio');
+    if (n <= 2) {
+      const c = humorCtx.cfg || {};
+      const link = String(c.ContatoLink || '').trim();
+      apoio.innerHTML = (n === 1 ? 'Dia difícil acontece.' : 'Tem dia que pesa mesmo.') + ' Se quiser conversar, o time de Gente tá aqui pra ouvir, sem julgamento.' +
+        (link ? `<br><a href="${link.replace(/"/g, '&quot;')}" target="_blank" rel="noopener">${String(c.ContatoTexto || 'Quero conversar').replace(/</g, '&lt;')}</a>` : '');
+      apoio.style.display = '';
+    } else apoio.style.display = 'none';
+    document.getElementById('hmPergunta').textContent = n >= 4 ? 'O que tá deixando seu dia bom?' : 'O que mais tá pesando hoje?';
+    const lista = n >= 4 ? HUMOR_MOTIVOS_POS : HUMOR_MOTIVOS_NEG;
+    document.getElementById('hmChips').innerHTML = lista.map(([k, t]) => `<button class="hm-chip" data-k="${k}" onclick="window.alternarMotivoHumor(this)">${t}</button>`).join('');
+  };
+  window.alternarMotivoHumor = function(el){
+    if (!humorCtx) return;
+    const k = el.dataset.k;
+    if (humorCtx.motivos.has(k)) { humorCtx.motivos.delete(k); el.classList.remove('on'); }
+    else { humorCtx.motivos.add(k); el.classList.add('on'); }
+  };
+  window.enviarMotivosHumor = async function(){
+    if (!humorCtx) return window.fecharHumor();
+    if (humorCtx.motivos.size) {
+      const campo = humorCtx.nota >= 4 ? 'MotPos' : 'MotNeg';
+      const m = {}; humorCtx.motivos.forEach(k => { m[k] = increment(1); });
+      try { await setDoc(doc(db, 'humorAgregado', humorCtx.id), { [campo]: m }, { merge: true }); } catch (e) { console.warn('humor motivos', e); }
+      humorCtx.motivos = new Set();
+    }
+    document.getElementById('hmPasso2').style.display = 'none';
+    document.getElementById('hmPasso3').style.display = '';
+    setTimeout(() => window.fecharHumor(), 1600);
+  };
+  window.fecharHumor = function(){ closeModal('modalHumor'); };
   const NAO_LANCADO = 8.64e15;
   // datas de início (geral e por local): lidas uma vez, para TODO mundo (antes só o painel do gestor lia,
   // e para o colaborador o local parecia "não lançado", escondendo o feedback dele)
@@ -9789,6 +9938,8 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     lojaColaboradorAtual = loja;
     regionalColaboradorAtual = dados.Regional || '';
     localColaboradorAtual = normLocal(dados.Local, [dados.Loja, dados.Regional].join(' '));
+    // o curso recebe a regional e a loja (ex.: trilha de benefícios de loja mostra o VR para o Rio)
+    window.__ctxCurso = '&regional=' + encodeURIComponent(dados.Regional || '') + '&loja=' + encodeURIComponent(dados.Loja || '');
     contratacaoColaboradorAtual = dados.TipoContratacao === 'PJ' ? 'PJ' : 'CLT';
     carregarCategorias();
     carregarCursosEProgresso(cpf);
@@ -9802,6 +9953,7 @@ ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
     iniciarCarta(dados);
     iniciarPainelGestor(cpf);
     iniciarSchool(cpf, dados);
+    iniciarHumor(cpf, dados);
 
     // menu do avatar com nome, cargo e loja reais
     const info = document.getElementById('avatarMenuInfo');
