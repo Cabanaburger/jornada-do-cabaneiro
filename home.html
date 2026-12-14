@@ -4686,7 +4686,7 @@ html.sch-aberto [id^="modal"]{ z-index:90 !important; }
         </div>
         <div class="footer-col">
           <h6 data-i18n="footer_suporte">Suporte</h6>
-          <a href="mailto:treinamento@cabanaburger.com.br?subject=Dúvida sobre a Jornada do Cabaneiro" data-i18n="footer_fale_rh">Fale com o RH</a>
+          <a href="mailto:alodp@cabanaburger.com.br?subject=Dúvida sobre a Jornada do Cabaneiro" data-i18n="footer_fale_rh">Fale com o RH</a>
           <a href="#" onclick="openModal('modalSenha'); return false;" data-i18n="footer_esqueci_senha">Esqueci minha senha</a>
         </div>
       </div>
@@ -4831,7 +4831,7 @@ var I18N = {
   cta_comecar: { pt: 'Começar', es: 'Empezar' },
 
   esqueci_senha_titulo: { pt: 'Esqueci minha senha', es: 'Olvidé mi contraseña' },
-  esqueci_senha_texto: { pt: 'A redefinição de senha é feita com ajuda do RH ou do líder da sua loja. Procure a pessoa responsável presencialmente, ou mande um e-mail pra treinamento@cabanaburger.com.br informando seu nome completo e a loja onde você trabalha. A senha será redefinida pelo painel administrativo.', es: 'El restablecimiento de contraseña se hace con ayuda de RRHH o del líder de tu tienda. Busca a la persona responsable en persona, o envía un correo a treinamento@cabanaburger.com.br indicando tu nombre completo y la tienda donde trabajas. La contraseña será restablecida desde el panel administrativo.' },
+  esqueci_senha_texto: { pt: 'A redefinição de senha é feita com ajuda do RH ou do líder da sua loja. Procure a pessoa responsável presencialmente, ou mande um e-mail pra alodp@cabanaburger.com.br informando seu nome completo e a loja onde você trabalha. A senha será redefinida pelo painel administrativo.', es: 'El restablecimiento de contraseña se hace con ayuda de RRHH o del líder de tu tienda. Busca a la persona responsable en persona, o envía un correo a alodp@cabanaburger.com.br indicando tu nombre completo y la tienda donde trabajas. La contraseña será restablecida desde el panel administrativo.' },
   fechar: { pt: 'Fechar', es: 'Cerrar' },
   enviar_email_rh: { pt: 'Enviar e-mail para o RH →', es: 'Enviar correo a RRHH →' },
 
@@ -5933,12 +5933,12 @@ function configurarGateConclusao(c){
     <div class="modal-head"><h3 data-i18n="esqueci_senha_titulo">Esqueci minha senha</h3><button onclick="closeModal('modalSenha')">✕</button></div>
     <div class="modal-body">
       <p style="font-size:13.5px; color:var(--ink-soft); line-height:1.6; margin:0 0 14px;" data-i18n="esqueci_senha_texto">
-        A redefinição de senha é feita com ajuda do RH ou do líder da sua loja. Procure a pessoa responsável presencialmente, ou mande um e-mail pra treinamento@cabanaburger.com.br informando seu nome completo e a loja onde você trabalha. A senha será redefinida pelo painel administrativo.
+        A redefinição de senha é feita com ajuda do RH ou do líder da sua loja. Procure a pessoa responsável presencialmente, ou mande um e-mail pra alodp@cabanaburger.com.br informando seu nome completo e a loja onde você trabalha. A senha será redefinida pelo painel administrativo.
       </p>
     </div>
     <div class="modal-foot">
       <button class="btn-secondary" onclick="closeModal('modalSenha')" data-i18n="fechar">Fechar</button>
-      <a class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;" href="mailto:treinamento@cabanaburger.com.br?subject=Esqueci minha senha - Jornada do Cabaneiro" data-i18n="enviar_email_rh">Enviar e-mail para o RH →</a>
+      <a class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;" href="mailto:alodp@cabanaburger.com.br?subject=Esqueci minha senha - Jornada do Cabaneiro" data-i18n="enviar_email_rh">Enviar e-mail para o RH →</a>
     </div>
   </div>
 </div>
@@ -7420,7 +7420,7 @@ Podem reativar o cadastro, por favor?
 Obrigado,
 ${(typeof nomeColaboradorAtual !== 'undefined' && nomeColaboradorAtual) || ''}`;
       const a = document.createElement('a');
-      a.href = 'mailto:treinamento@cabanaburger.com.br?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
+      a.href = 'mailto:alodp@cabanaburger.com.br?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
       document.body.appendChild(a); a.click(); a.remove();
     }
     if (c) {
